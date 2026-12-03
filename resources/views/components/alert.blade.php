@@ -1,16 +1,17 @@
 @props(['type' => 'info'])
 
 @php
+    // White box + black text; the coloured left border shows the kind of message.
     $variants = [
-        'success' => 'bg-primary-50 text-primary-800 border-primary-200',
-        'error' => 'bg-red-50 text-red-800 border-red-200',
-        'warning' => 'bg-sand-50 text-sand-800 border-sand-300',
-        'info' => 'bg-sand-50 text-sand-800 border-sand-200',
+        'success' => 'border-l-green-600',
+        'error' => 'border-l-red-600',
+        'warning' => 'border-l-orange-500',
+        'info' => 'border-l-gray-400',
     ];
 
     $classes = $variants[$type] ?? $variants['info'];
 @endphp
 
-<div {{ $attributes->merge(['class' => "rounded-lg border px-4 py-3 text-sm $classes"]) }} role="alert">
+<div {{ $attributes->merge(['class' => "rounded-lg border border-gray-200 border-l-4 bg-white text-black px-4 py-3 text-sm $classes"]) }} role="alert">
     {{ $slot }}
 </div>

@@ -9,11 +9,11 @@
 
 <x-modal :name="$name" maxWidth="md">
     <div class="p-6">
-        <h2 class="text-lg font-semibold text-sand-900">
+        <h2 class="text-lg font-semibold text-black">
             {{ $title }}
         </h2>
 
-        <div class="mt-2 text-sm text-sand-600">
+        <div class="mt-2 text-sm text-black">
             {{ $slot }}
         </div>
 

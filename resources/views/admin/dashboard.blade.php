@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('nav.dashboard') }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('nav.dashboard') }}</h1>
     </x-slot>
 
     <x-empty-state

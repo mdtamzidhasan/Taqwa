@@ -16,6 +16,7 @@ return [
     'profile' => 'Profile',
     'admin' => 'Administration',
 
+    'menu' => 'Menu',
     'language' => 'Language',
     'bangla' => 'বাংলা',
     'english' => 'English',

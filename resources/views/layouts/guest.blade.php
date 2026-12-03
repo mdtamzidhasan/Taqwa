@@ -9,15 +9,15 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-sand-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-sand-50">
+    <body class="font-sans text-black antialiased bg-white">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-white">
             <div class="flex flex-col items-center gap-2">
-                <a href="{{ route('home') }}" class="font-semibold text-xl text-primary-800">
+                <a href="{{ route('home') }}" class="font-bold text-xl text-black">
                     {{ __('nav.app_name') }}
                 </a>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-sm overflow-hidden sm:rounded-xl border border-sand-200">
+            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-xl border border-gray-200">
                 {{ $slot }}
             </div>
 

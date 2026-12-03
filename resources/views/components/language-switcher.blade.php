@@ -1,13 +1,19 @@
-@props(['class' => 'text-sand-600 hover:text-primary-700'])
+@props([
+    'class' => 'text-black hover:text-orange-700',
+    'active' => 'text-black underline decoration-orange-500 decoration-2 underline-offset-4',
+    'separator' => 'text-gray-400',
+])
 
+{{-- The current language gets ONLY the active classes, so two text colours never compete. --}}
 <div class="flex items-center gap-1 text-sm">
-    <a href="{{ route('locale.update', 'bn') }}"
-       class="{{ $class }} {{ app()->getLocale() === 'bn' ? 'font-semibold text-primary-700' : '' }}">
-        {{ __('nav.bangla') }}
-    </a>
-    <span class="text-sand-300">/</span>
-    <a href="{{ route('locale.update', 'en') }}"
-       class="{{ $class }} {{ app()->getLocale() === 'en' ? 'font-semibold text-primary-700' : '' }}">
-        {{ __('nav.english') }}
-    </a>
+    @foreach (['bn' => 'nav.bangla', 'en' => 'nav.english'] as $code => $label)
+        @if (! $loop->first)
+            <span class="{{ $separator }}" aria-hidden="true">/</span>
+        @endif
+        <a href="{{ route('locale.update', $code) }}"
+           @if (app()->getLocale() === $code) aria-current="true" @endif
+           class="{{ app()->getLocale() === $code ? 'font-semibold '.$active : $class }}">
+            {{ __($label) }}
+        </a>
+    @endforeach
 </div>

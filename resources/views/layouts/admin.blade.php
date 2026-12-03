@@ -9,12 +9,12 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-sand-50 text-sand-900">
+    <body class="font-sans antialiased bg-white text-black">
         <div class="flex">
             @include('layouts.admin-navigation')
 
             <div class="flex-1 min-w-0">
-                <header class="bg-white border-b border-sand-200">
+                <header class="bg-white border-b border-gray-200">
                     <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                         @isset($header)
                             <div>{{ $header }}</div>
@@ -27,7 +27,7 @@
 
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
-                                    <button class="inline-flex items-center gap-1 text-sm font-medium text-sand-700 hover:text-primary-700">
+                                    <button class="inline-flex items-center gap-1 text-sm font-medium text-black hover:text-orange-700">
                                         {{ auth()->user()?->name }}
                                     </button>
                                 </x-slot>

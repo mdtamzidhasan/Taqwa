@@ -1,12 +1,13 @@
 @props(['color' => 'sand'])
 
 @php
+    // Coloured badge => white text.
     $variants = [
-        'sand' => 'bg-sand-100 text-sand-800',
-        'green' => 'bg-primary-100 text-primary-800',
-        'red' => 'bg-red-100 text-red-800',
-        'yellow' => 'bg-amber-100 text-amber-800',
-        'gray' => 'bg-gray-100 text-gray-700',
+        'sand' => 'bg-gray-800 text-white',
+        'green' => 'bg-green-700 text-white',
+        'red' => 'bg-red-700 text-white',
+        'yellow' => 'bg-orange-700 text-white',
+        'gray' => 'bg-gray-600 text-white',
     ];
 
     $classes = $variants[$color] ?? $variants['sand'];

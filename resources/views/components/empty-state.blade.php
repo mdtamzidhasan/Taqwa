@@ -1,10 +1,10 @@
 @props(['title', 'description' => null])
 
-<div {{ $attributes->merge(['class' => 'text-center py-12 px-4 border border-dashed border-sand-300 rounded-xl bg-sand-50']) }}>
-    <h3 class="text-sm font-semibold text-sand-900">{{ $title }}</h3>
+<div {{ $attributes->merge(['class' => 'text-center py-12 px-4 border border-dashed border-gray-300 rounded-xl bg-white']) }}>
+    <h3 class="text-base font-semibold text-black">{{ $title }}</h3>
 
     @if ($description)
-        <p class="mt-1 text-sm text-sand-600">{{ $description }}</p>
+        <p class="mt-1 text-sm text-black">{{ $description }}</p>
     @endif
 
     @isset($action)

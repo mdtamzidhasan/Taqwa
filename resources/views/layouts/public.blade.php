@@ -9,7 +9,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-sand-900 bg-white">
+    <body class="font-sans antialiased text-black bg-white">
         <div class="min-h-screen flex flex-col">
             @include('layouts.public-navigation')
 
@@ -17,32 +17,54 @@
                 {{ $slot }}
             </main>
 
-            <footer class="bg-primary-900 text-primary-50 mt-16">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-3 gap-8">
-                    <div>
-                        <h3 class="font-semibold text-white">{{ __('nav.app_name') }}</h3>
-                        <p class="mt-2 text-sm text-primary-200">{{ config('app.name') }}</p>
+            {{-- Dark green footer with a faint mosque skyline behind it => white text, orange on hover --}}
+            @php
+                $footerLink = 'text-white/90 hover:text-orange-400 transition';
+            @endphp
+            <footer class="relative isolate overflow-hidden mt-16 bg-gradient-to-b from-primary-900 to-primary-950 text-white">
+                <img src="{{ asset('images/footer-mosque.svg') }}" alt="" aria-hidden="true"
+                     class="pointer-events-none absolute bottom-0 -z-10 w-full h-auto min-w-[900px] left-1/2 -translate-x-1/2 opacity-[0.06]">
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+                    <div class="lg:col-span-5">
+                        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-xl font-bold text-white">
+                            <svg class="h-7 w-7 text-orange-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                            </svg>
+                            {{ __('nav.app_name') }}
+                        </a>
+                        <p class="mt-5 max-w-md text-base leading-relaxed text-white">
+                            {{ __('footer.about_text') }}
+                        </p>
                     </div>
 
-                    <div>
-                        <h4 class="font-semibold text-white text-sm">{{ __('nav.programs') }}</h4>
-                        <ul class="mt-2 space-y-1 text-sm text-primary-200">
-                            <li><a href="{{ route('programs.index') }}" class="hover:text-white">{{ __('nav.programs') }}</a></li>
-                            <li><a href="{{ route('news.index') }}" class="hover:text-white">{{ __('nav.news') }}</a></li>
-                            <li><a href="{{ route('about') }}" class="hover:text-white">{{ __('nav.about') }}</a></li>
+                    <div class="lg:col-span-2">
+                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.menu') }}</h2>
+                        <ul class="mt-5 space-y-4 text-base">
+                            <li><a href="{{ route('about') }}" class="{{ $footerLink }}">{{ __('nav.about') }}</a></li>
+                            <li><a href="{{ route('programs.index') }}" class="{{ $footerLink }}">{{ __('nav.programs') }}</a></li>
+                            <li><a href="{{ route('news.index') }}" class="{{ $footerLink }}">{{ __('nav.news') }}</a></li>
                         </ul>
                     </div>
 
-                    <div>
-                        <h4 class="font-semibold text-white text-sm">{{ __('nav.contact') }}</h4>
-                        <ul class="mt-2 space-y-1 text-sm text-primary-200">
-                            <li><a href="{{ route('contact') }}" class="hover:text-white">{{ __('nav.contact') }}</a></li>
+                    <div class="lg:col-span-3">
+                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.join') }}</h2>
+                        <ul class="mt-5 space-y-4 text-base">
+                            <li><a href="{{ route('donations.create') }}" class="{{ $footerLink }}">{{ __('nav.donate') }}</a></li>
+                            <li><a href="{{ route('login') }}" class="{{ $footerLink }}">{{ __('nav.member_login') }}</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.others') }}</h2>
+                        <ul class="mt-5 space-y-4 text-base">
+                            <li><a href="{{ route('contact') }}" class="{{ $footerLink }}">{{ __('nav.contact') }}</a></li>
                         </ul>
                     </div>
                 </div>
 
-                <div class="border-t border-primary-800">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-primary-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="border-t border-white/10 py-6 text-center text-sm text-white">
                         &copy; {{ now()->year }} {{ __('nav.app_name') }}
                     </div>
                 </div>

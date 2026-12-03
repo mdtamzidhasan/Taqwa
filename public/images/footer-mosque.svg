@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" fill="#ffffff">
+  <!-- Decorative mosque skyline for the site footer. Drawn for this project; white fill, opacity is set where it is used. -->
+  <defs>
+    <!-- crescent: outer circle minus offset circle -->
+    <path id="crescent" d="M0,-14 A14,14 0 1,0 12,7 A11,11 0 1,1 0,-14 Z" />
+
+    <g id="minaret">
+      <rect x="0" y="120" width="24" height="300" />
+      <rect x="-6" y="150" width="36" height="8" />
+      <rect x="-6" y="215" width="36" height="8" />
+      <path d="M-2,120 C-2,100 12,92 12,78 C12,92 26,100 26,120 Z" />
+      <rect x="11" y="50" width="2" height="30" />
+      <use href="#crescent" transform="translate(12,44) scale(0.5)" />
+    </g>
+
+    <g id="mosque">
+      <!-- main hall -->
+      <rect x="620" y="300" width="360" height="120" />
+      <!-- arched doors cut out visually by a slightly lower block -->
+      <rect x="690" y="268" width="220" height="34" />
+      <!-- big onion dome -->
+      <path d="M690,270 C690,170 800,170 800,110 C800,170 910,170 910,270 Z" />
+      <rect x="798" y="62" width="4" height="50" />
+      <use href="#crescent" transform="translate(800,52)" />
+      <!-- small side domes -->
+      <path d="M640,300 C640,262 680,262 680,236 C680,262 720,262 720,300 Z" />
+      <path d="M880,300 C880,262 920,262 920,236 C920,262 960,262 960,300 Z" />
+      <rect x="679" y="220" width="2" height="18" />
+      <rect x="919" y="220" width="2" height="18" />
+      <!-- minarets -->
+      <use href="#minaret" transform="translate(568,0)" />
+      <use href="#minaret" transform="translate(1008,0)" />
+    </g>
+  </defs>
+
+  <!-- small mosques at the edges, medium ones on the sides, the big one in the middle -->
+  <use href="#mosque" transform="translate(-220,273) scale(0.35)" />
+  <use href="#mosque" transform="translate(1260,273) scale(0.35)" />
+  <use href="#mosque" transform="translate(-130,189) scale(0.55)" />
+  <use href="#mosque" transform="translate(870,189) scale(0.55)" />
+  <use href="#mosque" />
+
+  <!-- ground line -->
+  <rect x="0" y="404" width="1600" height="16" />
+</svg>
