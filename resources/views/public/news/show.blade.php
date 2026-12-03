@@ -1,0 +1,95 @@
+<x-public-layout
+    :title="$newsPost->trans('title')"
+    :description="$newsPost->trans('excerpt') ?? $newsPost->seo_description"
+    :image="$newsPost->featured_image ? asset('storage/'.$newsPost->featured_image) : null"
+    type="article"
+>
+    @push('structured-data')
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'NewsArticle',
+                'headline' => $newsPost->trans('title'),
+                'datePublished' => $newsPost->published_at?->toAtomString(),
+                'author' => ['@type' => 'Organization', 'name' => __('nav.app_name')],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endpush
+
+    <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        @isset($isPreview)
+            <div class="mb-6 rounded-lg bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-800">
+                {{ __('Preview mode — this is how the story will look once published.') }}
+            </div>
+        @endisset
+
+        <a href="{{ route('news.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-800">&larr; {{ __('nav.news') }}</a>
+
+        @if ($newsPost->newsCategory)
+            <div class="mt-4">
+                <x-badge color="sand">{{ $newsPost->newsCategory->trans('name') }}</x-badge>
+            </div>
+        @endif
+
+        <h1 class="mt-2 text-2xl sm:text-3xl font-semibold text-primary-900">{{ $newsPost->trans('title') }}</h1>
+
+        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sand-500">
+            <time datetime="{{ $newsPost->published_at?->toDateString() }}">
+                {{ \App\Support\LocalizedDate::format($newsPost->published_at) }}
+            </time>
+            @if ($newsPost->author_name)
+                <span>&middot; {{ __('By :author', ['author' => $newsPost->author_name]) }}</span>
+            @endif
+            @if ($newsPost->event_date)
+                <span>&middot; {{ __('Event date: :date', ['date' => \App\Support\LocalizedDate::format($newsPost->event_date)]) }}</span>
+            @endif
+        </div>
+
+        @if ($newsPost->featured_image)
+            <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ $newsPost->trans('title') }}" class="mt-6 w-full rounded-xl object-cover max-h-96">
+        @endif
+
+        <div class="mt-6 prose prose-sand max-w-none text-sand-700">
+            {!! $newsPost->trans('body') !!}
+        </div>
+
+        @if ($newsPost->source)
+            <p class="mt-4 text-xs text-sand-500">{{ __('Source: :source', ['source' => $newsPost->source]) }}</p>
+        @endif
+
+        @if ($newsPost->galleryImages->isNotEmpty())
+            <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                @foreach ($newsPost->galleryImages as $image)
+                    <img src="{{ asset('storage/'.$image->path) }}" alt="" class="h-32 w-full rounded-lg object-cover">
+                @endforeach
+            </div>
+        @endif
+
+        <div class="mt-8 pt-6 border-t border-sand-200">
+            <h2 class="text-sm font-semibold text-sand-900">{{ __('public.news.share_heading') }}</h2>
+            <div class="mt-2 flex gap-3 text-sm">
+                <a class="text-primary-700 hover:text-primary-800" target="_blank" rel="noopener noreferrer"
+                    href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('news.show', $newsPost)) }}">Facebook</a>
+                <a class="text-primary-700 hover:text-primary-800" target="_blank" rel="noopener noreferrer"
+                    href="https://twitter.com/intent/tweet?url={{ urlencode(route('news.show', $newsPost)) }}&text={{ urlencode($newsPost->trans('title')) }}">X</a>
+                <a class="text-primary-700 hover:text-primary-800" target="_blank" rel="noopener noreferrer"
+                    href="https://wa.me/?text={{ urlencode($newsPost->trans('title').' '.route('news.show', $newsPost)) }}">WhatsApp</a>
+            </div>
+        </div>
+    </article>
+
+    @if ($related->isNotEmpty())
+        <section class="bg-sand-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <h2 class="text-xl font-semibold text-primary-900">{{ __('public.news.related') }}</h2>
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    @foreach ($related as $relatedPost)
+                        <a href="{{ route('news.show', $relatedPost) }}" class="block rounded-xl border border-sand-200 bg-white p-6 hover:shadow-sm">
+                            <h3 class="font-semibold text-primary-900">{{ $relatedPost->trans('title') }}</h3>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+</x-public-layout>

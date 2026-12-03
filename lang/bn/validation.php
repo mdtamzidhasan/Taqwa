@@ -162,6 +162,8 @@ return [
         ],
     ],
 
-    'attributes' => [],
+    'attributes' => [
+        'contact' => 'ইমেইল বা ফোন নম্বর',
+    ],
 
 ];

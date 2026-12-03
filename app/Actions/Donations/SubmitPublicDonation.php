@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Actions\Donations;
+
+use App\Enums\DonationSource;
+use App\Enums\DonationStatus;
+use App\Models\Donation;
+use App\Support\SequentialCodeGenerator;
+
+class SubmitPublicDonation
+{
+    /**
+     * Create a pending donation pledge from validated public donation form input.
+     *
+     * This records the donor's intent only — payment processing (bKash) is
+     * wired up separately and is out of scope here.
+     */
+    public function handle(array $data): Donation
+    {
+        return Donation::create([
+            'donation_number' => $this->generateDonationNumber(),
+            'donation_category_id' => $data['donation_category_id'],
+            'donor_name' => $data['donor_name'],
+            'donor_phone' => $data['donor_phone'] ?? null,
+            'donor_email' => $data['donor_email'] ?? null,
+            'donor_address' => $data['donor_address'] ?? null,
+            'donor_message' => $data['donor_message'] ?? null,
+            'amount' => $data['amount'],
+            'currency' => 'BDT',
+            'source' => DonationSource::Public,
+            'is_anonymous' => (bool) ($data['is_anonymous'] ?? false),
+            'status' => DonationStatus::Pending,
+        ]);
+    }
+
+    protected function generateDonationNumber(): string
+    {
+        return SequentialCodeGenerator::generate(
+            Donation::class,
+            'DON',
+            'donation_number',
+            fn ($query) => $query->whereYear('created_at', now()->year),
+        );
+    }
+}

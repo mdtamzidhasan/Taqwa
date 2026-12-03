@@ -2,6 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\UserStatus;
+use App\Models\User;
+use App\Services\Audit\AuditLogger;
+use App\Support\BangladeshiPhoneNumber;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,7 +32,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'login' => ['required', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -42,15 +46,59 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::attempt($this->credentials(), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            AuditLogger::log('auth.login_failed', null, null, [], [
+                'identifier' => $this->string('login')->value(),
+                'ip_address' => $this->ip(),
+            ]);
+
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'login' => trans('auth.failed'),
+            ]);
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+
+        if (! $user->isEligibleToLogin()) {
+            Auth::logout();
+
+            AuditLogger::log('auth.login_blocked', $user, $user->id, [], [
+                'status' => $user->status->value,
+                'approved' => $user->approved_at !== null,
+            ]);
+
+            throw ValidationException::withMessages([
+                'login' => $user->status !== UserStatus::Active
+                    ? trans('auth.suspended')
+                    : trans('auth.not_approved'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        AuditLogger::log('auth.login', $user, $user->id);
+    }
+
+    /**
+     * Build the auth credentials, resolving whether the "login" field is a
+     * phone number or an email address.
+     */
+    protected function credentials(): array
+    {
+        $login = $this->string('login')->trim()->value();
+        $phone = BangladeshiPhoneNumber::normalize($login);
+
+        $field = $phone !== null ? 'phone' : 'email';
+
+        return [
+            $field => $field === 'phone' ? $phone : $login,
+            'password' => $this->string('password')->value(),
+        ];
     }
 
     /**
@@ -69,7 +117,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'login' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -81,6 +129,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('login')).'|'.$this->ip());
     }
 }

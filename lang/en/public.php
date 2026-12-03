@@ -1,0 +1,111 @@
+<?php
+
+return [
+
+    'seo' => [
+        'default_description' => 'Supporting families and communities across Bangladesh through transparent, dignified welfare programs.',
+        'ngo_description' => 'Taqwa Welfare Foundation is a Bangladesh-based Islamic welfare and donation platform supporting families through transparent, dignified programs.',
+    ],
+
+    'home' => [
+        'donation_intro' => 'Make Your Donation',
+        'donation_box_note' => 'Your pledge is saved right away — our team will contact you to complete payment.',
+        'quick_donate_contact' => 'Email or Phone Number',
+        'quick_donate_contact_invalid' => 'Please enter a valid email address or phone number.',
+        'quick_donor_placeholder_name' => 'Homepage Donor',
+        'quick_donate_success' => 'Thank you! Your donation pledge has been received. Reference: :number',
+        'no_funds_title' => 'No donation funds yet',
+        'no_funds_description' => 'Active funds will appear here once configured.',
+        'view_all' => 'View all',
+        'programs_empty_title' => 'Programs coming soon',
+        'programs_empty_description' => 'Published programs will appear here once the content team adds them.',
+        'about_summary' => 'is a Bangladesh-based Islamic welfare and donation platform supporting families and communities through transparent, dignified programs.',
+        'learn_more' => 'Learn more',
+        'news_empty_title' => 'No published stories yet',
+        'news_empty_description' => 'Approved news and stories will be listed here once published.',
+        'membership_cta_body' => 'Join Taqwa Welfare Foundation as a member and take part in our mission year-round.',
+        'contact_cta_title' => 'Get in touch',
+        'contact_cta_body' => 'Have a question about our programs or how to donate? We would love to hear from you.',
+    ],
+
+    'programs' => [
+        'description' => 'Explore the welfare programs Taqwa Welfare Foundation runs across Bangladesh.',
+        'all' => 'All',
+        'empty_title' => 'No published programs yet',
+        'empty_description' => 'Approved programs will be listed here once published.',
+        'related' => 'Related programs',
+        'support_directly' => 'Support this program directly.',
+    ],
+
+    'news' => [
+        'description' => 'Read the latest news and stories from Taqwa Welfare Foundation.',
+        'empty_title' => 'No published stories yet',
+        'empty_description' => 'Approved news and stories will be listed here once published.',
+        'related' => 'Related stories',
+        'search_label' => 'Search stories',
+        'search_placeholder' => 'Search by title or excerpt',
+        'search_button' => 'Search',
+        'featured_heading' => 'Featured Stories',
+        'featured_badge' => 'Featured',
+        'share_heading' => 'Share this story',
+    ],
+
+    'about' => [
+        'description' => 'Learn about Taqwa Welfare Foundation\'s mission, governance, and impact.',
+        'fallback_body' => 'is a Bangladesh-based Islamic welfare and donation platform. This page will describe the organization\'s mission, governance, and impact once content is added.',
+    ],
+
+    'contact' => [
+        'description' => 'Get in touch with Taqwa Welfare Foundation.',
+        'intro' => 'Have a question about our programs, membership, or donations? Send us a message and our team will respond.',
+        'sent' => 'Thank you — your message has been sent. We will get back to you soon.',
+        'name' => 'Name',
+        'email' => 'Email',
+        'phone_optional' => 'Phone (optional)',
+        'subject_optional' => 'Subject (optional)',
+        'message' => 'Message',
+        'send' => 'Send message',
+        'need_contact_method' => 'Please provide an email address or phone number so we can respond.',
+    ],
+
+    'donations' => [
+        'description' => 'Donate to Taqwa Welfare Foundation and support families across Bangladesh.',
+        'intro' => 'Choose a fund and enter your details below, then complete payment via bKash.',
+        'fund' => 'Fund',
+        'amount' => 'Amount (BDT)',
+        'custom_amount' => 'Custom',
+        'full_name' => 'Full name',
+        'phone' => 'Phone number',
+        'email_optional' => 'Email (optional)',
+        'address_optional' => 'Address (optional)',
+        'message_optional' => 'Message (optional)',
+        'anonymous_label' => 'Keep my donation anonymous in any public acknowledgements.',
+        'unavailable_title' => 'Donations are temporarily unavailable',
+        'unavailable_description' => 'No active donation funds are configured right now. Please check back soon.',
+        'thank_you_title' => 'Thank you for your donation pledge',
+        'thank_you_body' => 'Our team will contact you shortly to complete payment.',
+        'reference_number' => 'Reference number',
+        'return_home' => 'Return home',
+        'minimum_amount' => 'The minimum donation for this fund is :amount.',
+        'outcome_paid_title' => 'Thank you for your donation!',
+        'outcome_paid_body' => 'Your payment was received successfully.',
+        'outcome_failed_title' => 'Payment could not be completed',
+        'outcome_failed_body' => 'Something went wrong while processing your payment. No amount was deducted for this attempt.',
+        'outcome_cancelled_title' => 'Payment cancelled',
+        'outcome_cancelled_body' => 'You cancelled the payment before it completed.',
+        'outcome_pending_title' => 'Payment in progress',
+        'outcome_pending_body' => 'We are still confirming this payment. Please check back shortly.',
+        'donation_number' => 'Donation number',
+        'transaction_id' => 'Transaction ID',
+        'payment_time' => 'Payment time',
+        'category_label' => 'Fund',
+        'print_receipt' => 'Print receipt',
+        'try_again' => 'Try again',
+        'email_receipt_note' => 'A copy of this receipt has been emailed to you.',
+    ],
+
+    'shared' => [
+        'bot_check_failed' => 'Unable to process your submission. Please try again.',
+    ],
+
+];

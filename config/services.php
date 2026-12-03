@@ -35,4 +35,30 @@ return [
         ],
     ],
 
+    'bot_protection' => [
+        'driver' => env('BOT_PROTECTION_DRIVER', 'honeypot'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | bKash Payment Gateway
+    |--------------------------------------------------------------------------
+    |
+    | 'driver' selects the PaymentGatewayContract implementation (bound in
+    | AppServiceProvider). 'fake' settles synchronously with no external call
+    | — used until the real bKash integration (token exchange, Create/Execute/
+    | Query Payment) is built in a later step. The credential keys below are
+    | placeholders for that step; nothing here is read yet.
+    |
+    */
+
+    'bkash' => [
+        'driver' => env('BKASH_DRIVER', 'fake'),
+        'base_url' => env('BKASH_BASE_URL'),
+        'app_key' => env('BKASH_APP_KEY'),
+        'app_secret' => env('BKASH_APP_SECRET'),
+        'username' => env('BKASH_USERNAME'),
+        'password' => env('BKASH_PASSWORD'),
+    ],
+
 ];

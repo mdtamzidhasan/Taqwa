@@ -1,12 +1,53 @@
-<x-public-layout>
+<x-public-layout
+    :title="__('nav.programs')"
+    :description="__('public.programs.description')"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 class="text-3xl font-bold text-black">{{ __('nav.programs') }}</h1>
 
-        <div class="mt-8">
-            <x-empty-state
-                :title="__('No published programs yet')"
-                :description="__('Approved programs will be listed here once published.')"
-            />
-        </div>
+        @if ($categories->isNotEmpty())
+            <div class="mt-6 flex flex-wrap gap-2">
+                <a href="{{ route('programs.index') }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === '' ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                    {{ __('public.programs.all') }}
+                </a>
+                @foreach ($categories as $category)
+                    <a href="{{ route('programs.index', ['category' => $category->slug]) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                        {{ $category->trans('name') }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($programs->isEmpty())
+            <div class="mt-8">
+                <x-empty-state
+                    :title="__('public.programs.empty_title')"
+                    :description="__('public.programs.empty_description')"
+                />
+            </div>
+        @else
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach ($programs as $program)
+                    <a href="{{ route('programs.show', $program) }}" class="block rounded-xl border border-sand-200 overflow-hidden hover:shadow-sm">
+                        @if ($program->featured_image)
+                            <img src="{{ asset('storage/'.$program->featured_image) }}" alt="{{ $program->trans('title') }}" class="h-40 w-full object-cover">
+                        @endif
+                        <div class="p-6">
+                            @if ($program->programCategory)
+                                <x-badge color="sand">{{ $program->programCategory->trans('name') }}</x-badge>
+                            @endif
+                            <h2 class="mt-2 font-semibold text-primary-900">{{ $program->trans('title') }}</h2>
+                            @if ($program->trans('excerpt'))
+                                <p class="mt-2 text-sm text-sand-600 line-clamp-3">{{ $program->trans('excerpt') }}</p>
+                            @endif
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="mt-8">
+                {{ $programs->links() }}
+            </div>
+        @endif
     </div>
 </x-public-layout>

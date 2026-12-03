@@ -7,6 +7,14 @@ use Illuminate\View\View;
 
 class PublicLayout extends Component
 {
+    public function __construct(
+        public ?string $title = null,
+        public ?string $description = null,
+        public ?string $canonical = null,
+        public ?string $image = null,
+        public string $type = 'website',
+    ) {}
+
     public function render(): View
     {
         return view('layouts.public');

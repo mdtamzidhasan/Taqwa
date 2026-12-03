@@ -1,12 +1,81 @@
-<x-public-layout>
+<x-public-layout
+    :title="__('nav.news')"
+    :description="__('public.news.description')"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 class="text-3xl font-bold text-black">{{ __('nav.news') }}</h1>
 
-        <div class="mt-8">
-            <x-empty-state
-                :title="__('No published stories yet')"
-                :description="__('Approved news and stories will be listed here once published.')"
-            />
-        </div>
+        <form method="GET" action="{{ route('news.index') }}" class="mt-6 flex gap-2 max-w-md" role="search">
+            @if ($activeCategory !== '')
+                <input type="hidden" name="category" value="{{ $activeCategory }}">
+            @endif
+            <label for="news-search" class="sr-only">{{ __('public.news.search_label') }}</label>
+            <x-text-input id="news-search" type="search" name="search" class="block w-full" :value="$search" placeholder="{{ __('public.news.search_placeholder') }}" />
+            <x-button type="submit" variant="secondary">{{ __('public.news.search_button') }}</x-button>
+        </form>
+
+        @if ($featuredStories->isNotEmpty() && $activeCategory === '' && $search === '')
+            <div class="mt-10">
+                <h2 class="text-lg font-semibold text-primary-900">{{ __('public.news.featured_heading') }}</h2>
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    @foreach ($featuredStories as $story)
+                        <a href="{{ route('news.show', $story) }}" class="block rounded-xl border border-primary-200 bg-primary-50 overflow-hidden hover:shadow-sm">
+                            @if ($story->featured_image)
+                                <img src="{{ asset('storage/'.$story->featured_image) }}" alt="{{ $story->trans('title') }}" class="h-32 w-full object-cover">
+                            @endif
+                            <div class="p-4">
+                                <x-badge color="green">{{ __('public.news.featured_badge') }}</x-badge>
+                                <h3 class="mt-2 font-semibold text-primary-900 text-sm">{{ $story->trans('title') }}</h3>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if ($categories->isNotEmpty())
+            <div class="mt-6 flex flex-wrap gap-2">
+                <a href="{{ route('news.index', array_filter(['search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === '' ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                    {{ __('public.programs.all') }}
+                </a>
+                @foreach ($categories as $category)
+                    <a href="{{ route('news.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                        {{ $category->trans('name') }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($newsPosts->isEmpty())
+            <div class="mt-8">
+                <x-empty-state
+                    :title="__('public.news.empty_title')"
+                    :description="__('public.news.empty_description')"
+                />
+            </div>
+        @else
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach ($newsPosts as $newsPost)
+                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-sand-200 overflow-hidden hover:shadow-sm">
+                        @if ($newsPost->featured_image)
+                            <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ $newsPost->trans('title') }}" class="h-40 w-full object-cover">
+                        @endif
+                        <div class="p-6">
+                            <time class="text-xs text-sand-500" datetime="{{ $newsPost->published_at?->toDateString() }}">
+                                {{ \App\Support\LocalizedDate::format($newsPost->published_at) }}
+                            </time>
+                            <h2 class="mt-1 font-semibold text-primary-900">{{ $newsPost->trans('title') }}</h2>
+                            @if ($newsPost->trans('excerpt'))
+                                <p class="mt-2 text-sm text-sand-600 line-clamp-3">{{ $newsPost->trans('excerpt') }}</p>
+                            @endif
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="mt-8">
+                {{ $newsPosts->links() }}
+            </div>
+        @endif
     </div>
 </x-public-layout>

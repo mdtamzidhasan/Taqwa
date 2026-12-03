@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Actions\Donations;
+
+use App\Actions\Donations\Concerns\InitiatesPaymentTransaction;
+use App\Contracts\PaymentGatewayContract;
+use App\Enums\DonationStatus;
+use App\Enums\PaymentTransactionStatus;
+use App\Models\Donation;
+use App\Models\PaymentTransaction;
+
+class RetryDonationPayment
+{
+    use InitiatesPaymentTransaction;
+
+    public function __construct(
+        private readonly PaymentGatewayContract $gateway,
+        private readonly ProcessPaymentCallback $processCallback,
+    ) {}
+
+    /**
+     * Safely retry a payment for a donation that hasn't been paid yet.
+     *
+     * - A donation that's already Paid is never touched — its existing
+     *   completed transaction is returned as-is, so a retry can never
+     *   duplicate a completed donation.
+     * - A transaction still in flight (Initiated/Pending — no callback
+     *   received yet) is reused rather than abandoned.
+     * - Otherwise (Failed/Cancelled) a fresh transaction is created, per
+     *   gateway rules that require a new invoice number per attempt.
+     */
+    public function handle(Donation $donation): PaymentTransaction
+    {
+        if ($donation->status === DonationStatus::Paid) {
+            return $donation->paymentTransactions()
+                ->where('status', PaymentTransactionStatus::Completed)
+                ->latest()
+                ->firstOrFail();
+        }
+
+        $latest = $donation->paymentTransactions()->latest()->first();
+
+        if ($latest && ! $latest->status->isTerminal()) {
+            return $latest;
+        }
+
+        return $this->createAndInitiateTransaction($donation, $this->gateway, $this->processCallback);
+    }
+}
