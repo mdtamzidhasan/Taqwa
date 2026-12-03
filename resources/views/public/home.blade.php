@@ -1,4 +1,17 @@
-<x-public-layout>
+<x-public-layout
+    :description="__('public.seo.ngo_description')"
+>
+    @push('structured-data')
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'NGO',
+                'name' => __('nav.app_name'),
+                'url' => route('home'),
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endpush
+
     {{--
         Hero: the photo is portrait, so the girl sits on the right and the rest of the band is filled
         with a light orange; the photo's edges fade into it. A dark gradient from
@@ -60,10 +73,196 @@
         </div>
     </section>
 
+    {{-- Make Your Donation --}}
+    <section id="donate" class="relative -mt-10 sm:-mt-14 z-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-2xl bg-white border border-sand-200 shadow-lg px-5 py-6 sm:px-8 sm:py-7">
+                <h2 class="text-center text-lg sm:text-xl font-semibold text-primary-900">
+                    {{ __('public.home.donation_intro') }}
+                </h2>
+
+                @if (session('status') === 'quick-donation-submitted')
+                    <x-alert type="success" class="mt-4">
+                        {{ __('public.home.quick_donate_success', ['number' => session('donationNumber')]) }}
+                    </x-alert>
+                @endif
+
+                @if ($featuredCategories->isEmpty())
+                    <x-empty-state
+                        :title="__('public.home.no_funds_title')"
+                        :description="__('public.home.no_funds_description')"
+                        class="mt-6"
+                    />
+                @else
+                    @if ($errors->any())
+                        <x-alert type="error" class="mt-4">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </x-alert>
+                    @endif
+
+                    <form method="POST" action="{{ route('donations.quick-store') }}" class="mt-4 grid grid-cols-1 sm:grid-cols-[1.4fr,1.4fr,1fr,auto] gap-3 sm:items-end">
+                        @csrf
+
+                        <div class="absolute -left-[9999px]" aria-hidden="true">
+                            <label for="{{ $honeypotField }}">Website</label>
+                            <input type="text" id="{{ $honeypotField }}" name="{{ $honeypotField }}" tabindex="-1" autocomplete="off">
+                        </div>
+                        <input type="hidden" name="{{ $timestampField }}" value="{{ $renderedAtToken }}">
+
+                        <div>
+                            <x-input-label for="quick_category_id" :value="__('public.donations.fund')" />
+                            <x-select id="quick_category_id" name="donation_category_id" class="mt-1 block w-full py-1.5 text-sm">
+                                @foreach ($featuredCategories as $category)
+                                    <option value="{{ $category->id }}" @selected(old('donation_category_id') == $category->id)>{{ $category->trans('name') }}</option>
+                                @endforeach
+                            </x-select>
+                            <x-input-error :messages="$errors->get('donation_category_id')" class="mt-1" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="quick_contact" :value="__('public.home.quick_donate_contact')" />
+                            <x-text-input id="quick_contact" type="text" name="contact" class="mt-1 block w-full py-1.5 text-sm" :value="old('contact')" placeholder="you@example.com" />
+                            <x-input-error :messages="$errors->get('contact')" class="mt-1" />
+                        </div>
+
+                        <div>
+                            <x-input-label for="quick_amount" :value="__('public.donations.amount')" />
+                            <div class="relative mt-1">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-sm text-sand-500">৳</span>
+                                <x-text-input id="quick_amount" type="number" name="amount" min="1" step="1" class="block w-full py-1.5 pl-6 text-sm" :value="old('amount')" placeholder="500" />
+                            </div>
+                            <x-input-error :messages="$errors->get('amount')" class="mt-1" />
+                        </div>
+
+                        <x-button type="submit" class="w-full sm:w-auto">{{ __('nav.donate') }}</x-button>
+                    </form>
+
+                    <p class="mt-3 text-center text-xs text-sand-500">
+                        {{ __('public.home.donation_box_note') }}
+                    </p>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- Featured programs --}}
+    <section class="bg-sand-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.programs') }}</h2>
+                <a href="{{ route('programs.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-800">{{ __('public.home.view_all') }} &rarr;</a>
+            </div>
+
+            @if ($featuredPrograms->isEmpty())
+                <x-empty-state
+                    :title="__('public.home.programs_empty_title')"
+                    :description="__('public.home.programs_empty_description')"
+                    class="mt-8"
+                />
+            @else
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    @foreach ($featuredPrograms as $program)
+                        <a href="{{ route('programs.show', $program) }}" class="block rounded-xl border border-sand-200 bg-white overflow-hidden hover:shadow-sm">
+                            @if ($program->featured_image)
+                                <img src="{{ asset('storage/'.$program->featured_image) }}" alt="{{ $program->trans('title') }}" class="h-40 w-full object-cover">
+                            @endif
+                            <div class="p-6">
+                                <h3 class="font-semibold text-primary-900">{{ $program->trans('title') }}</h3>
+                                @if ($program->trans('excerpt'))
+                                    <p class="mt-2 text-sm text-sand-600 line-clamp-3">{{ $program->trans('excerpt') }}</p>
+                                @endif
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- About summary --}}
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.about') }}</h2>
+        <p class="mt-4 text-sand-700">
+            {{ __('nav.app_name') }} {{ __('public.home.about_summary') }}
+        </p>
+        <a href="{{ route('about') }}" class="mt-4 inline-block text-sm font-medium text-primary-700 hover:text-primary-800">
+            {{ __('public.home.learn_more') }} &rarr;
+        </a>
+    </section>
+
+    {{-- Impact statistics --}}
+    @if ($impactStatistics->isNotEmpty())
+        <section class="bg-primary-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
+                    @foreach ($impactStatistics as $stat)
+                        <div>
+                            <div class="text-3xl font-semibold text-white">{{ $stat->value }}</div>
+                            <div class="mt-1 text-sm text-primary-200">{{ $stat->trans('label') }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Recent news --}}
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <x-empty-state
-            :title="__('Programs coming soon')"
-            :description="__('Published programs will appear here once the content team adds them.')"
-        />
+        <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.news') }}</h2>
+            <a href="{{ route('news.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-800">{{ __('public.home.view_all') }} &rarr;</a>
+        </div>
+
+        @if ($recentNews->isEmpty())
+            <x-empty-state
+                :title="__('public.home.news_empty_title')"
+                :description="__('public.home.news_empty_description')"
+                class="mt-8"
+            />
+        @else
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                @foreach ($recentNews as $newsPost)
+                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-sand-200 overflow-hidden hover:shadow-sm">
+                        @if ($newsPost->featured_image)
+                            <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ $newsPost->trans('title') }}" class="h-40 w-full object-cover">
+                        @endif
+                        <div class="p-6">
+                            <time class="text-xs text-sand-500" datetime="{{ $newsPost->published_at?->toDateString() }}">
+                                {{ \App\Support\LocalizedDate::format($newsPost->published_at) }}
+                            </time>
+                            <h3 class="mt-1 font-semibold text-primary-900">{{ $newsPost->trans('title') }}</h3>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- Membership CTA --}}
+    <section class="bg-sand-50">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+            <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.become_member') }}</h2>
+            <p class="mt-4 text-sand-700">
+                {{ __('public.home.membership_cta_body') }}
+            </p>
+            <a href="{{ route('membership.create') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-lg text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 shadow-sm">
+                {{ __('nav.become_member') }}
+            </a>
+        </div>
+    </section>
+
+    {{-- Contact CTA --}}
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <h2 class="text-2xl font-semibold text-primary-900">{{ __('public.home.contact_cta_title') }}</h2>
+        <p class="mt-4 text-sand-700">
+            {{ __('public.home.contact_cta_body') }}
+        </p>
+        <a href="{{ route('contact') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-lg text-sm font-medium text-primary-800 bg-white border border-primary-200 hover:bg-primary-50">
+            {{ __('nav.contact') }}
+        </a>
     </section>
 </x-public-layout>

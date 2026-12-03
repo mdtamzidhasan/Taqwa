@@ -46,6 +46,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="{{ $link }}">{{ __('nav.dashboard') }}</a>
                 @else
+                    <a href="{{ route('membership.create') }}" class="{{ $link }}">{{ __('nav.become_member') }}</a>
                     <a href="{{ route('login') }}" class="{{ $link }}">{{ __('nav.member_login') }}</a>
                 @endauth
 
@@ -62,6 +63,8 @@
                     {{ __('nav.donate') }}
                 </a>
                 <button @click="open = ! open"
+                        type="button"
+                        aria-controls="mobile-menu"
                         :aria-expanded="open.toString()"
                         aria-label="{{ __('nav.menu') }}"
                         class="inline-flex items-center justify-center p-2 rounded-md focus:outline-none {{ $overlay ? 'text-white hover:text-orange-400 hover:bg-white/10' : 'text-black hover:text-orange-700 hover:bg-gray-100' }}">
@@ -74,7 +77,7 @@
         </div>
     </div>
 
-    <div :class="{'block': open, 'hidden': ! open}"
+    <div id="mobile-menu" :class="{'block': open, 'hidden': ! open}"
          class="hidden xl:hidden {{ $overlay ? 'bg-gray-900/95 border-t border-white/15' : 'bg-white border-t border-gray-200' }}">
         <div class="pt-2 pb-3 space-y-1 px-4">
             <a href="{{ route('home') }}" class="{{ $mobileNavLink(request()->routeIs('home')) }}">{{ __('nav.home') }}</a>
@@ -86,6 +89,7 @@
             @auth
                 <a href="{{ route('dashboard') }}" class="{{ $mobileLink }}">{{ __('nav.dashboard') }}</a>
             @else
+                <a href="{{ route('membership.create') }}" class="{{ $mobileLink }}">{{ __('nav.become_member') }}</a>
                 <a href="{{ route('login') }}" class="{{ $mobileLink }}">{{ __('nav.member_login') }}</a>
             @endauth
 

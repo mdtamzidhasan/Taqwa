@@ -18,3 +18,17 @@
         mask-image: linear-gradient(to right, transparent, #000 30%, #000 75%, transparent);
     }
 }
+
+@layer components {
+    trix-toolbar .trix-button-group--file-tools {
+        display: none;
+    }
+
+    trix-editor {
+        @apply block w-full min-h-[12rem] rounded-lg border-sand-300 shadow-sm focus:border-primary-500 focus:ring-primary-500;
+    }
+
+    trix-toolbar .trix-button {
+        @apply text-sm;
+    }
+}

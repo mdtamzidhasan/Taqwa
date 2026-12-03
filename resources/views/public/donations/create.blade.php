@@ -1,8 +1,129 @@
-<x-public-layout>
+<x-public-layout
+    :title="__('nav.donate')"
+    :description="__('public.donations.description')"
+>
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 class="text-3xl font-bold text-black">{{ __('nav.donate') }}</h1>
-        <p class="mt-4 text-black">
-            {{ __('The public donation form (fund selection, donor details, and bKash payment) will be built here in a later step.') }}
+        <p class="mt-2 text-sm text-sand-600">
+            {{ __('public.donations.intro') }}
         </p>
+
+        @if ($errors->any())
+            <x-alert type="error" class="mt-6">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </x-alert>
+        @endif
+
+        @if ($categories->isEmpty())
+            <x-empty-state
+                :title="__('public.donations.unavailable_title')"
+                :description="__('public.donations.unavailable_description')"
+                class="mt-8"
+            />
+        @else
+            <form
+                method="POST"
+                action="{{ route('donations.store') }}"
+                class="mt-8 space-y-6"
+                x-data="{
+                    categoryId: '{{ old('donation_category_id', $selectedCategoryId ?? $categories->first()?->id) }}',
+                    amount: '{{ old('amount', $selectedAmount) }}',
+                    suggested: @js($suggestedAmountsByCategory),
+                    defaults: @js($defaultSuggestedAmounts),
+                    get currentSuggestions() { return this.suggested[this.categoryId] ?? this.defaults },
+                }"
+            >
+                @csrf
+
+                <div class="absolute -left-[9999px]" aria-hidden="true">
+                    <label for="{{ $honeypotField }}">Website</label>
+                    <input type="text" id="{{ $honeypotField }}" name="{{ $honeypotField }}" tabindex="-1" autocomplete="off">
+                </div>
+                <input type="hidden" name="{{ $timestampField }}" value="{{ $renderedAtToken }}">
+
+                <div>
+                    <x-input-label for="donation_category_id" :value="__('public.donations.fund')" />
+                    <x-select id="donation_category_id" name="donation_category_id" class="mt-1 block w-full" x-model="categoryId" required>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(old('donation_category_id', $selectedCategoryId) == $category->id)>
+                                {{ $category->trans('name') }}
+                            </option>
+                        @endforeach
+                    </x-select>
+                    <x-input-error :messages="$errors->get('donation_category_id')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="amount" :value="__('public.donations.amount')" />
+
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <template x-for="suggestedAmount in currentSuggestions" :key="suggestedAmount">
+                            <button
+                                type="button"
+                                @click="amount = String(suggestedAmount)"
+                                :class="amount === String(suggestedAmount) ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200'"
+                                class="px-3 py-1.5 rounded-full text-sm"
+                                x-text="'৳' + Number(suggestedAmount).toLocaleString('en-US')"
+                            ></button>
+                        </template>
+                        <button
+                            type="button"
+                            @click="$refs.amountInput.focus()"
+                            :class="! currentSuggestions.map(String).includes(amount) && amount !== '' ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200'"
+                            class="px-3 py-1.5 rounded-full text-sm"
+                        >{{ __('public.donations.custom_amount') }}</button>
+                    </div>
+
+                    <x-text-input x-ref="amountInput" id="amount" type="number" name="amount" min="1" step="1" class="mt-2 block w-full" x-model="amount" required />
+                    <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <x-input-label for="donor_name" :value="__('public.donations.full_name')" />
+                        <x-text-input id="donor_name" name="donor_name" class="mt-1 block w-full" :value="old('donor_name')" required />
+                        <x-input-error :messages="$errors->get('donor_name')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="donor_phone" :value="__('public.donations.phone')" />
+                        <x-text-input id="donor_phone" name="donor_phone" class="mt-1 block w-full" :value="old('donor_phone')" placeholder="01XXXXXXXXX" required />
+                        <x-input-error :messages="$errors->get('donor_phone')" class="mt-2" />
+                    </div>
+                </div>
+
+                <div>
+                    <x-input-label for="donor_email" :value="__('public.donations.email_optional')" />
+                    <x-text-input id="donor_email" type="email" name="donor_email" class="mt-1 block w-full" :value="old('donor_email')" />
+                    <x-input-error :messages="$errors->get('donor_email')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="donor_address" :value="__('public.donations.address_optional')" />
+                    <x-textarea id="donor_address" name="donor_address" class="mt-1 block w-full" rows="2">{{ old('donor_address') }}</x-textarea>
+                    <x-input-error :messages="$errors->get('donor_address')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="donor_message" :value="__('public.donations.message_optional')" />
+                    <x-textarea id="donor_message" name="donor_message" class="mt-1 block w-full">{{ old('donor_message') }}</x-textarea>
+                </div>
+
+                <div class="flex items-start gap-2">
+                    <input id="is_anonymous" type="checkbox" name="is_anonymous" value="1" class="mt-1 rounded border-sand-300 text-primary-700" @checked(old('is_anonymous'))>
+                    <label for="is_anonymous" class="text-sm text-sand-700">
+                        {{ __('public.donations.anonymous_label') }}
+                    </label>
+                </div>
+
+                <div>
+                    <x-button type="submit">{{ __('nav.donate') }}</x-button>
+                </div>
+            </form>
+        @endif
     </div>
 </x-public-layout>

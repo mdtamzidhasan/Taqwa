@@ -11,12 +11,15 @@ return [
     'contact' => 'যোগাযোগ',
     'donate' => 'দান করুন',
     'member_login' => 'সদস্য লগইন',
+    'become_member' => 'সদস্য হোন',
     'dashboard' => 'ড্যাশবোর্ড',
     'logout' => 'লগ আউট',
     'profile' => 'প্রোফাইল',
     'admin' => 'প্রশাসন',
 
     'menu' => 'মেনু',
+    'toggle_menu' => 'নেভিগেশন মেনু টগল করুন',
+
     'language' => 'ভাষা',
     'bangla' => 'বাংলা',
     'english' => 'English',

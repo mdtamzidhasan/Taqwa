@@ -5,13 +5,42 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? config('app.name') }}</title>
+        @php
+            $pageTitle = $title ? $title.' — '.__('nav.app_name') : __('nav.app_name');
+            $pageDescription = $description ?? __('Supporting families and communities across Bangladesh through transparent, dignified welfare programs.');
+            $pageCanonical = $canonical ?? url()->current();
+        @endphp
+
+        <title>{{ $pageTitle }}</title>
+        <meta name="description" content="{{ $pageDescription }}">
+        <link rel="canonical" href="{{ $pageCanonical }}">
+
+        <meta property="og:site_name" content="{{ __('nav.app_name') }}">
+        <meta property="og:title" content="{{ $pageTitle }}">
+        <meta property="og:description" content="{{ $pageDescription }}">
+        <meta property="og:type" content="{{ $type }}">
+        <meta property="og:url" content="{{ $pageCanonical }}">
+        <meta property="og:locale" content="{{ app()->getLocale() === 'bn' ? 'bn_BD' : 'en_US' }}">
+        @if ($image)
+            <meta property="og:image" content="{{ $image }}">
+        @endif
+
+        <meta name="twitter:card" content="{{ $image ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:title" content="{{ $pageTitle }}">
+        <meta name="twitter:description" content="{{ $pageDescription }}">
+        @if ($image)
+            <meta name="twitter:image" content="{{ $image }}">
+        @endif
+
+        @stack('structured-data')
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased text-black bg-white">
         <div class="min-h-screen flex flex-col">
-            @include('layouts.public-navigation')
+            <div class="print:hidden">
+                @include('layouts.public-navigation')
+            </div>
 
             <main class="flex-1">
                 {{ $slot }}
@@ -21,7 +50,7 @@
             @php
                 $footerLink = 'text-white/90 hover:text-orange-400 transition';
             @endphp
-            <footer class="relative isolate overflow-hidden mt-16 bg-gradient-to-b from-primary-900 to-primary-950 text-white">
+            <footer class="relative isolate overflow-hidden mt-16 print:hidden bg-gradient-to-b from-primary-900 to-primary-950 text-white">
                 <img src="{{ asset('images/footer-mosque.svg') }}" alt="" aria-hidden="true"
                      class="pointer-events-none absolute bottom-0 -z-10 w-full h-auto min-w-[900px] left-1/2 -translate-x-1/2 opacity-[0.06]">
 

@@ -19,7 +19,7 @@
         </a>
 
         @can('member-application.view')
-            <a href="#" class="{{ $item() }}">{{ __('Membership Applications') }}</a>
+            <a href="{{ route('admin.member-applications.index') }}" class="{{ $item(request()->routeIs('admin.member-applications.*')) }}">{{ __('Membership Applications') }}</a>
         @endcan
 
         @can('program.view')
@@ -27,15 +27,27 @@
         @endcan
 
         @can('news.view')
-            <a href="#" class="{{ $item() }}">{{ __('nav.news') }}</a>
+            <a href="{{ route('admin.news.index') }}" class="{{ $item(request()->routeIs('admin.news.*')) }}">{{ __('nav.news') }}</a>
         @endcan
 
         @can('donation.view')
             <a href="#" class="{{ $item() }}">{{ __('Donations') }}</a>
         @endcan
 
+        @can('user.view')
+            <a href="{{ route('admin.users.index') }}" class="{{ $item(request()->routeIs('admin.users.index')) }}">{{ __('Users') }}</a>
+        @endcan
+
+        @can('user.update')
+            <a href="{{ route('admin.users.reset-password.create') }}" class="{{ $item(request()->routeIs('admin.users.reset-password.*')) }}">{{ __('Reset Member Password') }}</a>
+        @endcan
+
         @can('role.manage')
-            <a href="#" class="{{ $item() }}">{{ __('Roles & Permissions') }}</a>
+            <a href="{{ route('admin.roles.index') }}" class="{{ $item(request()->routeIs('admin.roles.*')) }}">{{ __('Roles') }}</a>
+        @endcan
+
+        @can('permission.manage')
+            <a href="{{ route('admin.permissions.index') }}" class="{{ $item(request()->routeIs('admin.permissions.*')) }}">{{ __('Permissions') }}</a>
         @endcan
 
         @can('contact-message.view')
