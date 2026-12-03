@@ -17,13 +17,14 @@
 <nav x-data="{ open: false }"
      class="{{ $overlay ? 'absolute inset-x-0 top-0 z-20 bg-transparent border-b border-white/15' : 'bg-white border-b border-gray-200' }}">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex items-center gap-8">
-                <a href="{{ route('home') }}" class="shrink-0 flex items-center font-semibold text-lg {{ $overlay ? 'text-white' : 'text-black' }}">
-                    <svg class="h-6 w-6 me-2 {{ $overlay ? 'text-orange-400' : 'text-orange-500' }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <div class="flex justify-between gap-3 h-16">
+            <div class="flex min-w-0 items-center gap-8">
+                {{-- On small screens the name shrinks and may wrap to two lines so it never runs into the donate button / menu icon --}}
+                <a href="{{ route('home') }}" class="flex min-w-0 items-center font-semibold text-sm leading-tight sm:text-lg sm:leading-normal {{ $overlay ? 'text-white' : 'text-black' }}">
+                    <svg class="h-5 w-5 sm:h-6 sm:w-6 shrink-0 me-2 {{ $overlay ? 'text-orange-400' : 'text-orange-500' }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
                     </svg>
-                    {{ __('nav.app_name') }}
+                    <span>{{ __('nav.app_name') }}</span>
                 </a>
 
                 <div class="hidden xl:flex xl:items-center xl:gap-6">
@@ -54,7 +55,12 @@
                 </a>
             </div>
 
-            <div class="-me-2 flex items-center xl:hidden">
+            {{-- Below xl: the donate button stays visible, to the left of the menu icon --}}
+            <div class="-me-2 flex shrink-0 items-center gap-2 xl:hidden">
+                <a href="{{ route('donations.create') }}"
+                   class="inline-flex items-center px-3 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-orange-700 hover:bg-orange-800 shadow-sm">
+                    {{ __('nav.donate') }}
+                </a>
                 <button @click="open = ! open"
                         :aria-expanded="open.toString()"
                         aria-label="{{ __('nav.menu') }}"
@@ -82,10 +88,6 @@
             @else
                 <a href="{{ route('login') }}" class="{{ $mobileLink }}">{{ __('nav.member_login') }}</a>
             @endauth
-
-            <div class="pt-2">
-                <a href="{{ route('donations.create') }}" class="inline-flex items-center px-5 py-2 rounded-full text-sm font-bold text-white bg-orange-700 hover:bg-orange-800">{{ __('nav.donate') }}</a>
-            </div>
 
             <div class="pt-2">
                 @if ($overlay)

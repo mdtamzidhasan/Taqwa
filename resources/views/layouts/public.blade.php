@@ -25,8 +25,8 @@
                 <img src="{{ asset('images/footer-mosque.svg') }}" alt="" aria-hidden="true"
                      class="pointer-events-none absolute bottom-0 -z-10 w-full h-auto min-w-[900px] left-1/2 -translate-x-1/2 opacity-[0.06]">
 
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
-                    <div class="lg:col-span-5">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12">
+                    <div class="col-span-2 lg:col-span-5">
                         <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-xl font-bold text-white">
                             <svg class="h-7 w-7 text-orange-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />

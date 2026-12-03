@@ -9,8 +9,8 @@
         <img
             src="{{ asset('images/hero-girl-roses.jpg') }}"
             alt="{{ __('home.hero_image_alt') }}"
-            class="absolute -z-10 top-0 right-0 h-[108%] w-auto max-w-none lg:right-[6%]"
-            style="-webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 75%, transparent); mask-image: linear-gradient(to right, transparent, #000 30%, #000 75%, transparent);"
+            class="hero-photo absolute -z-10 inset-0 h-full w-full object-cover object-[25%_center]
+                   sm:inset-auto sm:top-0 sm:-right-[15%] md:-right-[8%] sm:h-[108%] sm:w-auto sm:max-w-none lg:right-[6%]"
             fetchpriority="high"
         >
         <div class="absolute inset-0 -z-10 bg-black/55 sm:bg-transparent sm:bg-gradient-to-r sm:from-black/85 sm:via-black/55 sm:to-transparent" aria-hidden="true"></div>
@@ -26,7 +26,7 @@
                 </p>
 
                 <h1 id="hero-title" class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
-                    <span class="text-orange-400">{{ __('home.hero_title_highlight') }}</span>
+                    <span class="text-orange-400 md:block lg:inline">{{ __('home.hero_title_highlight') }}</span>
                     {{ __('home.hero_title_rest') }}
                 </h1>
 
