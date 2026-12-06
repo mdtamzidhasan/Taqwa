@@ -25,10 +25,43 @@
     }
 
     trix-editor {
-        @apply block w-full min-h-[12rem] rounded-lg border-sand-300 shadow-sm focus:border-primary-500 focus:ring-primary-500;
+        @apply block w-full min-h-[12rem] rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500;
     }
 
     trix-toolbar .trix-button {
         @apply text-sm;
     }
+
+    /*
+     * Shared look for every data table: orange header with white text
+     * (coloured background => white text) and striped rows.
+     * The selectors (.data-table thead th) are more specific than single
+     * utility classes such as text-black, so they win without !important.
+     */
+    .data-table thead th {
+        @apply bg-orange-700 text-white font-semibold;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+        @apply bg-orange-50;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .data-table tbody tr:hover {
+        @apply bg-orange-100;
+    }
+
+    /* Title bar used above tables that have no header row (e.g. permission groups). */
+    .data-table-title {
+        @apply bg-orange-700 text-white font-semibold;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
 }

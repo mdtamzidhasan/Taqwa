@@ -9,6 +9,7 @@ return [
 
     'home' => [
         'donation_intro' => 'Make Your Donation',
+        'donation_intro_highlight' => 'Donation',
         'donation_box_note' => 'Your pledge is saved right away — our team will contact you to complete payment.',
         'quick_donate_contact' => 'Email or Phone Number',
         'quick_donate_contact_invalid' => 'Please enter a valid email address or phone number.',

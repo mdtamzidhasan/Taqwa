@@ -1,7 +1,7 @@
 <x-admin-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between w-full">
-            <h1 class="text-lg font-semibold text-sand-900">{{ __('News & Stories') }}</h1>
+            <h1 class="text-lg font-semibold text-black">{{ __('News & Stories') }}</h1>
             @can('create', \App\Models\NewsPost::class)
                 <a href="{{ route('admin.news.create') }}">
                     <x-button>{{ __('New Story') }}</x-button>
@@ -14,7 +14,7 @@
         <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
     @endif
 
-    <form method="GET" class="bg-white border border-sand-200 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-6 gap-4">
+    <form method="GET" class="bg-white border border-gray-200 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-6 gap-4">
         <div class="sm:col-span-2">
             <x-input-label for="search" :value="__('Search')" />
             <x-text-input id="search" name="search" class="mt-1 block w-full" :value="request('search')" placeholder="{{ __('Title or slug') }}" />
@@ -54,26 +54,26 @@
 
         <div class="sm:col-span-6 flex items-center gap-2">
             <x-button type="submit" variant="secondary">{{ __('Filter') }}</x-button>
-            <a href="{{ route('admin.news.index') }}" class="text-sm text-sand-500 hover:text-sand-700">{{ __('Reset') }}</a>
+            <a href="{{ route('admin.news.index') }}" class="text-sm text-black hover:text-orange-700">{{ __('Reset') }}</a>
         </div>
     </form>
 
     @if ($newsPosts->isEmpty())
         <x-empty-state :title="__('No stories found')" :description="__('Try adjusting your filters.')" />
     @else
-        <div class="bg-white border border-sand-200 rounded-xl overflow-hidden overflow-x-auto">
-            <table class="min-w-full divide-y divide-sand-200 text-sm">
-                <thead class="bg-sand-50">
+        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
+            <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 text-left font-medium text-sand-500">{{ __('Title') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-sand-500">{{ __('Category') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-sand-500">{{ __('Author') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-sand-500">{{ __('Updated') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-sand-500">{{ __('Status') }}</th>
+                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Title') }}</th>
+                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Category') }}</th>
+                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Author') }}</th>
+                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Updated') }}</th>
+                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Status') }}</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-sand-100">
+                <tbody class="divide-y divide-gray-100">
                     @foreach ($newsPosts as $newsPost)
                         @php
                             $statusColor = match ($newsPost->status->value) {
@@ -85,20 +85,20 @@
                             };
                         @endphp
                         <tr>
-                            <td class="px-4 py-3 font-medium text-sand-900">
+                            <td class="px-4 py-3 font-medium text-black">
                                 {{ $newsPost->title_en }}
                                 @if ($newsPost->is_featured)
                                     <x-badge color="yellow" class="ms-1">{{ __('Featured') }}</x-badge>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-sand-700">{{ $newsPost->newsCategory?->name_en ?? '—' }}</td>
-                            <td class="px-4 py-3 text-sand-700">{{ $newsPost->createdBy?->name ?? '—' }}</td>
-                            <td class="px-4 py-3 text-sand-500">{{ $newsPost->updated_at->format('d M, Y') }}</td>
+                            <td class="px-4 py-3 text-black">{{ $newsPost->newsCategory?->name_en ?? '—' }}</td>
+                            <td class="px-4 py-3 text-black">{{ $newsPost->createdBy?->name ?? '—' }}</td>
+                            <td class="px-4 py-3 text-black">{{ $newsPost->updated_at->format('d M, Y') }}</td>
                             <td class="px-4 py-3">
                                 <x-badge :color="$statusColor">{{ ucfirst(str_replace('_', ' ', $newsPost->status->value)) }}</x-badge>
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <a href="{{ route('admin.news.show', $newsPost) }}" class="text-primary-700 hover:text-primary-800 font-medium">
+                                <a href="{{ route('admin.news.show', $newsPost) }}" class="text-orange-700 hover:text-orange-800 font-medium">
                                     {{ __('View') }}
                                 </a>
                             </td>

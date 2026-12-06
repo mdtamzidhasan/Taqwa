@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('New Permission') }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('New Permission') }}</h1>
     </x-slot>
 
     @if ($errors->any())
@@ -17,7 +17,7 @@
         <div>
             <x-input-label for="name" :value="__('Permission name')" />
             <x-text-input id="name" name="name" class="mt-1 block w-full font-mono" :value="old('name')" placeholder="area.action" required autofocus />
-            <p class="text-xs text-sand-500 mt-1">
+            <p class="text-xs text-black mt-1">
                 {{ __('Use the "area.action" format, e.g. "reports.view". New permissions are not attached to any role automatically.') }}
             </p>
         </div>

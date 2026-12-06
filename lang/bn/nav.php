@@ -12,6 +12,8 @@ return [
     'donate' => 'দান করুন',
     'member_login' => 'সদস্য লগইন',
     'become_member' => 'সদস্য হোন',
+    'donation_reminder_title' => 'মাসিক অনুদানের রিমাইন্ডার',
+    'donation_reminder_body' => ':month মাসের অনুদান এখনো দেওয়া হয়নি। অনুগ্রহ করে ১০ তারিখের মধ্যে অনুদান দিন।',
     'dashboard' => 'ড্যাশবোর্ড',
     'logout' => 'লগ আউট',
     'profile' => 'প্রোফাইল',

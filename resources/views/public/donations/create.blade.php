@@ -4,7 +4,7 @@
 >
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h1 class="text-3xl font-bold text-black">{{ __('nav.donate') }}</h1>
-        <p class="mt-2 text-sm text-sand-600">
+        <p class="mt-2 text-sm text-black">
             {{ __('public.donations.intro') }}
         </p>
 
@@ -65,7 +65,7 @@
                             <button
                                 type="button"
                                 @click="amount = String(suggestedAmount)"
-                                :class="amount === String(suggestedAmount) ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200'"
+                                :class="amount === String(suggestedAmount) ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700'"
                                 class="px-3 py-1.5 rounded-full text-sm"
                                 x-text="'৳' + Number(suggestedAmount).toLocaleString('en-US')"
                             ></button>
@@ -73,7 +73,7 @@
                         <button
                             type="button"
                             @click="$refs.amountInput.focus()"
-                            :class="! currentSuggestions.map(String).includes(amount) && amount !== '' ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200'"
+                            :class="! currentSuggestions.map(String).includes(amount) && amount !== '' ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700'"
                             class="px-3 py-1.5 rounded-full text-sm"
                         >{{ __('public.donations.custom_amount') }}</button>
                     </div>
@@ -114,8 +114,8 @@
                 </div>
 
                 <div class="flex items-start gap-2">
-                    <input id="is_anonymous" type="checkbox" name="is_anonymous" value="1" class="mt-1 rounded border-sand-300 text-primary-700" @checked(old('is_anonymous'))>
-                    <label for="is_anonymous" class="text-sm text-sand-700">
+                    <input id="is_anonymous" type="checkbox" name="is_anonymous" value="1" class="mt-1 rounded border-gray-300 text-orange-600 shadow-sm focus:ring-orange-500" @checked(old('is_anonymous'))>
+                    <label for="is_anonymous" class="text-sm text-black">
                         {{ __('public.donations.anonymous_label') }}
                     </label>
                 </div>

@@ -9,6 +9,7 @@ return [
 
     'home' => [
         'donation_intro' => 'আপনার অনুদান প্রদান করুন',
+        'donation_intro_highlight' => 'অনুদান',
         'donation_box_note' => 'আপনার অনুরোধ সাথে সাথে সংরক্ষিত হয় — পেমেন্ট সম্পন্ন করতে আমাদের টিম আপনার সাথে যোগাযোগ করবে।',
         'quick_donate_contact' => 'ইমেইল বা ফোন নম্বর',
         'quick_donate_contact_invalid' => 'অনুগ্রহ করে একটি বৈধ ইমেইল ঠিকানা বা ফোন নম্বর লিখুন।',

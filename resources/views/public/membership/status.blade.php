@@ -1,7 +1,7 @@
 <x-public-layout>
     <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 class="text-2xl font-semibold text-primary-900">{{ __('Check Application Status') }}</h1>
-        <p class="mt-2 text-sm text-sand-600">
+        <h1 class="text-2xl font-semibold text-black">{{ __('Check Application Status') }}</h1>
+        <p class="mt-2 text-sm text-black">
             {{ __('Enter your application number and the phone number you applied with.') }}
         </p>
 
@@ -41,18 +41,18 @@
                     };
                 @endphp
 
-                <div class="mt-6 rounded-xl border border-sand-200 p-6">
+                <div class="mt-6 rounded-xl border border-gray-200 p-6">
                     <div class="flex items-center justify-between">
-                        <span class="text-sm text-sand-500">{{ $result['application_number'] }}</span>
+                        <span class="text-sm text-black">{{ $result['application_number'] }}</span>
                         <x-badge :color="$statusColor">{{ ucfirst(str_replace('_', ' ', $result['status']->value)) }}</x-badge>
                     </div>
 
-                    <p class="mt-2 text-sm text-sand-600">
+                    <p class="mt-2 text-sm text-black">
                         {{ __('Submitted on :date', ['date' => $result['submitted_at']->format('d M, Y')]) }}
                     </p>
 
                     @if ($result['rejection_reason'])
-                        <div class="mt-4 text-sm text-sand-700">
+                        <div class="mt-4 text-sm text-black">
                             <span class="font-medium">{{ __('Reason:') }}</span>
                             {{ $result['rejection_reason'] }}
                         </div>

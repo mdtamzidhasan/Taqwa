@@ -68,6 +68,29 @@ class User extends Authenticatable
         return $this->hasOne(MemberProfile::class);
     }
 
+    /**
+     * Months (as 'Y-m' => Carbon) that have a paid donation. Donations made
+     * before month selection existed fall back to the paid_at date.
+     */
+    public function paidDonationMonths(): array
+    {
+        return $this->donations()
+            ->where('status', \App\Enums\DonationStatus::Paid)
+            ->get(['donation_month', 'donation_year', 'paid_at'])
+            ->map(fn ($d) => $d->donation_month && $d->donation_year
+                ? sprintf('%04d-%02d', $d->donation_year, $d->donation_month)
+                : $d->paid_at?->format('Y-m'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function hasPaidDonationForMonth(\Carbon\CarbonInterface $month): bool
+    {
+        return in_array($month->format('Y-m'), $this->paidDonationMonths(), true);
+    }
+
     public function donations(): HasMany
     {
         return $this->hasMany(Donation::class);

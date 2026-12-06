@@ -16,16 +16,16 @@
 
         @if ($featuredStories->isNotEmpty() && $activeCategory === '' && $search === '')
             <div class="mt-10">
-                <h2 class="text-lg font-semibold text-primary-900">{{ __('public.news.featured_heading') }}</h2>
+                <h2 class="text-lg font-semibold text-black">{{ __('public.news.featured_heading') }}</h2>
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach ($featuredStories as $story)
-                        <a href="{{ route('news.show', $story) }}" class="block rounded-xl border border-primary-200 bg-primary-50 overflow-hidden hover:shadow-sm">
+                        <a href="{{ route('news.show', $story) }}" class="block rounded-xl border border-gray-200 bg-white overflow-hidden hover:shadow-sm">
                             @if ($story->featured_image)
                                 <img src="{{ asset('storage/'.$story->featured_image) }}" alt="{{ $story->trans('title') }}" class="h-32 w-full object-cover">
                             @endif
                             <div class="p-4">
                                 <x-badge color="green">{{ __('public.news.featured_badge') }}</x-badge>
-                                <h3 class="mt-2 font-semibold text-primary-900 text-sm">{{ $story->trans('title') }}</h3>
+                                <h3 class="mt-2 font-semibold text-black text-sm">{{ $story->trans('title') }}</h3>
                             </div>
                         </a>
                     @endforeach
@@ -35,11 +35,11 @@
 
         @if ($categories->isNotEmpty())
             <div class="mt-6 flex flex-wrap gap-2">
-                <a href="{{ route('news.index', array_filter(['search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === '' ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                <a href="{{ route('news.index', array_filter(['search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === '' ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
                     {{ __('public.programs.all') }}
                 </a>
                 @foreach ($categories as $category)
-                    <a href="{{ route('news.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-primary-700 text-white' : 'bg-sand-100 text-sand-700 hover:bg-sand-200' }}">
+                    <a href="{{ route('news.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
                         {{ $category->trans('name') }}
                     </a>
                 @endforeach
@@ -56,17 +56,17 @@
         @else
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($newsPosts as $newsPost)
-                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-sand-200 overflow-hidden hover:shadow-sm">
+                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-gray-200 overflow-hidden hover:shadow-sm">
                         @if ($newsPost->featured_image)
                             <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ $newsPost->trans('title') }}" class="h-40 w-full object-cover">
                         @endif
                         <div class="p-6">
-                            <time class="text-xs text-sand-500" datetime="{{ $newsPost->published_at?->toDateString() }}">
+                            <time class="text-xs text-black" datetime="{{ $newsPost->published_at?->toDateString() }}">
                                 {{ \App\Support\LocalizedDate::format($newsPost->published_at) }}
                             </time>
-                            <h2 class="mt-1 font-semibold text-primary-900">{{ $newsPost->trans('title') }}</h2>
+                            <h2 class="mt-1 font-semibold text-black">{{ $newsPost->trans('title') }}</h2>
                             @if ($newsPost->trans('excerpt'))
-                                <p class="mt-2 text-sm text-sand-600 line-clamp-3">{{ $newsPost->trans('excerpt') }}</p>
+                                <p class="mt-2 text-sm text-black line-clamp-3">{{ $newsPost->trans('excerpt') }}</p>
                             @endif
                         </div>
                     </a>

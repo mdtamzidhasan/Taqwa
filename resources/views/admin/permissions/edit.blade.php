@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('Edit Permission') }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('Edit Permission') }}</h1>
     </x-slot>
 
     @if ($errors->any())
@@ -19,7 +19,7 @@
             <x-input-label for="name" :value="__('Permission name')" />
             <x-text-input id="name" name="name" class="mt-1 block w-full font-mono" :value="old('name', $permission->name)" required @readonly(! $renamable) />
             @unless ($renamable)
-                <p class="text-xs text-sand-500 mt-1">{{ __('This is a system permission relied on throughout the application and cannot be renamed.') }}</p>
+                <p class="text-xs text-black mt-1">{{ __('This is a system permission relied on throughout the application and cannot be renamed.') }}</p>
             @endunless
         </div>
 

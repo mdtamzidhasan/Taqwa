@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('Edit Role') }}: {{ $role->name }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('Edit Role') }}: {{ $role->name }}</h1>
     </x-slot>
 
     @if ($errors->any())
@@ -21,13 +21,13 @@
             <x-input-label for="name" :value="__('Role name')" />
             <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name', $role->name)" required @readonly($isProtected) />
             @if ($isProtected)
-                <p class="text-xs text-sand-500 mt-1">{{ __('This role is protected and cannot be renamed.') }}</p>
+                <p class="text-xs text-black mt-1">{{ __('This role is protected and cannot be renamed.') }}</p>
             @endif
         </div>
 
         <div>
             <x-input-label :value="__('Permissions')" />
-            <p class="text-xs text-sand-500 mb-2">{{ __('You can only grant permissions you hold yourself.') }}</p>
+            <p class="text-xs text-black mb-2">{{ __('You can only grant permissions you hold yourself.') }}</p>
             <x-permission-checkboxes :groups="$groupedPermissions" :selected="old('permissions', $rolePermissionNames)" />
         </div>
 

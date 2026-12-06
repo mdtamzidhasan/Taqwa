@@ -1,10 +1,10 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('Reset Member Password') }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('Reset Member Password') }}</h1>
     </x-slot>
 
     <div class="max-w-lg">
-        <p class="text-sm text-sand-600">
+        <p class="text-sm text-black">
             {{ __('Use this for phone-only members who cannot use the self-service email reset. A one-time temporary password will be generated and the member will be required to change it on next login.') }}
         </p>
 
@@ -14,7 +14,7 @@
                     {{ __('Temporary password for :name (:identifier):', ['name' => session('resetUser')->name, 'identifier' => session('resetUser')->phone ?? session('resetUser')->email]) }}
                 </p>
                 <p class="mt-2 font-mono text-lg font-semibold">{{ session('temporaryPassword') }}</p>
-                <p class="mt-2 text-xs text-sand-600">
+                <p class="mt-2 text-xs text-black">
                     {{ __('Share this with the member through a secure channel. It will not be shown again.') }}
                 </p>
             </x-alert>

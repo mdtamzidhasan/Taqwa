@@ -106,8 +106,8 @@ class ProcessPaymentCallback
                 'status' => DonationStatus::Paid,
                 'paid_at' => now(),
                 'payment_method' => $locked->gateway->value,
-                'donation_month' => now()->month,
-                'donation_year' => now()->year,
+                'donation_month' => $donation->donation_month ?? now()->month,
+                'donation_year' => $donation->donation_year ?? now()->year,
             ])->save();
 
             $this->issueReceipt($donation, $locked);

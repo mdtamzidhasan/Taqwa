@@ -10,11 +10,16 @@ use App\Http\Controllers\Admin\UserPasswordResetController;
 use App\Http\Controllers\Admin\UserPermissionController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DonationController as AdminDonationController;
 use App\Http\Controllers\DonationController;
+use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonationOutcomeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MemberDashboardController;
+use App\Http\Controllers\MemberDonationController;
 use App\Http\Controllers\MembershipApplicationController;
 use App\Http\Controllers\MembershipStatusController;
 use App\Http\Controllers\NewsController;
@@ -74,9 +79,19 @@ require __DIR__.'/auth.php';
 
 // Authenticated member routes
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', MemberDashboardController::class)->name('dashboard');
+
+    Route::get('/dashboard/donate', [MemberDonationController::class, 'create'])->name('dashboard.donate');
+    Route::post('/dashboard/donate', [MemberDonationController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('dashboard.donate.store');
+
+    Route::get('/dashboard/donations', [DonationHistoryController::class, 'index'])->name('dashboard.donations');
+    Route::get('/dashboard/donations/statement', [DonationHistoryController::class, 'statement'])->name('dashboard.donations.statement');
+    Route::get('/dashboard/donations/{donation:donation_number}', [DonationHistoryController::class, 'show'])->name('dashboard.donations.show');
+    Route::post('/dashboard/donations/{donation:donation_number}/retry', [DonationHistoryController::class, 'retry'])
+        ->middleware('throttle:10,1')
+        ->name('dashboard.donations.retry');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -85,9 +100,7 @@ Route::middleware('auth')->group(function () {
 
 // Administration routes
 Route::middleware(['auth', 'can:dashboard.view'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+    Route::get('/', AdminDashboardController::class)->name('dashboard');
 
     Route::get('/member-applications', [MemberApplicationController::class, 'index'])
         ->name('member-applications.index');
@@ -105,7 +118,19 @@ Route::middleware(['auth', 'can:dashboard.view'])->prefix('admin')->name('admin.
     Route::post('/users/reset-password', [UserPasswordResetController::class, 'store'])
         ->name('users.reset-password.store');
 
+    Route::get('/donate', [MemberDonationController::class, 'create'])->name('donate');
+    Route::post('/donate', [MemberDonationController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('donate.store');
+
+    Route::get('/donations', [AdminDonationController::class, 'index'])->name('donations.index');
+    Route::get('/donations/{donation:donation_number}', [AdminDonationController::class, 'show'])->name('donations.show');
+
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user')->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('users.destroy');
 
     Route::get('/users/{user}/roles', [UserRoleController::class, 'edit'])->name('users.roles.edit');
     Route::put('/users/{user}/roles', [UserRoleController::class, 'update'])->name('users.roles.update');

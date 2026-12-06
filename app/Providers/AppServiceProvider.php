@@ -7,6 +7,7 @@ use App\Contracts\PaymentGatewayContract;
 use App\Models\User;
 use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
+use App\Policies\UserPolicy;
 use App\Services\BotProtection\HoneypotBotProtector;
 use App\Services\Payments\FakeBkashGateway;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -66,5 +67,6 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
     }
 }

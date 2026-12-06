@@ -127,6 +127,6 @@
 </div>
 
 <div class="mt-6 flex items-center gap-2">
-    <input id="is_featured" type="checkbox" name="is_featured" value="1" class="rounded border-sand-300 text-primary-700" @checked(old('is_featured', $newsPost?->is_featured))>
-    <label for="is_featured" class="text-sm text-sand-700">{{ __('Feature this story on the homepage') }}</label>
+    <input id="is_featured" type="checkbox" name="is_featured" value="1" class="rounded border-gray-300 text-orange-600 shadow-sm focus:ring-orange-500" @checked(old('is_featured', $newsPost?->is_featured))>
+    <label for="is_featured" class="text-sm text-black">{{ __('Feature this story on the homepage') }}</label>
 </div>

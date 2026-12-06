@@ -19,6 +19,7 @@ class SubmitPublicDonation
     {
         return Donation::create([
             'donation_number' => $this->generateDonationNumber(),
+            'user_id' => $data['user_id'] ?? null,
             'donation_category_id' => $data['donation_category_id'],
             'donor_name' => $data['donor_name'],
             'donor_phone' => $data['donor_phone'] ?? null,
@@ -27,7 +28,9 @@ class SubmitPublicDonation
             'donor_message' => $data['donor_message'] ?? null,
             'amount' => $data['amount'],
             'currency' => 'BDT',
-            'source' => DonationSource::Public,
+            'source' => $data['source'] ?? DonationSource::Public,
+            'donation_month' => $data['donation_month'] ?? null,
+            'donation_year' => $data['donation_year'] ?? null,
             'is_anonymous' => (bool) ($data['is_anonymous'] ?? false),
             'status' => DonationStatus::Pending,
         ]);

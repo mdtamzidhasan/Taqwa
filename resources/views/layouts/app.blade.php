@@ -10,20 +10,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-white text-black">
-        <div class="min-h-screen bg-white">
-            @include('layouts.navigation')
-
+        <x-dashboard-shell nav="layouts.member-navigation">
             @isset($header)
-                <header class="bg-white border-b border-gray-200">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
+                <x-slot name="header">{{ $header }}</x-slot>
             @endisset
 
-            <main>
-                {{ $slot }}
-            </main>
-        </div>
+            {{ $slot }}
+        </x-dashboard-shell>
     </body>
 </html>

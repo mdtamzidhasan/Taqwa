@@ -12,6 +12,8 @@ return [
     'donate' => 'Donate',
     'member_login' => 'Member Login',
     'become_member' => 'Become a Member',
+    'donation_reminder_title' => 'Monthly donation reminder',
+    'donation_reminder_body' => 'Your donation for :month is still pending. Please donate before the 10th.',
     'dashboard' => 'Dashboard',
     'logout' => 'Log Out',
     'profile' => 'Profile',

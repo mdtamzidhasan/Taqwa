@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-sand-600">
+    <div class="mb-4 text-sm text-black">
         {{ __('Your password was set by an administrator. Please choose a new password to continue.') }}
     </div>
 

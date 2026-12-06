@@ -10,50 +10,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-white text-black">
-        <div class="flex">
-            @include('layouts.admin-navigation')
+        <x-dashboard-shell nav="layouts.admin-navigation" class="p-4 sm:p-6 lg:p-8">
+            @isset($header)
+                <x-slot name="header">{{ $header }}</x-slot>
+            @endisset
 
-            <div class="flex-1 min-w-0">
-                <header class="bg-white border-b border-gray-200">
-                    <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                        @isset($header)
-                            <div>{{ $header }}</div>
-                        @else
-                            <div></div>
-                        @endisset
-
-                        <div class="flex items-center gap-4">
-                            <x-language-switcher />
-
-                            <x-dropdown align="right" width="48">
-                                <x-slot name="trigger">
-                                    <button class="inline-flex items-center gap-1 text-sm font-medium text-black hover:text-orange-700">
-                                        {{ auth()->user()?->name }}
-                                    </button>
-                                </x-slot>
-
-                                <x-slot name="content">
-                                    <x-dropdown-link :href="route('profile.edit')">
-                                        {{ __('nav.profile') }}
-                                    </x-dropdown-link>
-
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-                                        <x-dropdown-link :href="route('logout')"
-                                                onclick="event.preventDefault(); this.closest('form').submit();">
-                                            {{ __('nav.logout') }}
-                                        </x-dropdown-link>
-                                    </form>
-                                </x-slot>
-                            </x-dropdown>
-                        </div>
-                    </div>
-                </header>
-
-                <main class="p-4 sm:p-6 lg:p-8">
-                    {{ $slot }}
-                </main>
-            </div>
-        </div>
+            {{ $slot }}
+        </x-dashboard-shell>
     </body>
 </html>

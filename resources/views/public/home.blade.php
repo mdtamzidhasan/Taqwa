@@ -74,11 +74,12 @@
     </section>
 
     {{-- Make Your Donation --}}
-    <section id="donate" class="relative -mt-10 sm:-mt-14 z-10">
+    <section id="donate" class="relative -mt-6 sm:-mt-8 z-10">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-2xl bg-white border border-sand-200 shadow-lg px-5 py-6 sm:px-8 sm:py-7">
-                <h2 class="text-center text-lg sm:text-xl font-semibold text-primary-900">
-                    {{ __('public.home.donation_intro') }}
+            <div class="rounded-2xl bg-white border-2 border-orange-500 shadow-lg px-5 py-6 sm:px-8 sm:py-7">
+                <h2 class="text-center text-lg sm:text-xl font-semibold text-black">
+                    @php $highlight = e(__('public.home.donation_intro_highlight')); @endphp
+                    {!! str_replace($highlight, '<span class="text-orange-400">'.$highlight.'</span>', e(__('public.home.donation_intro'))) !!}
                 </h2>
 
                 @if (session('status') === 'quick-donation-submitted')
@@ -132,7 +133,7 @@
                         <div>
                             <x-input-label for="quick_amount" :value="__('public.donations.amount')" />
                             <div class="relative mt-1">
-                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-sm text-sand-500">৳</span>
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-sm text-black">৳</span>
                                 <x-text-input id="quick_amount" type="number" name="amount" min="1" step="1" class="block w-full py-1.5 pl-6 text-sm" :value="old('amount')" placeholder="500" />
                             </div>
                             <x-input-error :messages="$errors->get('amount')" class="mt-1" />
@@ -141,7 +142,7 @@
                         <x-button type="submit" class="w-full sm:w-auto">{{ __('nav.donate') }}</x-button>
                     </form>
 
-                    <p class="mt-3 text-center text-xs text-sand-500">
+                    <p class="mt-3 text-center text-xs text-black">
                         {{ __('public.home.donation_box_note') }}
                     </p>
                 @endif
@@ -150,11 +151,11 @@
     </section>
 
     {{-- Featured programs --}}
-    <section class="bg-sand-50">
+    <section class="bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.programs') }}</h2>
-                <a href="{{ route('programs.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-800">{{ __('public.home.view_all') }} &rarr;</a>
+                <h2 class="text-2xl font-semibold text-black">{{ __('nav.programs') }}</h2>
+                <a href="{{ route('programs.index') }}" class="text-sm font-medium text-orange-700 hover:text-orange-800">{{ __('public.home.view_all') }} &rarr;</a>
             </div>
 
             @if ($featuredPrograms->isEmpty())
@@ -166,14 +167,14 @@
             @else
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach ($featuredPrograms as $program)
-                        <a href="{{ route('programs.show', $program) }}" class="block rounded-xl border border-sand-200 bg-white overflow-hidden hover:shadow-sm">
+                        <a href="{{ route('programs.show', $program) }}" class="block rounded-xl border border-gray-200 bg-white overflow-hidden hover:shadow-sm">
                             @if ($program->featured_image)
                                 <img src="{{ asset('storage/'.$program->featured_image) }}" alt="{{ $program->trans('title') }}" class="h-40 w-full object-cover">
                             @endif
                             <div class="p-6">
-                                <h3 class="font-semibold text-primary-900">{{ $program->trans('title') }}</h3>
+                                <h3 class="font-semibold text-black">{{ $program->trans('title') }}</h3>
                                 @if ($program->trans('excerpt'))
-                                    <p class="mt-2 text-sm text-sand-600 line-clamp-3">{{ $program->trans('excerpt') }}</p>
+                                    <p class="mt-2 text-sm text-black line-clamp-3">{{ $program->trans('excerpt') }}</p>
                                 @endif
                             </div>
                         </a>
@@ -185,24 +186,24 @@
 
     {{-- About summary --}}
     <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.about') }}</h2>
-        <p class="mt-4 text-sand-700">
+        <h2 class="text-2xl font-semibold text-black">{{ __('nav.about') }}</h2>
+        <p class="mt-4 text-black">
             {{ __('nav.app_name') }} {{ __('public.home.about_summary') }}
         </p>
-        <a href="{{ route('about') }}" class="mt-4 inline-block text-sm font-medium text-primary-700 hover:text-primary-800">
+        <a href="{{ route('about') }}" class="mt-4 inline-block text-sm font-medium text-orange-700 hover:text-orange-800">
             {{ __('public.home.learn_more') }} &rarr;
         </a>
     </section>
 
     {{-- Impact statistics --}}
     @if ($impactStatistics->isNotEmpty())
-        <section class="bg-primary-900">
+        <section class="bg-white border-y border-gray-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
                     @foreach ($impactStatistics as $stat)
                         <div>
-                            <div class="text-3xl font-semibold text-white">{{ $stat->value }}</div>
-                            <div class="mt-1 text-sm text-primary-200">{{ $stat->trans('label') }}</div>
+                            <div class="text-3xl font-bold text-orange-700">{{ $stat->value }}</div>
+                            <div class="mt-1 text-sm text-black">{{ $stat->trans('label') }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -213,8 +214,8 @@
     {{-- Recent news --}}
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.news') }}</h2>
-            <a href="{{ route('news.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-800">{{ __('public.home.view_all') }} &rarr;</a>
+            <h2 class="text-2xl font-semibold text-black">{{ __('nav.news') }}</h2>
+            <a href="{{ route('news.index') }}" class="text-sm font-medium text-orange-700 hover:text-orange-800">{{ __('public.home.view_all') }} &rarr;</a>
         </div>
 
         @if ($recentNews->isEmpty())
@@ -226,15 +227,15 @@
         @else
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
                 @foreach ($recentNews as $newsPost)
-                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-sand-200 overflow-hidden hover:shadow-sm">
+                    <a href="{{ route('news.show', $newsPost) }}" class="block rounded-xl border border-gray-200 overflow-hidden hover:shadow-sm">
                         @if ($newsPost->featured_image)
                             <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ $newsPost->trans('title') }}" class="h-40 w-full object-cover">
                         @endif
                         <div class="p-6">
-                            <time class="text-xs text-sand-500" datetime="{{ $newsPost->published_at?->toDateString() }}">
+                            <time class="text-xs text-black" datetime="{{ $newsPost->published_at?->toDateString() }}">
                                 {{ \App\Support\LocalizedDate::format($newsPost->published_at) }}
                             </time>
-                            <h3 class="mt-1 font-semibold text-primary-900">{{ $newsPost->trans('title') }}</h3>
+                            <h3 class="mt-1 font-semibold text-black">{{ $newsPost->trans('title') }}</h3>
                         </div>
                     </a>
                 @endforeach
@@ -243,13 +244,13 @@
     </section>
 
     {{-- Membership CTA --}}
-    <section class="bg-sand-50">
+    <section class="bg-white">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-            <h2 class="text-2xl font-semibold text-primary-900">{{ __('nav.become_member') }}</h2>
-            <p class="mt-4 text-sand-700">
+            <h2 class="text-2xl font-semibold text-black">{{ __('nav.become_member') }}</h2>
+            <p class="mt-4 text-black">
                 {{ __('public.home.membership_cta_body') }}
             </p>
-            <a href="{{ route('membership.create') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-lg text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 shadow-sm">
+            <a href="{{ route('membership.create') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-full text-sm font-bold text-white bg-orange-700 hover:bg-orange-800 shadow-sm">
                 {{ __('nav.become_member') }}
             </a>
         </div>
@@ -257,11 +258,11 @@
 
     {{-- Contact CTA --}}
     <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        <h2 class="text-2xl font-semibold text-primary-900">{{ __('public.home.contact_cta_title') }}</h2>
-        <p class="mt-4 text-sand-700">
+        <h2 class="text-2xl font-semibold text-black">{{ __('public.home.contact_cta_title') }}</h2>
+        <p class="mt-4 text-black">
             {{ __('public.home.contact_cta_body') }}
         </p>
-        <a href="{{ route('contact') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-lg text-sm font-medium text-primary-800 bg-white border border-primary-200 hover:bg-primary-50">
+        <a href="{{ route('contact') }}" class="mt-6 inline-flex items-center px-6 py-3 rounded-full text-sm font-bold text-black bg-white border border-black hover:bg-black hover:text-white">
             {{ __('nav.contact') }}
         </a>
     </section>

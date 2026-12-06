@@ -1,6 +1,6 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h1 class="text-lg font-semibold text-sand-900">{{ __('Advanced: Direct Permissions') }}: {{ $targetUser->name }}</h1>
+        <h1 class="text-lg font-semibold text-black">{{ __('Advanced: Direct Permissions') }}: {{ $targetUser->name }}</h1>
     </x-slot>
 
     @if (session('status'))
@@ -19,8 +19,8 @@
         {{ __('Direct permissions bypass roles entirely and are hard to audit at a glance. Prefer assigning a role whenever possible — use this only for a genuine one-off exception.') }}
     </x-alert>
 
-    <div class="bg-sand-50 border border-sand-200 rounded-xl p-4 mb-6 text-sm text-sand-600">
-        <span class="font-medium text-sand-800">{{ __('Already granted via roles:') }}</span>
+    <div class="bg-white border border-gray-200 rounded-xl p-4 mb-6 text-sm text-black">
+        <span class="font-medium text-black">{{ __('Already granted via roles:') }}</span>
         @forelse ($rolePermissionNames as $name)
             <span class="font-mono">{{ $name }}</span>@if (! $loop->last), @endif
         @empty

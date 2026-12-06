@@ -1,7 +1,7 @@
 <x-public-layout>
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 class="text-2xl font-semibold text-primary-900">{{ __('nav.become_member') }}</h1>
-        <p class="mt-2 text-sm text-sand-600">
+        <h1 class="text-2xl font-semibold text-black">{{ __('nav.become_member') }}</h1>
+        <p class="mt-2 text-sm text-black">
             {{ __('Submit a membership application below. This is a request for review, not an account registration — you will be able to log in only after an administrator approves your application.') }}
         </p>
 
@@ -109,8 +109,8 @@
                 <x-input-error :messages="$errors->get('preferred_locale')" class="mt-2" />
             </div>
 
-            <fieldset class="border-t border-sand-200 pt-6">
-                <legend class="text-sm font-semibold text-sand-900">{{ __('Optional details') }}</legend>
+            <fieldset class="border-t border-gray-200 pt-6">
+                <legend class="text-sm font-semibold text-black">{{ __('Optional details') }}</legend>
 
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
@@ -157,8 +157,8 @@
             </fieldset>
 
             <div class="flex items-start gap-2">
-                <input id="agreement" type="checkbox" name="agreement" value="1" class="mt-1 rounded border-sand-300 text-primary-700" required>
-                <label for="agreement" class="text-sm text-sand-700">
+                <input id="agreement" type="checkbox" name="agreement" value="1" class="mt-1 rounded border-gray-300 text-orange-600 shadow-sm focus:ring-orange-500" required>
+                <label for="agreement" class="text-sm text-black">
                     {{ __('I confirm that the information provided is accurate and I agree to Taqwa Welfare Foundation reviewing my application.') }}
                 </label>
             </div>
