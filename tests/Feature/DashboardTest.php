@@ -21,6 +21,16 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * These tests assert English page text; the app's default locale is Bangla.
+     * (A session locale would be lost by flushSession(), so set the default.)
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.locale' => 'en']);
+    }
+
     protected function admin(array $permissions): User
     {
         $permissions = array_merge(['dashboard.view'], $permissions);

@@ -81,7 +81,7 @@
                     @forelse ($application->reviewLogs as $log)
                         <li class="text-sm border-l-2 border-gray-200 pl-3">
                             <div class="text-black font-medium">
-                                {{ ucfirst(str_replace('_', ' ', $log->action->value)) }}
+                                {{ __(ucfirst(str_replace('_', ' ', $log->action->value))) }}
                                 <span class="text-black font-normal">— {{ $log->reviewedBy?->name }}</span>
                             </div>
                             @if ($log->note)
@@ -100,7 +100,7 @@
             <div class="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 class="font-semibold text-black">{{ __('Status') }}</h2>
                 <x-badge class="mt-2" :color="match ($application->status->value) { 'approved' => 'green', 'rejected' => 'red', 'under_review' => 'yellow', default => 'sand' }">
-                    {{ ucfirst(str_replace('_', ' ', $application->status->value)) }}
+                    {{ __(ucfirst(str_replace('_', ' ', $application->status->value))) }}
                 </x-badge>
 
                 @can('approve', $application)

@@ -18,6 +18,16 @@ class DonationReceiptTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * These tests assert English page text; the app's default locale is Bangla.
+     * (A session locale would be lost by flushSession(), so set the default.)
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.locale' => 'en']);
+    }
+
+    /**
      * Donate through the member page so the real flow runs: the stub gateway
      * settles immediately, marks the donation paid and issues a receipt.
      */

@@ -15,7 +15,7 @@
                 <option value="">{{ __('All') }}</option>
                 @foreach (\App\Enums\MemberApplicationStatus::cases() as $status)
                     <option value="{{ $status->value }}" @selected(request('status') === $status->value)>
-                        {{ ucfirst(str_replace('_', ' ', $status->value)) }}
+                        {{ __(ucfirst(str_replace('_', ' ', $status->value))) }}
                     </option>
                 @endforeach
             </x-select>
@@ -58,7 +58,7 @@
                             <td class="px-4 py-3 text-black">{{ $application->phone }}</td>
                             <td class="px-4 py-3 text-black">{{ $application->submitted_at->format('d M, Y') }}</td>
                             <td class="px-4 py-3">
-                                <x-badge :color="$statusColor">{{ ucfirst(str_replace('_', ' ', $application->status->value)) }}</x-badge>
+                                <x-badge :color="$statusColor">{{ __(ucfirst(str_replace('_', ' ', $application->status->value))) }}</x-badge>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ route('admin.member-applications.show', $application) }}" class="text-orange-700 hover:text-orange-800 font-medium">

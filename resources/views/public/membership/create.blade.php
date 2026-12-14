@@ -70,7 +70,7 @@
                     <x-select id="gender" name="gender" class="mt-1 block w-full">
                         <option value="">{{ __('Prefer not to say') }}</option>
                         @foreach (\App\Enums\Gender::cases() as $gender)
-                            <option value="{{ $gender->value }}" @selected(old('gender') === $gender->value)>{{ ucfirst($gender->value) }}</option>
+                            <option value="{{ $gender->value }}" @selected(old('gender') === $gender->value)>{{ __(ucfirst($gender->value)) }}</option>
                         @endforeach
                     </x-select>
                 </div>
@@ -135,7 +135,7 @@
                         <x-select id="identity_document_type" name="identity_document_type" class="mt-1 block w-full">
                             <option value="">{{ __('None') }}</option>
                             @foreach (\App\Enums\IdentityDocumentType::cases() as $type)
-                                <option value="{{ $type->value }}" @selected(old('identity_document_type') === $type->value)>{{ ucfirst(str_replace('_', ' ', $type->value)) }}</option>
+                                <option value="{{ $type->value }}" @selected(old('identity_document_type') === $type->value)>{{ __(ucfirst(str_replace('_', ' ', $type->value))) }}</option>
                             @endforeach
                         </x-select>
                     </div>

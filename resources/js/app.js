@@ -1,4 +1,5 @@
 import './bootstrap';
+import './lamp-login';
 
 import Alpine from 'alpinejs';
 import 'trix';

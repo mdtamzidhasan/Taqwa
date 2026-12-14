@@ -164,6 +164,81 @@ return [
 
     'attributes' => [
         'contact' => 'ইমেইল বা ফোন নম্বর',
+
+        // Accounts & login
+        'name' => 'নাম',
+        'email' => 'ইমেইল',
+        'phone' => 'ফোন নম্বর',
+        'login' => 'ফোন নম্বর বা ইমেইল',
+        'identifier' => 'ফোন নম্বর বা ইমেইল',
+        'password' => 'পাসওয়ার্ড',
+        'current_password' => 'বর্তমান পাসওয়ার্ড',
+        'status' => 'অবস্থা',
+        'preferred_locale' => 'পছন্দের ভাষা',
+
+        // Membership application & profile
+        'full_name' => 'পূর্ণ নাম',
+        'full_name_bn' => 'পূর্ণ নাম (বাংলায়)',
+        'date_of_birth' => 'জন্মতারিখ',
+        'gender' => 'লিঙ্গ',
+        'occupation' => 'পেশা',
+        'present_address' => 'বর্তমান ঠিকানা',
+        'permanent_address' => 'স্থায়ী ঠিকানা',
+        'emergency_contact_name' => 'জরুরি যোগাযোগের নাম',
+        'emergency_contact_phone' => 'জরুরি যোগাযোগের ফোন',
+        'identity_document_type' => 'পরিচয়পত্রের ধরন',
+        'identity_document_number' => 'পরিচয়পত্রের নম্বর',
+        'identity_document_file' => 'পরিচয়পত্রের ফাইল',
+        'preferred_contribution_amount' => 'পছন্দের মাসিক অনুদান',
+        'reason_for_joining' => 'যোগদানের কারণ',
+        'agreement' => 'সম্মতি',
+        'application_number' => 'আবেদন নম্বর',
+        'rejection_reason' => 'প্রত্যাখ্যানের কারণ',
+        'note' => 'নোট',
+
+        // Donations
+        'donation_category_id' => 'তহবিল',
+        'donation_month' => 'অনুদানের মাস',
+        'amount' => 'পরিমাণ',
+        'donor_name' => 'দাতার নাম',
+        'donor_phone' => 'দাতার ফোন নম্বর',
+        'donor_email' => 'দাতার ইমেইল',
+        'donor_address' => 'দাতার ঠিকানা',
+        'donor_message' => 'বার্তা',
+        'is_anonymous' => 'বেনামি',
+
+        // Contact form
+        'subject' => 'বিষয়',
+        'message' => 'বার্তা',
+
+        // News & content
+        'title_en' => 'ইংরেজি শিরোনাম',
+        'title_bn' => 'বাংলা শিরোনাম',
+        'body_en' => 'ইংরেজি মূল লেখা',
+        'body_bn' => 'বাংলা মূল লেখা',
+        'excerpt_en' => 'ইংরেজি সারসংক্ষেপ',
+        'excerpt_bn' => 'বাংলা সারসংক্ষেপ',
+        'slug' => 'স্লাগ',
+        'news_category_id' => 'বিভাগ',
+        'author_name' => 'লেখকের নাম',
+        'author' => 'লেখক',
+        'event_date' => 'অনুষ্ঠানের তারিখ',
+        'source' => 'উৎস',
+        'featured_image' => 'প্রধান ছবি',
+        'is_featured' => 'বিশেষ',
+        'seo_title' => 'এসইও শিরোনাম',
+        'seo_description' => 'এসইও বিবরণ',
+
+        // Admin
+        'roles' => 'রোল',
+        'permissions' => 'অনুমতি',
+        'search' => 'অনুসন্ধান',
+        'from' => 'শুরুর তারিখ',
+        'to' => 'শেষের তারিখ',
+        'min_amount' => 'সর্বনিম্ন পরিমাণ',
+        'max_amount' => 'সর্বোচ্চ পরিমাণ',
+        'month' => 'মাস',
+        'year' => 'বছর',
     ],
 
 ];

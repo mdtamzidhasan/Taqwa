@@ -84,7 +84,7 @@
                     @forelse ($newsPost->reviewLogs as $log)
                         <li class="text-sm border-l-2 border-gray-200 pl-3">
                             <div class="text-black font-medium">
-                                {{ ucfirst(str_replace('_', ' ', $log->action->value)) }}
+                                {{ __(ucfirst(str_replace('_', ' ', $log->action->value))) }}
                                 <span class="text-black font-normal">— {{ $log->reviewedBy?->name }}</span>
                             </div>
                             @if ($log->note)
@@ -121,7 +121,7 @@
             <div class="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 class="font-semibold text-black">{{ __('Status') }}</h2>
                 <x-badge class="mt-2" :color="match ($newsPost->status->value) { 'published' => 'green', 'rejected' => 'red', 'pending_review' => 'yellow', 'archived' => 'gray', default => 'sand' }">
-                    {{ ucfirst(str_replace('_', ' ', $newsPost->status->value)) }}
+                    {{ __(ucfirst(str_replace('_', ' ', $newsPost->status->value))) }}
                 </x-badge>
 
                 @if ($newsPost->status->value === 'rejected' && $newsPost->rejection_reason)

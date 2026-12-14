@@ -25,6 +25,23 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_login_screen_starts_dark_with_a_lamp_cord_to_pull(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-lamp-cord', false)
+            ->assertDontSee('data-lamp-on', false)
+            ->assertSee('name="login"', false)
+            ->assertSee('name="password"', false);
+    }
+
+    public function test_login_screen_comes_back_lit_when_there_is_an_error_to_read(): void
+    {
+        $this->from('/login')->post('/login', ['login' => 'nobody@example.com', 'password' => 'wrong-password']);
+
+        $this->get('/login')->assertSee('data-lamp-on', false);
+    }
+
     public function test_users_can_authenticate_using_email(): void
     {
         $user = User::factory()->create();

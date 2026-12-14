@@ -44,7 +44,7 @@
                 <div class="mt-6 rounded-xl border border-gray-200 p-6">
                     <div class="flex items-center justify-between">
                         <span class="text-sm text-black">{{ $result['application_number'] }}</span>
-                        <x-badge :color="$statusColor">{{ ucfirst(str_replace('_', ' ', $result['status']->value)) }}</x-badge>
+                        <x-badge :color="$statusColor">{{ __(ucfirst(str_replace('_', ' ', $result['status']->value))) }}</x-badge>
                     </div>
 
                     <p class="mt-2 text-sm text-black">
