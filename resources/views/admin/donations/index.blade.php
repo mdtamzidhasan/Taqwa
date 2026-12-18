@@ -20,11 +20,11 @@
             </div>
             <div>
                 <x-input-label for="min_amount" :value="__('Minimum amount (৳)')" />
-                <x-text-input id="min_amount" type="number" min="0" step="1" name="min_amount" class="mt-1 block w-full" :value="$filters['min_amount'] ?? ''" />
+                <x-text-input id="min_amount" placeholder="{{ __('e.g. 100') }}" type="number" min="0" step="1" name="min_amount" class="mt-1 block w-full" :value="$filters['min_amount'] ?? ''" />
             </div>
             <div>
                 <x-input-label for="max_amount" :value="__('Maximum amount (৳)')" />
-                <x-text-input id="max_amount" type="number" min="0" step="1" name="max_amount" class="mt-1 block w-full" :value="$filters['max_amount'] ?? ''" />
+                <x-text-input id="max_amount" placeholder="{{ __('e.g. 5000') }}" type="number" min="0" step="1" name="max_amount" class="mt-1 block w-full" :value="$filters['max_amount'] ?? ''" />
             </div>
             <div>
                 <x-input-label for="status" :value="__('Status')" />

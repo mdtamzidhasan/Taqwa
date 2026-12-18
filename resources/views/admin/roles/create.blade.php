@@ -16,7 +16,7 @@
 
         <div>
             <x-input-label for="name" :value="__('Role name')" />
-            <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name')" required autofocus />
+            <x-text-input id="name" name="name" placeholder="{{ __('e.g. Finance Manager') }}" class="mt-1 block w-full" :value="old('name')" required autofocus />
         </div>
 
         <div>

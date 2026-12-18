@@ -78,14 +78,14 @@
                         >{{ __('public.donations.custom_amount') }}</button>
                     </div>
 
-                    <x-text-input x-ref="amountInput" id="amount" type="number" name="amount" min="1" step="1" class="mt-2 block w-full" x-model="amount" required />
+                    <x-text-input x-ref="amountInput" id="amount" type="number" placeholder="{{ __('public.donations.amount_placeholder') }}" name="amount" min="1" step="1" class="mt-2 block w-full" x-model="amount" required />
                     <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                         <x-input-label for="donor_name" :value="__('public.donations.full_name')" />
-                        <x-text-input id="donor_name" name="donor_name" class="mt-1 block w-full" :value="old('donor_name')" required />
+                        <x-text-input id="donor_name" name="donor_name" placeholder="{{ __('public.donations.full_name_placeholder') }}" class="mt-1 block w-full" :value="old('donor_name')" required />
                         <x-input-error :messages="$errors->get('donor_name')" class="mt-2" />
                     </div>
 
@@ -98,19 +98,19 @@
 
                 <div>
                     <x-input-label for="donor_email" :value="__('public.donations.email_optional')" />
-                    <x-text-input id="donor_email" type="email" name="donor_email" class="mt-1 block w-full" :value="old('donor_email')" />
+                    <x-text-input id="donor_email" type="email" placeholder="you@example.com" name="donor_email" class="mt-1 block w-full" :value="old('donor_email')" />
                     <x-input-error :messages="$errors->get('donor_email')" class="mt-2" />
                 </div>
 
                 <div>
                     <x-input-label for="donor_address" :value="__('public.donations.address_optional')" />
-                    <x-textarea id="donor_address" name="donor_address" class="mt-1 block w-full" rows="2">{{ old('donor_address') }}</x-textarea>
+                    <x-textarea id="donor_address" name="donor_address" placeholder="{{ __('public.donations.address_placeholder') }}" class="mt-1 block w-full" rows="2">{{ old('donor_address') }}</x-textarea>
                     <x-input-error :messages="$errors->get('donor_address')" class="mt-2" />
                 </div>
 
                 <div>
                     <x-input-label for="donor_message" :value="__('public.donations.message_optional')" />
-                    <x-textarea id="donor_message" name="donor_message" class="mt-1 block w-full">{{ old('donor_message') }}</x-textarea>
+                    <x-textarea id="donor_message" name="donor_message" placeholder="{{ __('public.donations.message_placeholder') }}" class="mt-1 block w-full">{{ old('donor_message') }}</x-textarea>
                 </div>
 
                 <div class="flex items-start gap-2">

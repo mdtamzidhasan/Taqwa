@@ -6,13 +6,13 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
     <div>
         <x-input-label for="title_bn" :value="__('Bangla title')" />
-        <x-text-input id="title_bn" name="title_bn" class="mt-1 block w-full" :value="old('title_bn', $newsPost?->title_bn)" required />
+        <x-text-input id="title_bn" name="title_bn" placeholder="{{ __('Story title in Bangla') }}" class="mt-1 block w-full" :value="old('title_bn', $newsPost?->title_bn)" required />
         <x-input-error :messages="$errors->get('title_bn')" class="mt-2" />
     </div>
 
     <div>
         <x-input-label for="title_en" :value="__('English title')" />
-        <x-text-input id="title_en" name="title_en" class="mt-1 block w-full" :value="old('title_en', $newsPost?->title_en)" required />
+        <x-text-input id="title_en" name="title_en" placeholder="{{ __('Story title in English') }}" class="mt-1 block w-full" :value="old('title_en', $newsPost?->title_en)" required />
         <x-input-error :messages="$errors->get('title_en')" class="mt-2" />
     </div>
 </div>
@@ -41,13 +41,13 @@
 <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
     <div>
         <x-input-label for="excerpt_bn" :value="__('Bangla excerpt (optional)')" />
-        <x-textarea id="excerpt_bn" name="excerpt_bn" class="mt-1 block w-full" rows="2">{{ old('excerpt_bn', $newsPost?->excerpt_bn) }}</x-textarea>
+        <x-textarea id="excerpt_bn" name="excerpt_bn" placeholder="{{ __('A one or two line summary in Bangla') }}" class="mt-1 block w-full" rows="2">{{ old('excerpt_bn', $newsPost?->excerpt_bn) }}</x-textarea>
         <x-input-error :messages="$errors->get('excerpt_bn')" class="mt-2" />
     </div>
 
     <div>
         <x-input-label for="excerpt_en" :value="__('English excerpt (optional)')" />
-        <x-textarea id="excerpt_en" name="excerpt_en" class="mt-1 block w-full" rows="2">{{ old('excerpt_en', $newsPost?->excerpt_en) }}</x-textarea>
+        <x-textarea id="excerpt_en" name="excerpt_en" placeholder="{{ __('A one or two line summary in English') }}" class="mt-1 block w-full" rows="2">{{ old('excerpt_en', $newsPost?->excerpt_en) }}</x-textarea>
         <x-input-error :messages="$errors->get('excerpt_en')" class="mt-2" />
     </div>
 </div>
@@ -71,13 +71,13 @@
 <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
     <div>
         <x-input-label for="author_name" :value="__('Author (optional)')" />
-        <x-text-input id="author_name" name="author_name" class="mt-1 block w-full" :value="old('author_name', $newsPost?->author_name)" />
+        <x-text-input id="author_name" name="author_name" placeholder="{{ __('Writer\'s name') }}" class="mt-1 block w-full" :value="old('author_name', $newsPost?->author_name)" />
         <x-input-error :messages="$errors->get('author_name')" class="mt-2" />
     </div>
 
     <div>
         <x-input-label for="source" :value="__('Source (optional)')" />
-        <x-text-input id="source" name="source" class="mt-1 block w-full" :value="old('source', $newsPost?->source)" />
+        <x-text-input id="source" name="source" placeholder="{{ __('e.g. newspaper name or website link') }}" class="mt-1 block w-full" :value="old('source', $newsPost?->source)" />
         <x-input-error :messages="$errors->get('source')" class="mt-2" />
     </div>
 
@@ -115,13 +115,13 @@
 <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
     <div>
         <x-input-label for="seo_title" :value="__('SEO title (optional)')" />
-        <x-text-input id="seo_title" name="seo_title" class="mt-1 block w-full" :value="old('seo_title', $newsPost?->seo_title)" />
+        <x-text-input id="seo_title" name="seo_title" placeholder="{{ __('Title shown in search results') }}" class="mt-1 block w-full" :value="old('seo_title', $newsPost?->seo_title)" />
         <x-input-error :messages="$errors->get('seo_title')" class="mt-2" />
     </div>
 
     <div>
         <x-input-label for="seo_description" :value="__('SEO description (optional)')" />
-        <x-textarea id="seo_description" name="seo_description" class="mt-1 block w-full" rows="2">{{ old('seo_description', $newsPost?->seo_description) }}</x-textarea>
+        <x-textarea id="seo_description" name="seo_description" placeholder="{{ __('Short description shown in search results') }}" class="mt-1 block w-full" rows="2">{{ old('seo_description', $newsPost?->seo_description) }}</x-textarea>
         <x-input-error :messages="$errors->get('seo_description')" class="mt-2" />
     </div>
 </div>

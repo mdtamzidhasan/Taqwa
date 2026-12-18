@@ -10,7 +10,7 @@
 
             <div>
                 <x-input-label for="application_number" :value="__('Application number')" />
-                <x-text-input id="application_number" name="application_number" class="mt-1 block w-full" :value="old('application_number')" required />
+                <x-text-input id="application_number" name="application_number" placeholder="APP-{{ now()->year }}-000001" class="mt-1 block w-full" :value="old('application_number')" required />
                 <x-input-error :messages="$errors->get('application_number')" class="mt-2" />
             </div>
 

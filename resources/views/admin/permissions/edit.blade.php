@@ -17,7 +17,7 @@
 
         <div>
             <x-input-label for="name" :value="__('Permission name')" />
-            <x-text-input id="name" name="name" class="mt-1 block w-full font-mono" :value="old('name', $permission->name)" required @readonly(! $renamable) />
+            <x-text-input id="name" name="name" placeholder="area.action" class="mt-1 block w-full font-mono" :value="old('name', $permission->name)" required @readonly(! $renamable) />
             @unless ($renamable)
                 <p class="text-xs text-black mt-1">{{ __('This is a system permission relied on throughout the application and cannot be renamed.') }}</p>
             @endunless

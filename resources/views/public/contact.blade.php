@@ -35,32 +35,32 @@
 
             <div>
                 <x-input-label for="name" :value="__('public.contact.name')" />
-                <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name')" required autofocus />
+                <x-text-input id="name" name="name" placeholder="{{ __('public.contact.name_placeholder') }}" class="mt-1 block w-full" :value="old('name')" required autofocus />
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                     <x-input-label for="email" :value="__('public.contact.email')" />
-                    <x-text-input id="email" type="email" name="email" class="mt-1 block w-full" :value="old('email')" />
+                    <x-text-input id="email" type="email" placeholder="you@example.com" name="email" class="mt-1 block w-full" :value="old('email')" />
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>
 
                 <div>
                     <x-input-label for="phone" :value="__('public.contact.phone_optional')" />
-                    <x-text-input id="phone" name="phone" class="mt-1 block w-full" :value="old('phone')" />
+                    <x-text-input id="phone" name="phone" placeholder="01XXXXXXXXX" class="mt-1 block w-full" :value="old('phone')" />
                     <x-input-error :messages="$errors->get('phone')" class="mt-2" />
                 </div>
             </div>
 
             <div>
                 <x-input-label for="subject" :value="__('public.contact.subject_optional')" />
-                <x-text-input id="subject" name="subject" class="mt-1 block w-full" :value="old('subject')" />
+                <x-text-input id="subject" name="subject" placeholder="{{ __('public.contact.subject_placeholder') }}" class="mt-1 block w-full" :value="old('subject')" />
             </div>
 
             <div>
                 <x-input-label for="message" :value="__('public.contact.message')" />
-                <x-textarea id="message" name="message" class="mt-1 block w-full" required>{{ old('message') }}</x-textarea>
+                <x-textarea id="message" name="message" placeholder="{{ __('public.contact.message_placeholder') }}" class="mt-1 block w-full" required>{{ old('message') }}</x-textarea>
                 <x-input-error :messages="$errors->get('message')" class="mt-2" />
             </div>
 

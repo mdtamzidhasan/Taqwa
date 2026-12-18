@@ -122,7 +122,7 @@
                     <h2 class="font-semibold text-black">{{ __('Add Internal Note') }}</h2>
                     <form method="POST" action="{{ route('admin.member-applications.notes.store', $application) }}" class="mt-3 space-y-3">
                         @csrf
-                        <x-textarea name="note" class="block w-full" rows="3" required></x-textarea>
+                        <x-textarea name="note" placeholder="{{ __('A note only admins can see') }}" class="block w-full" rows="3" required></x-textarea>
                         <x-input-error :messages="$errors->get('note')" />
                         <x-button type="submit" variant="secondary">{{ __('Add Note') }}</x-button>
                     </form>
@@ -138,7 +138,7 @@
             <p class="mt-1 text-sm text-black">{{ __('A reason is required and will be visible to the applicant.') }}</p>
 
             <div class="mt-4">
-                <x-textarea name="rejection_reason" class="block w-full" rows="4" required></x-textarea>
+                <x-textarea name="rejection_reason" placeholder="{{ __('Explain why the application is rejected') }}" class="block w-full" rows="4" required></x-textarea>
                 <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
             </div>
 

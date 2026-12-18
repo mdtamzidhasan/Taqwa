@@ -33,7 +33,7 @@
 
             <div>
                 <x-input-label for="identifier" :value="__('Phone number or email')" />
-                <x-text-input id="identifier" name="identifier" class="mt-1 block w-full" :value="old('identifier')" required autofocus />
+                <x-text-input id="identifier" name="identifier" placeholder="{{ __('01XXXXXXXXX or you@example.com') }}" class="mt-1 block w-full" :value="old('identifier')" required autofocus />
             </div>
 
             <x-button type="submit">{{ __('Generate Temporary Password') }}</x-button>

@@ -67,6 +67,9 @@ return [
         'message' => 'Message',
         'send' => 'Send message',
         'need_contact_method' => 'Please provide an email address or phone number so we can respond.',
+        'name_placeholder' => 'Your full name',
+        'subject_placeholder' => 'What is your message about?',
+        'message_placeholder' => 'Write your message here',
     ],
 
     'donations' => [
@@ -103,6 +106,10 @@ return [
         'print_receipt' => 'Print receipt',
         'try_again' => 'Try again',
         'email_receipt_note' => 'A copy of this receipt has been emailed to you.',
+        'amount_placeholder' => 'Enter amount',
+        'full_name_placeholder' => 'Your full name',
+        'address_placeholder' => 'Village/area, upazila, district',
+        'message_placeholder' => 'A short note or dua request',
     ],
 
     'shared' => [

@@ -104,14 +104,14 @@
 
                         <div class="relative mt-2">
                             <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-black">৳</span>
-                            <x-text-input id="amount" type="number" name="amount" min="1" step="1" class="block w-full pl-7" x-model="amount" required />
+                            <x-text-input id="amount" type="number" placeholder="{{ __('public.donations.amount_placeholder') }}" name="amount" min="1" step="1" class="block w-full pl-7" x-model="amount" required />
                         </div>
                         <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                     </div>
 
                     <div>
                         <x-input-label for="donor_message" :value="__('public.donations.message_optional')" />
-                        <x-textarea id="donor_message" name="donor_message" class="mt-1 block w-full" rows="3">{{ old('donor_message') }}</x-textarea>
+                        <x-textarea id="donor_message" name="donor_message" placeholder="{{ __('public.donations.message_placeholder') }}" class="mt-1 block w-full" rows="3">{{ old('donor_message') }}</x-textarea>
                         <x-input-error :messages="$errors->get('donor_message')" class="mt-2" />
                     </div>
 

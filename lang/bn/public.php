@@ -67,6 +67,9 @@ return [
         'message' => 'বার্তা',
         'send' => 'বার্তা পাঠান',
         'need_contact_method' => 'অনুগ্রহ করে একটি ইমেইল বা ফোন নম্বর দিন যাতে আমরা সাড়া দিতে পারি।',
+        'name_placeholder' => 'আপনার পুরো নাম',
+        'subject_placeholder' => 'কোন বিষয়ে লিখছেন?',
+        'message_placeholder' => 'আপনার বার্তা এখানে লিখুন',
     ],
 
     'donations' => [
@@ -103,6 +106,10 @@ return [
         'print_receipt' => 'রসিদ প্রিন্ট করুন',
         'try_again' => 'আবার চেষ্টা করুন',
         'email_receipt_note' => 'এই রসিদের একটি কপি আপনার ইমেইলে পাঠানো হয়েছে।',
+        'amount_placeholder' => 'টাকার পরিমাণ লিখুন',
+        'full_name_placeholder' => 'আপনার পুরো নাম',
+        'address_placeholder' => 'গ্রাম/এলাকা, উপজেলা, জেলা',
+        'message_placeholder' => 'ছোট বার্তা বা দোয়ার অনুরোধ',
     ],
 
     'shared' => [

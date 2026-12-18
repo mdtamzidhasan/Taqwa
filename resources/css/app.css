@@ -392,3 +392,8 @@ html[lang="bn"] .lamp-hint,
 html[lang="bn"] .lamp-card-eyebrow {
     letter-spacing: normal;
 }
+
+/* Placeholders on the dark login card stay faint, so they read as hints and not as typed text. */
+.lamp-input::placeholder {
+    color: rgba(255, 255, 255, 0.38);
+}

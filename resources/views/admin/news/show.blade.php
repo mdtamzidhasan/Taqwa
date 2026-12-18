@@ -179,7 +179,7 @@
             <p class="mt-1 text-sm text-black">{{ __('A reason is required so the author knows what to fix.') }}</p>
 
             <div class="mt-4">
-                <x-textarea name="rejection_reason" class="block w-full" rows="4" required></x-textarea>
+                <x-textarea name="rejection_reason" placeholder="{{ __('Explain what needs to be fixed') }}" class="block w-full" rows="4" required></x-textarea>
                 <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
             </div>
 

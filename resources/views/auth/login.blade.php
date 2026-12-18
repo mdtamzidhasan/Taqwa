@@ -58,7 +58,7 @@
 
                 <div>
                     <label for="login" class="lamp-label">{{ __('Phone or Email') }}</label>
-                    <input id="login" class="lamp-input" type="text" name="login" value="{{ old('login') }}"
+                    <input id="login" class="lamp-input" placeholder="{{ __('01XXXXXXXXX or you@example.com') }}" type="text" name="login" value="{{ old('login') }}"
                            required autocomplete="username" @if ($errors->any() || session('status')) autofocus @endif @error('login') aria-invalid="true" aria-describedby="login-error" @enderror>
                     @error('login')
                         <p id="login-error" class="lamp-error">{{ $message }}</p>
@@ -67,7 +67,7 @@
 
                 <div class="mt-4">
                     <label for="password" class="lamp-label">{{ __('Password') }}</label>
-                    <input id="password" class="lamp-input" type="password" name="password"
+                    <input id="password" class="lamp-input" placeholder="{{ __('Your password') }}" type="password" name="password"
                            required autocomplete="current-password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
                     @error('password')
                         <p id="password-error" class="lamp-error">{{ $message }}</p>

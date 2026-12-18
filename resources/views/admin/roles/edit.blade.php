@@ -19,7 +19,7 @@
 
         <div>
             <x-input-label for="name" :value="__('Role name')" />
-            <x-text-input id="name" name="name" class="mt-1 block w-full" :value="old('name', $role->name)" required @readonly($isProtected) />
+            <x-text-input id="name" name="name" placeholder="{{ __('e.g. Finance Manager') }}" class="mt-1 block w-full" :value="old('name', $role->name)" required @readonly($isProtected) />
             @if ($isProtected)
                 <p class="text-xs text-black mt-1">{{ __('This role is protected and cannot be renamed.') }}</p>
             @endif
