@@ -4,7 +4,7 @@ This release uses Texon Pay hosted checkout through EPS. API contract reviewed f
 
 ## Configuration
 
-Use PHP 8.2+ with BCMath, PDO MySQL, cURL, DOM, Fileinfo, Mbstring, OpenSSL and XML, MySQL with InnoDB, and Node 22 for builds. Composer resolves against PHP 8.2 for compatibility. Use npm and the committed package-lock.json; the pre-existing yarn.lock is not maintained by this deployment.
+Use a fully patched PHP 8.4 runtime for the initial production deployment, with BCMath, PDO MySQL, cURL, DOM, Fileinfo, Mbstring, OpenSSL and XML, MySQL with InnoDB, and Node 22 for builds. Composer still resolves against PHP 8.2 for compatibility; this is not the recommended deployment version. PHP 8.2 reaches the end of security support on 31 December 2026 ([PHP support schedule](https://www.php.net/supported-versions.php)). The Nginx example targets PHP 8.4-FPM. Use npm and the committed package-lock.json; the pre-existing yarn.lock is not maintained by this deployment.
 
 Start from deploy/production.env.example and provide the actual HTTPS domain, restricted database account, mail credentials and sender address. Configure secrets privately on the host; never paste keys into source, web pages or support messages. Keep APP_KEY stable and backed up. Generate it only once for a brand-new environment; replacing it breaks encrypted sessions and signed links.
 
@@ -28,7 +28,7 @@ The default contribution start is January 2027 and months before membership appr
 4. Run php artisan migrate --force. On a NEW database only, configure strong ADMIN_* values and run php artisan db:seed --force. On an existing database run php artisan db:seed --class=PublicInformationSeeder --force to add the information pages without reseeding the administrator. Never use migrate:fresh on a real database.
 5. Existing administrators with the old default password must be reset explicitly using the admin reset flow or php artisan admin:rotate-password. Changing ADMIN_PASSWORD does not overwrite existing accounts. New seeded admins must change their password at first login.
 6. Run php artisan storage:link if public media is served locally. Private identity documents remain under private storage and must not be copied into public/storage.
-7. Configure Nginx/PHP-FPM using deploy/nginx.conf.example and supervised workers using deploy/supervisor.conf.example. Enable the scheduler from deploy/cron.example. Configure log rotation for the worker and scheduler logs. For reverse proxies, set only the actual proxy IPs as trusted proxies and verify HTTPS/signed URL generation; do not trust every client-supplied forwarding header.
+7. Configure Nginx/PHP-FPM using deploy/nginx.conf.example and supervised workers using deploy/supervisor.conf.example. Enable the scheduler from deploy/cron.example. Configure log rotation for the worker and scheduler logs. For reverse proxies, set TRUSTED_PROXIES to a comma-separated list of only the actual proxy IP addresses/CIDRs. Leave it empty for direct Nginx/PHP-FPM HTTPS. Verify HTTPS/signed URL generation and client IP rate limits. Wildcards, REMOTE_ADDR and unrestricted CIDRs are not acceptable. Forwarded host/prefix values are ignored. Production and staging accept only the exact hostname in APP_URL, so redirect alternate hostnames at the edge and set the correct Host header in health probes.
 8. Run php artisan optimize. Atomically switch the current symlink to the new release, reload PHP-FPM and run php artisan queue:restart. Check /up and the error logs. Background workers must run the same release and environment.
 9. In Admin → Settings, provide real contact information, edit About/Privacy/Terms/Refunds in both languages and approve publication. Seeded text describes application behavior and still requires owner review. It is not legal advice or a compliance certification.
 10. Run php artisan production:check. It prints pass/fail checks without secret values. Resolve failures and complete the external checks below before launch.
@@ -43,7 +43,7 @@ Localhost can exercise the browser-return flow. Automatic webhook delivery requi
 
 ## Payment recovery and refunds
 
-Run php artisan payments:reconcile manually or let the scheduler run it every five minutes. Each run checks at most 100 open payments, querying by the stored payment ID or original order ID after an interrupted create call. It does not initiate charges. Reconciliation failures are logged with local transaction ID and exception class, without bearer tokens or response bodies. Alert on failures, additional_settlement_requires_review events and old initiated/pending payments. Redact checkout state and signed receipt queries from reverse-proxy, CDN and web-server logs.
+Run php artisan payments:reconcile manually or let the scheduler run it every five minutes. Each run checks at most 100 open payments, querying by the stored payment ID or original order ID after an interrupted create call. It does not initiate charges. Reconciliation failures are logged with local transaction ID and exception class, without bearer tokens or response bodies. Alert on failures, additional_settlement_requires_review events and old initiated/pending payments. Redact checkout state, signed receipt URLs and password-reset tokens/email addresses from reverse-proxy, CDN and web-server logs. The Nginx template disables access logging on checkout-return, outcome and reset-password paths. Apply equivalent rules to CDN/WAF/error/APM logging; a local template cannot configure those external services.
 
 An uncertain create request remains open to prevent a duplicate charge. If Texon consistently returns 404 for the original order, an operator must investigate with Texon before closing it or inviting a new checkout. Never create another payment just because a request timed out. The payer can resume an existing checkout from the private outcome or member history page. Failed/cancelled/expired attempts may create a new invoice only after authoritative verification. An authoritative late success is accepted, with the original attempt kept in the audit history.
 
@@ -67,3 +67,16 @@ Rollback by switching current to the preceding compatible release and restarting
 - Check guest/member/admin journeys on real phones and desktop browsers in Bangla and English, including keyboard navigation and printed receipts. Test expected traffic before broad launch.
 
 The code/configuration can be prepared locally; these checks cannot be certified without access to the actual services and server.
+
+
+## Security review, 28 December 2026
+
+Read [the security review](SECURITY_REVIEW_2026-12-28.md) and its dated evidence before launch. Deploy the reviewed composer.lock with composer install; do not deploy an older vendor directory. Current scans found no advisories after dependency upgrades, but rerun both package audits at deployment time.
+
+The profile and self-edit admin forms require the current password when changing email or phone. Admin password reset cannot target the acting administrator; use the profile password form for your own password. Delegated account and role management cannot grant or take over permissions the operator does not hold.
+
+Keep a stable, securely backed-up APP_KEY: database notification jobs containing reset tokens and private receipt URLs are now encrypted with it. Deploy code and dependencies together, restart workers and verify a real reset email and receipt. If a queued notification fails after deployment, inspect it through the authorized queue tooling without dumping its decrypted contents into logs or support messages.
+
+Public form timestamps expire after two hours; an old tab must reload before submitting. News gallery uploads are limited to ten raster images (JPEG/PNG/WebP), four MiB each, still subject to the web server's sixteen MiB request limit and PHP upload/post limits. Adjust and test these limits together if the product needs larger galleries.
+
+Laravel 12's published security-support end is 24 February 2027. Plan and test the Laravel 13 upgrade before that date ([framework support policy](https://laravel.com/docs/12.x/releases)). The major upgrade was not bundled into this security patch.

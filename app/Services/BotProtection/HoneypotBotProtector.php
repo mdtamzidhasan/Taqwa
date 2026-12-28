@@ -40,7 +40,7 @@ class HoneypotBotProtector implements BotProtector
 
         $token = $request->input($this->timestampField);
 
-        if (! is_string($token) || $token === '') {
+        if (! is_string($token) || $token === '' || strlen($token) > 2048) {
             return false;
         }
 
@@ -50,6 +50,8 @@ class HoneypotBotProtector implements BotProtector
             return false;
         }
 
-        return (now()->timestamp - $renderedAt) >= $this->minimumFillSeconds;
+        $age = now()->timestamp - $renderedAt;
+
+        return $age >= $this->minimumFillSeconds && $age <= 7200;
     }
 }

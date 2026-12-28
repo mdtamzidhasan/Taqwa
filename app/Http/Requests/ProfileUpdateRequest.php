@@ -32,6 +32,11 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'current_password' => [
+                Rule::requiredIf(fn () => ($this->has('phone') && $this->input('phone') !== $this->user()->phone)
+                    || ($this->has('email') && $this->input('email') !== $this->user()->email)),
+                'nullable', 'string', 'current_password',
+            ],
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['sometimes', 'required', 'string', new ValidBangladeshiPhone, Rule::unique(User::class)->ignore($this->user()->id)],
             'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],

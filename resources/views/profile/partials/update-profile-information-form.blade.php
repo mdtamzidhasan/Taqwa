@@ -22,6 +22,9 @@
                 <option value="bn" @selected(old('preferred_locale', $user->preferred_locale) === 'bn')>{{ __('nav.bangla') }}</option>
                 <option value="en" @selected(old('preferred_locale', $user->preferred_locale) === 'en')>{{ __('nav.english') }}</option>
             </x-admin.select>
+            <div class="md:col-span-2">
+                <x-admin.input name="current_password" type="password" :label="__('Current Password')" :placeholder="__('Current Password')" :hint="__('member-profile.confirm_contact_changes')" autocomplete="current-password" />
+            </div>
         </div>
     </x-admin.card>
 

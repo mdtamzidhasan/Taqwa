@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Support\PermissionEscalationGuard;
 use Spatie\Permission\Models\Role;
 
 class RolePolicy
@@ -55,6 +56,6 @@ class RolePolicy
             return $user->hasRole($role->name);
         }
 
-        return true;
+        return PermissionEscalationGuard::disallowed($user, $role->permissions()->pluck('name')->all()) === [];
     }
 }

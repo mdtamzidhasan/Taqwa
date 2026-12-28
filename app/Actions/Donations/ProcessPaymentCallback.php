@@ -169,7 +169,7 @@ class ProcessPaymentCallback
         } catch (Throwable $exception) {
             Log::warning('Donation receipt email could not be sent.', [
                 'donation_id' => $donation->id,
-                'exception' => $exception->getMessage(),
+                'exception_class' => $exception::class,
             ]);
         }
     }

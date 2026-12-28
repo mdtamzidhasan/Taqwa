@@ -7,11 +7,12 @@ use App\Models\DonationReceipt;
 use App\Models\PaymentTransaction;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class DonationReceiptReady extends Notification implements ShouldQueue
+class DonationReceiptReady extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 

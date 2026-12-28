@@ -21,16 +21,16 @@ class StoreQuickDonationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'contact' => trim((string) $this->input('contact')),
-        ]);
+        if (is_string($this->input('contact'))) {
+            $this->merge(['contact' => trim($this->input('contact'))]);
+        }
     }
 
     public function rules(): array
     {
         return [
             'donation_category_id' => [
-                'required',
+                'bail', 'required', 'integer',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
             'amount' => ['bail', 'required', new DonationAmount],
@@ -43,6 +43,10 @@ class StoreQuickDonationRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
             $contact = $this->input('contact');
 
             if (filled($contact) && ! $this->contactIsEmail() && $this->contactAsPhone() === null) {
@@ -60,6 +64,6 @@ class StoreQuickDonationRequest extends FormRequest
 
     public function contactAsPhone(): ?string
     {
-        return BangladeshiPhoneNumber::normalize($this->input('contact'));
+        return is_string($this->input('contact')) ? BangladeshiPhoneNumber::normalize($this->input('contact')) : null;
     }
 }

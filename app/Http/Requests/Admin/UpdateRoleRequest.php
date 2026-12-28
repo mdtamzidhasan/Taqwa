@@ -29,6 +29,11 @@ class UpdateRoleRequest extends StoreRoleRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            $this->validateReservedName($validator);
+
             $disallowed = PermissionEscalationGuard::disallowed($this->user(), $this->input('permissions', []));
 
             if ($disallowed !== []) {

@@ -12,7 +12,7 @@
                 'headline' => $newsPost->trans('title'),
                 'datePublished' => $newsPost->published_at?->toAtomString(),
                 'author' => ['@type' => 'Organization', 'name' => __('nav.app_name')],
-            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
     @endpush
 
@@ -50,7 +50,7 @@
         @endif
 
         <div class="mt-6 prose max-w-none text-black">
-            {!! $newsPost->trans('body') !!}
+            {!! app(\App\Services\Content\HtmlSanitizer::class)->sanitize($newsPost->trans('body')) !!}
         </div>
 
         @if ($newsPost->source)

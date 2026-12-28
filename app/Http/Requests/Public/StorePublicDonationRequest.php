@@ -22,16 +22,16 @@ class StorePublicDonationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'donor_phone' => BangladeshiPhoneNumber::normalize($this->string('donor_phone')) ?? $this->input('donor_phone'),
-        ]);
+        if (is_string($this->input('donor_phone'))) {
+            $this->merge(['donor_phone' => BangladeshiPhoneNumber::normalize($this->input('donor_phone')) ?? $this->input('donor_phone')]);
+        }
     }
 
     public function rules(): array
     {
         return [
             'donation_category_id' => [
-                'required',
+                'bail', 'required', 'integer',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
             'donor_name' => ['required', 'string', 'max:255'],

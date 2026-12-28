@@ -44,10 +44,12 @@ class UpdateUserRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'phone' => BangladeshiPhoneNumber::normalize($this->string('phone')) ?? $this->input('phone'),
-            'email' => $this->filled('email') ? strtolower(trim($this->input('email'))) : null,
-        ]);
+        if (is_string($this->input('phone'))) {
+            $this->merge(['phone' => BangladeshiPhoneNumber::normalize($this->input('phone')) ?? $this->input('phone')]);
+        }
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => strtolower(trim($this->input('email')))]);
+        }
     }
 
     public function rules(): array
@@ -56,6 +58,12 @@ class UpdateUserRequest extends FormRequest
         $target = $this->route('user');
 
         return [
+            'current_password' => [
+                Rule::requiredIf(fn () => $target->is($this->user())
+                    && (($this->has('phone') && $this->input('phone') !== $target->phone)
+                        || ($this->has('email') && $this->input('email') !== $target->email))),
+                'nullable', 'string', 'current_password',
+            ],
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', new ValidBangladeshiPhone, Rule::unique(User::class)->ignore($target->id)],
             'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($target->id)],

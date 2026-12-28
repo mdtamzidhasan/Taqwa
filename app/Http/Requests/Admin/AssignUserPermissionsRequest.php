@@ -12,7 +12,9 @@ class AssignUserPermissionsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('permission.manage');
+        return $this->user()->can('permission.manage')
+            && $this->route('user')->roles()->whereIn('name', config('permissions.protected_roles', []))
+                ->get()->every(fn ($role) => $this->user()->hasRole($role->name));
     }
 
     public function rules(): array
@@ -26,6 +28,10 @@ class AssignUserPermissionsRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
             $actor = $this->user();
             $requested = $this->input('permissions', []);
 

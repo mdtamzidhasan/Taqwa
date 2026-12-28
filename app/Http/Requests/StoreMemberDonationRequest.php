@@ -26,7 +26,7 @@ class StoreMemberDonationRequest extends FormRequest
     {
         return [
             'donation_category_id' => [
-                'required',
+                'bail', 'required', 'integer',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
             'donation_month' => ['required', 'date_format:Y-m', Rule::in(self::selectableMonths($this->user())->keys()->all())],
@@ -56,6 +56,10 @@ class StoreMemberDonationRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
             $category = DonationCategory::find($this->input('donation_category_id'));
             $amount = $this->input('amount');
 

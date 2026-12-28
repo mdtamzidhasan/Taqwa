@@ -23,9 +23,9 @@ class StoreMemberApplicationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'phone' => BangladeshiPhoneNumber::normalize($this->string('phone')) ?? $this->input('phone'),
-        ]);
+        if (is_string($this->input('phone'))) {
+            $this->merge(['phone' => BangladeshiPhoneNumber::normalize($this->input('phone')) ?? $this->input('phone')]);
+        }
     }
 
     public function rules(): array
@@ -38,14 +38,14 @@ class StoreMemberApplicationRequest extends FormRequest
             'date_of_birth' => ['required', 'date', 'before:-18 years'],
             'gender' => ['nullable', new Enum(Gender::class)],
             'occupation' => ['required', 'string', 'max:255'],
-            'present_address' => ['required', 'string'],
-            'permanent_address' => ['required', 'string'],
-            'reason_for_joining' => ['required', 'string'],
+            'present_address' => ['required', 'string', 'max:1000'],
+            'permanent_address' => ['required', 'string', 'max:1000'],
+            'reason_for_joining' => ['required', 'string', 'max:5000'],
             'preferred_locale' => ['required', 'in:bn,en'],
             'agreement' => ['accepted'],
             'emergency_contact_name' => ['nullable', 'string', 'max:255'],
-            'emergency_contact_phone' => ['nullable', 'string'],
-            'preferred_contribution_amount' => ['nullable', 'numeric', 'min:0'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:30'],
+            'preferred_contribution_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:1000000'],
             'identity_document_type' => ['nullable', new Enum(IdentityDocumentType::class)],
             'identity_document_number' => ['nullable', 'string', 'required_with:identity_document_type', 'max:100'],
             'identity_document_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
@@ -57,6 +57,10 @@ class StoreMemberApplicationRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
             $phone = $this->input('phone');
 
             if (is_string($phone) && BangladeshiPhoneNumber::isValid($phone)) {

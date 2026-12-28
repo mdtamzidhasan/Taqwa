@@ -20,6 +20,8 @@ server {
     location / { try_files $uri $uri/ /index.php?$query_string; }
     # Receipt signatures and checkout state must not enter request logs.
     location ~ ^/donate/(payment|outcome)/ { access_log off; try_files $uri /index.php?$query_string; }
+    # Reset URLs contain a token and email address.
+    location ~ ^/reset-password(?:/|$) { access_log off; try_files $uri /index.php?$query_string; }
     # Route robots.txt through Laravel so staging and production rules agree.
     location = /robots.txt { try_files /__dynamic_robots__ /index.php?$query_string; }
     location = /index.php {
@@ -27,9 +29,9 @@ server {
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         fastcgi_param HTTPS on;
         fastcgi_hide_header X-Powered-By;
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
     }
-    location ~ \.php$ { return 404; }
+    location ~* \.(?:php\d*|phtml|phar)$ { return 404; }
     location ~ /\.(?!well-known) { deny all; }
     location ~ ^/(?:storage|images)/.*\.(?:php|phtml|phar)$ { deny all; }
     location /build/ { expires 1y; add_header Cache-Control "public, immutable"; }

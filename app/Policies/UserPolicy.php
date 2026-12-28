@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Support\PermissionEscalationGuard;
 
 /**
  * Admin management of other user accounts.
@@ -31,6 +32,8 @@ class UserPolicy
             && $this->mayManage($actor, $target);
     }
 
+    // Updating credentials is equivalent to taking over the target account.
+    // A delegated operator may only manage accounts within their permission scope.
     protected function mayManage(User $actor, User $target): bool
     {
         foreach (config('permissions.protected_roles', []) as $role) {
@@ -39,6 +42,6 @@ class UserPolicy
             }
         }
 
-        return true;
+        return PermissionEscalationGuard::disallowed($actor, $target->getAllPermissions()->pluck('name')->all()) === [];
     }
 }

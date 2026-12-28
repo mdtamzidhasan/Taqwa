@@ -14,16 +14,16 @@ class CheckMembershipStatusRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'phone' => BangladeshiPhoneNumber::normalize($this->string('phone')) ?? $this->input('phone'),
-        ]);
+        if (is_string($this->input('phone'))) {
+            $this->merge(['phone' => BangladeshiPhoneNumber::normalize($this->input('phone')) ?? $this->input('phone')]);
+        }
     }
 
     public function rules(): array
     {
         return [
-            'application_number' => ['required', 'string'],
-            'phone' => ['required', 'string'],
+            'application_number' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:30'],
         ];
     }
 }

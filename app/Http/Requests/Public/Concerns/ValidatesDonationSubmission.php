@@ -14,6 +14,10 @@ trait ValidatesDonationSubmission
      */
     protected function addDonationSubmissionErrors(Validator $validator): void
     {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+
         $categoryId = $this->input('donation_category_id');
         $amount = $this->input('amount');
 

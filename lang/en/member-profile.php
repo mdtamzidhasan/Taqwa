@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'confirm_contact_changes' => 'Enter your current password when changing your phone number or email address.',
     'intro' => 'Update your account and member details. Name and phone number are required; the remaining information is optional.',
     'summary' => 'Manage your personal, professional and contact information.',
     'saved' => 'Your profile has been updated.',

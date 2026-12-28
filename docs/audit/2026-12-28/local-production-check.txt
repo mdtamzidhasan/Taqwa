@@ -1,0 +1,34 @@
+FAIL Production environment
+FAIL Debug disabled
+FAIL Canonical public HTTPS URL
+PASS Application encryption key valid
+FAIL Configuration cached
+FAIL Routes cached
+PASS Vite development server disabled
+PASS Only explicit proxy addresses trusted
+FAIL Secure session cookie
+PASS Session cookies HTTP-only
+PASS Session SameSite protection
+PASS Server-side persistent sessions
+PASS Persistent rate-limit cache
+FAIL Stored sessions encrypted
+FAIL Real mail transport configured
+PASS Durable queue configured
+PASS Texon payment driver
+FAIL Texon live credentials configured
+PASS Texon webhook secret configured
+PASS Supported deployment PHP version (8.4 or 8.5)
+PASS Required PHP extensions installed
+PASS Storage writable
+PASS Database accessible
+PASS All migrations applied
+PASS Member profile migration applied
+PASS Payment hardening migration applied
+FAIL Public contact details complete
+FAIL Public information published
+FAIL Public content approved by owner
+PASS Eligible administrator configured
+FAIL No known-default administrator passwords
+FAIL No sandbox Texon records
+PASS No simulated payment records
+Also verify HTTPS/proxy handling, mail delivery, workers, backups/restore, monitoring and real payments on the actual host.

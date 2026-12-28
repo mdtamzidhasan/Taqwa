@@ -31,7 +31,7 @@ class ProfileController extends Controller
         $data = $request->validated();
         $user = $request->user();
         $accountFields = ['name', 'phone', 'email', 'preferred_locale'];
-        $profileFields = Arr::except($data, $accountFields);
+        $profileFields = Arr::except($data, [...$accountFields, 'current_password']);
 
         DB::transaction(function () use ($user, $data, $accountFields, $profileFields) {
             $user->fill(Arr::only($data, $accountFields));

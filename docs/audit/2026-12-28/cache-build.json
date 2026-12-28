@@ -1,0 +1,12 @@
+[
+  {
+    "command": "php artisan config:cache",
+    "exit_code": 0,
+    "output": "\n   INFO  Configuration cached successfully.  \n\n"
+  },
+  {
+    "command": "php artisan route:cache",
+    "exit_code": 0,
+    "output": "\n   INFO  Routes cached successfully.  \n\n"
+  }
+]

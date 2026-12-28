@@ -32,6 +32,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -127,6 +128,7 @@ class ProfileTest extends TestCase
             'name' => 'Updated Member',
             'phone' => '+8801712345678',
             'email' => 'MEMBER@EXAMPLE.COM',
+            'current_password' => 'password',
             'preferred_locale' => 'en',
             ...$profile,
         ])->assertSessionHasNoErrors()->assertSessionHas('locale', 'en')
@@ -191,7 +193,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'phone' => '+8801712345678'])->assertSessionHasNoErrors();
         $this->assertNotNull($user->fresh()->phone_verified_at);
 
-        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'phone' => '01812345678'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'phone' => '01812345678', 'current_password' => 'password'])->assertSessionHasNoErrors();
         $this->assertNull($user->fresh()->phone_verified_at);
     }
 

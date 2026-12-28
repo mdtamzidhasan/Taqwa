@@ -4,6 +4,7 @@ namespace App\Actions\Admin;
 
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,9 @@ class ResetUserPassword
      */
     public function handle(User $user, User $admin): string
     {
+        Gate::forUser($admin)->authorize('update', $user);
+        abort_if($admin->is($user), 403, __('Use the profile password form to change your own password.'));
+
         $temporaryPassword = Str::password(12);
 
         $user->forceFill([

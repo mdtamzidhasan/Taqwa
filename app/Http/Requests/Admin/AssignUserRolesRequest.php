@@ -26,9 +26,17 @@ class AssignUserRolesRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
             $actor = $this->user();
             $roleIds = $this->input('roles', []);
             $roles = Role::query()->whereIn('id', $roleIds)->get();
+
+            // Check existing roles too: a limited admin cannot remove a protected
+            // or higher-privilege role by omitting it from the submitted list.
+            $roles = $roles->merge($this->route('user')->roles)->unique('id');
 
             foreach ($roles as $role) {
                 if (! $actor->can('assign', $role)) {
