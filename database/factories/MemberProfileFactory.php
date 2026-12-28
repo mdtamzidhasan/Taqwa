@@ -23,7 +23,7 @@ class MemberProfileFactory extends Factory
             'present_address' => fake()->address(),
             'permanent_address' => fake()->address(),
             'emergency_contact_name' => fake()->name(),
-            'emergency_contact_phone' => '01'.fake()->numerify('#########'),
+            'emergency_contact_phone' => '01'.fake()->numberBetween(3, 9).fake()->numerify('########'),
             'identity_document_type' => null,
             'identity_document_number' => null,
         ];

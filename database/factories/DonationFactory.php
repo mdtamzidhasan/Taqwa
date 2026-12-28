@@ -21,7 +21,7 @@ class DonationFactory extends Factory
             'user_id' => null,
             'donation_category_id' => DonationCategory::factory(),
             'donor_name' => fake()->name(),
-            'donor_phone' => '01'.fake()->numerify('#########'),
+            'donor_phone' => '01'.fake()->numberBetween(3, 9).fake()->numerify('########'),
             'donor_email' => fake()->safeEmail(),
             'donor_address' => fake()->address(),
             'donor_message' => fake()->optional()->sentence(),

@@ -24,7 +24,7 @@ class PaymentTransactionFactory extends Factory
             'gateway_payment_id' => strtoupper(Str::random(12)),
             'transaction_id' => strtoupper(Str::random(10)),
             'payer_reference' => fake()->numerify('##########'),
-            'customer_mobile' => '01'.fake()->numerify('#########'),
+            'customer_mobile' => '01'.fake()->numberBetween(3, 9).fake()->numerify('########'),
             'amount' => fake()->randomElement([500, 1000, 2000, 5000]),
             'currency' => 'BDT',
             'intent' => PaymentIntent::Payment,

@@ -16,7 +16,7 @@ class ContactMessageFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->safeEmail(),
-            'phone' => '01'.fake()->numerify('#########'),
+            'phone' => '01'.fake()->numberBetween(3, 9).fake()->numerify('########'),
             'subject' => fake()->sentence(4),
             'message' => fake()->paragraph(),
             'status' => ContactMessageStatus::New,
