@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\Gender;
-use App\Enums\IdentityDocumentType;
 use App\Enums\UserStatus;
+use App\Http\Requests\Concerns\ValidatesMemberProfile;
 use App\Models\User;
 use App\Rules\ValidBangladeshiPhone;
 use App\Support\BangladeshiPhoneNumber;
@@ -15,11 +14,21 @@ use Illuminate\Validation\Validator;
 
 class UpdateUserRequest extends FormRequest
 {
+    use ValidatesMemberProfile;
+
     public const PROFILE_FIELDS = [
         'full_name_bn',
         'date_of_birth',
         'gender',
         'occupation',
+        'position',
+        'company',
+        'website',
+        'bio',
+        'city',
+        'district',
+        'postal_code',
+        'country',
         'present_address',
         'permanent_address',
         'emergency_contact_name',
@@ -53,16 +62,7 @@ class UpdateUserRequest extends FormRequest
             'status' => ['required', new Enum(UserStatus::class)],
             'preferred_locale' => ['required', Rule::in(['bn', 'en'])],
 
-            'full_name_bn' => ['nullable', 'string', 'max:255'],
-            'date_of_birth' => ['nullable', 'date', 'before:today'],
-            'gender' => ['nullable', new Enum(Gender::class)],
-            'occupation' => ['nullable', 'string', 'max:255'],
-            'present_address' => ['nullable', 'string', 'max:1000'],
-            'permanent_address' => ['nullable', 'string', 'max:1000'],
-            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:30'],
-            'identity_document_type' => ['nullable', new Enum(IdentityDocumentType::class)],
-            'identity_document_number' => ['nullable', 'string', 'required_with:identity_document_type', 'max:100'],
+            ...$this->memberProfileRules(),
         ];
     }
 

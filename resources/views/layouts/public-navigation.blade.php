@@ -14,19 +14,21 @@
     $mobileNavLink = fn (bool $on) => 'block py-2 text-sm font-medium '.($on ? $active : $mobileIdle);
 @endphp
 
-<nav x-data="{ open: false }"
-     class="{{ $overlay ? 'absolute inset-x-0 top-0 z-20 bg-transparent border-b border-white/15' : 'bg-white border-b border-gray-200' }}">
+<nav x-data="{ open: false }" @click.outside="open = false"
+     @keydown.escape.window="if (open) { open = false; $refs.menuToggle.focus() }"
+     @resize.window.debounce.150ms="if (window.innerWidth >= 1280) open = false"
+     class="{{ $overlay ? 'absolute inset-x-0 top-0 z-50 bg-transparent border-b border-white/15' : 'relative z-50 bg-white border-b border-gray-200' }}">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between gap-3 h-16">
             <div class="flex min-w-0 items-center gap-8">
                 <x-public-brand :overlay="$overlay" />
 
                 <div class="hidden xl:flex xl:items-center xl:gap-6">
-                    <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">{{ __('nav.home') }}</a>
-                    <a href="{{ route('programs.index') }}" class="{{ $navLink(request()->routeIs('programs.*')) }}">{{ __('nav.programs') }}</a>
-                    <a href="{{ route('about') }}" class="{{ $navLink(request()->routeIs('about')) }}">{{ __('nav.about') }}</a>
-                    <a href="{{ route('news.index') }}" class="{{ $navLink(request()->routeIs('news.*')) }}">{{ __('nav.news') }}</a>
-                    <a href="{{ route('contact') }}" class="{{ $navLink(request()->routeIs('contact')) }}">{{ __('nav.contact') }}</a>
+                    <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('nav.home') }}</a>
+                    <a href="{{ route('programs.index') }}" class="{{ $navLink(request()->routeIs('programs.*')) }}" @if (request()->routeIs('programs.*')) aria-current="page" @endif>{{ __('nav.programs') }}</a>
+                    <a href="{{ route('about') }}" class="{{ $navLink(request()->routeIs('about')) }}" @if (request()->routeIs('about')) aria-current="page" @endif>{{ __('nav.about') }}</a>
+                    <a href="{{ route('news.index') }}" class="{{ $navLink(request()->routeIs('news.*')) }}" @if (request()->routeIs('news.*')) aria-current="page" @endif>{{ __('nav.news') }}</a>
+                    <a href="{{ route('contact') }}" class="{{ $navLink(request()->routeIs('contact')) }}" @if (request()->routeIs('contact')) aria-current="page" @endif>{{ __('nav.contact') }}</a>
                 </div>
             </div>
 
@@ -56,12 +58,13 @@
                    class="inline-flex items-center px-3 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-orange-700 hover:bg-orange-800 shadow-sm">
                     {{ __('nav.donate') }}
                 </a>
-                <button @click="open = ! open"
+                <button x-ref="menuToggle" @click="open = ! open"
                         type="button"
                         aria-controls="mobile-menu"
+                        aria-expanded="false"
                         :aria-expanded="open.toString()"
                         aria-label="{{ __('nav.menu') }}"
-                        class="inline-flex items-center justify-center p-2 rounded-md focus:outline-none {{ $overlay ? 'text-white hover:text-orange-400 hover:bg-white/10' : 'text-black hover:text-orange-700 hover:bg-gray-100' }}">
+                        class="inline-flex items-center justify-center p-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 {{ $overlay ? 'text-white hover:text-orange-400 hover:bg-white/10' : 'text-black hover:text-orange-700 hover:bg-gray-100' }}">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -72,13 +75,13 @@
     </div>
 
     <div id="mobile-menu" :class="{'block': open, 'hidden': ! open}"
-         class="hidden xl:hidden {{ $overlay ? 'bg-gray-900/95 border-t border-white/15' : 'bg-white border-t border-gray-200' }}">
+         class="hidden xl:hidden {{ $overlay ? 'bg-gray-900 border-t border-white/15' : 'bg-white border-t border-gray-200' }}">
         <div class="pt-2 pb-3 space-y-1 px-4">
-            <a href="{{ route('home') }}" class="{{ $mobileNavLink(request()->routeIs('home')) }}">{{ __('nav.home') }}</a>
-            <a href="{{ route('programs.index') }}" class="{{ $mobileNavLink(request()->routeIs('programs.*')) }}">{{ __('nav.programs') }}</a>
-            <a href="{{ route('about') }}" class="{{ $mobileNavLink(request()->routeIs('about')) }}">{{ __('nav.about') }}</a>
-            <a href="{{ route('news.index') }}" class="{{ $mobileNavLink(request()->routeIs('news.*')) }}">{{ __('nav.news') }}</a>
-            <a href="{{ route('contact') }}" class="{{ $mobileNavLink(request()->routeIs('contact')) }}">{{ __('nav.contact') }}</a>
+            <a href="{{ route('home') }}" class="{{ $mobileNavLink(request()->routeIs('home')) }}" @if (request()->routeIs('home')) aria-current="page" @endif>{{ __('nav.home') }}</a>
+            <a href="{{ route('programs.index') }}" class="{{ $mobileNavLink(request()->routeIs('programs.*')) }}" @if (request()->routeIs('programs.*')) aria-current="page" @endif>{{ __('nav.programs') }}</a>
+            <a href="{{ route('about') }}" class="{{ $mobileNavLink(request()->routeIs('about')) }}" @if (request()->routeIs('about')) aria-current="page" @endif>{{ __('nav.about') }}</a>
+            <a href="{{ route('news.index') }}" class="{{ $mobileNavLink(request()->routeIs('news.*')) }}" @if (request()->routeIs('news.*')) aria-current="page" @endif>{{ __('nav.news') }}</a>
+            <a href="{{ route('contact') }}" class="{{ $mobileNavLink(request()->routeIs('contact')) }}" @if (request()->routeIs('contact')) aria-current="page" @endif>{{ __('nav.contact') }}</a>
 
             @auth
                 <a href="{{ route('dashboard') }}" class="{{ $mobileLink }}">{{ __('nav.dashboard') }}</a>
