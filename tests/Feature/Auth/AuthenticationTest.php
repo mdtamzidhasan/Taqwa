@@ -25,21 +25,26 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_login_screen_starts_with_the_lamp_on_and_the_cord_available(): void
+    public function test_login_form_is_available_without_a_light_toggle(): void
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('data-lamp-cord', false)
-            ->assertSee('data-lamp-on', false)
+            ->assertDontSee('data-lamp', false)
+            ->assertSee('autocomplete="current-password"', false)
             ->assertSee('name="login"', false)
             ->assertSee('name="password"', false);
     }
 
-    public function test_login_screen_comes_back_lit_when_there_is_an_error_to_read(): void
+    public function test_login_screen_displays_validation_errors_and_keeps_the_login_value(): void
     {
         $this->from('/login')->post('/login', ['login' => 'nobody@example.com', 'password' => 'wrong-password']);
 
-        $this->get('/login')->assertSee('data-lamp-on', false);
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('id="login-error"', false)
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('value="nobody@example.com"', false)
+            ->assertDontSee('data-lamp', false);
     }
 
     public function test_users_can_authenticate_using_email(): void

@@ -88,334 +88,276 @@
     display: none !important;
 }
 
-/*
- * Login page: a dark warm room in the home hero's colours (deep brown-black fading to warm taupe), with a desk lamp. lamp-login.js adds
- * .is-ready, then .is-on and a light colour (--lamp) as the cord is pulled. Until .is-ready (no JavaScript)
- * the login card is simply shown. The light colours come from the site palette: orange, amber, green, sand.
- */
-.lamp-login {
-    --lamp: #fb923c;
-    --lamp-soft: rgba(251, 146, 60, 0.35);
+/* Member sign-in: an always-visible form using the shared primary orange palette. */
+.member-login {
     min-height: 100vh;
-    margin: 0;
-    background:
-        radial-gradient(ellipse 60% 70% at 100% 50%, rgba(242, 221, 194, 0.14), transparent 70%),
-        radial-gradient(ellipse at 30% 40%, #3a322a 0%, #2c2721 45%, #1c1814 100%);
-    color: #fff;
-}
-
-.lamp-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 2rem;
-    width: min(1000px, 100%);
-    min-height: 100vh;
-    margin-inline: auto;
-    padding: 2rem 1.25rem;
-}
-
-.lamp-side {
-    position: relative;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
+    background: theme('colors.orange.50');
+    color: theme('colors.orange.900');
+}
+
+.login-header,
+.login-footer {
+    width: min(1240px, 100%);
+    margin-inline: auto;
+    padding-inline: 40px;
+}
+
+.login-header {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 30px;
 }
 
-.lamp-brand {
-    max-width: 22rem;
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
+.login-languages {
+    border: 1px solid theme('colors.orange.200');
+    border-radius: 100px;
+    padding: 10px 17px;
+    background: #fff;
+}
+
+.login-languages > div { gap: 10px; }
+
+.login-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(1160px, calc(100% - 80px));
+    margin: auto;
+    border: 1px solid theme('colors.orange.200');
+    border-radius: 28px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 16px 60px -28px rgb(124 45 18 / 22%);
+}
+
+.login-story {
+    padding: 44px 40px 25px;
+    background: theme('colors.orange.100');
+    position: relative;
+}
+
+.login-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
     font-weight: 600;
-    line-height: 1.35;
-    text-align: center;
-    letter-spacing: 0.02em;
-    color: #a8957d;
-    text-decoration: none;
-    transition: color 0.6s ease, text-shadow 0.6s ease;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: theme('colors.orange.800');
 }
 
-.lamp {
-    position: relative;
-    width: 220px;
-    height: 340px;
+.login-eyebrow > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: theme('colors.orange.700');
 }
 
-/* The drawing never catches clicks, so they always reach the cord in front of it. */
-.lamp-drawing {
+.login-story h2 {
+    max-width: 430px;
+    margin-top: 20px;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: -.045em;
+}
+
+.login-story h2 em {
+    display: block;
+    color: theme('colors.orange.700');
+    font-style: normal;
+}
+
+.login-story-copy > p {
+    max-width: 390px;
+    margin-top: 16px;
+    color: theme('colors.stone.700');
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.login-photo {
     position: relative;
-    z-index: 2;
+    margin-top: 30px;
+    border-radius: 16px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.login-photo > img {
+    display: block;
     width: 100%;
-    height: 100%;
+    height: 270px;
+    object-fit: cover;
+    object-position: center 45%;
+}
+
+.login-photo::after {
+    content: '';
+    position: absolute;
+    inset: 35% 0 0;
+    z-index: 0;
+    background: linear-gradient(transparent, rgb(41 24 16 / 85%));
     pointer-events: none;
 }
 
-.lamp-shade {
-    fill: #2a241e;
-    stroke: #5a4c3e;
-    stroke-width: 2;
-}
-
-.lamp-rim {
-    fill: #3a322a;
-}
-
-.lamp-bulb {
-    fill: #4a3f33;
-    transition: fill 0.4s ease, filter 0.4s ease;
-}
-
-.lamp-arm {
-    fill: none;
-    stroke: #3a322a;
-    stroke-width: 8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.lamp-joint {
-    fill: #5a4c3e;
-}
-
-.lamp-base {
-    fill: #2a241e;
-}
-
-/* The cone of light under the shade. */
-.lamp-light {
+.login-photo-caption {
     position: absolute;
     z-index: 1;
-    top: 92px;
-    left: 50%;
-    width: 360px;
-    height: 300px;
-    transform: translateX(-50%);
-    background: linear-gradient(180deg, var(--lamp-soft) 0%, rgba(0, 0, 0, 0) 85%);
-    clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
-    opacity: 0;
-    transition: opacity 0.5s ease, background 0.5s ease;
-    pointer-events: none;
-}
-
-/*
- * The cord hangs from the right edge of the shade, placed in the lamp's own 220 x 340 drawing, so it
- * stays on the shade when the lamp is scaled down on phones.
- */
-.lamp-cord {
-    position: absolute;
-    z-index: 3;
-    top: 95px;
-    left: 144px;
+    inset: auto 20px 20px;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 0 0.5rem 0.5rem;
-    border: 0;
-    background: transparent;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.lamp-cord.is-dragging {
-    cursor: grabbing;
-}
-
-.lamp-cord.is-pulled {
-    transform: translateY(22px);
-}
-
-/* --pull is how far the cord is being drawn down; on letting go it springs back. */
-.lamp-cord-string {
-    display: block;
-    width: 2px;
-    height: calc(70px + var(--pull, 0px));
-    background: #8a7a66;
-    transition: height 0.45s cubic-bezier(0.34, 1.8, 0.64, 1);
-}
-
-.lamp-cord.is-dragging .lamp-cord-string {
-    transition: none;
-}
-
-.lamp-cord-knob {
-    display: block;
-    width: 14px;
-    height: 14px;
-    border: 2px solid #b8a68e;
-    border-radius: 50%;
-    background: #1c1814;
-    transition: border-color 0.4s ease, box-shadow 0.4s ease;
-}
-
-.lamp-cord:focus-visible {
-    outline: 2px solid var(--lamp);
-    outline-offset: 4px;
-    border-radius: 0.5rem;
-}
-
-.lamp-hint {
-    margin: 0.75rem 0 0;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    color: #a8957d;
-}
-
-/* The login card. */
-.lamp-card {
-    width: min(390px, 100%);
-    justify-self: start;
-    padding: 2rem 1.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
-    background: rgba(28, 24, 20, 0.92);
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    transition: opacity 0.55s ease, transform 0.55s ease, box-shadow 0.6s ease;
-}
-
-.lamp-card-eyebrow {
-    margin-bottom: 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-align: center;
-    color: var(--lamp);
-    transition: color 0.5s ease;
-}
-
-.lamp-card-title {
-    margin-bottom: 0.25rem;
-    font-size: 1.9rem;
-    font-weight: 700;
-    text-align: center;
+    gap: 12px;
     color: #fff;
 }
 
-.lamp-card-lead {
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-    text-align: center;
-    color: #d9c9b4;
+.login-heart {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgb(255 255 255 / 35%);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 12%);
 }
 
-.lamp-label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #efe3d3;
+.login-heart svg { width: 20px; height: 20px; }
+.login-photo-caption strong { display: block; font-size: 14px; font-weight: 600; }
+.login-photo-caption div > span { display: block; margin-top: 4px; font-size: 11px; color: theme('colors.orange.100'); }
+
+.login-story-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    color: theme('colors.orange.800');
+    font-size: 11px;
+    line-height: 1.6;
 }
 
-.lamp-input {
+.login-story-note > span { color: theme('colors.orange.700'); font-size: 17px; }
+.login-form-panel { display: grid; align-items: center; padding: 44px 55px 30px; }
+.login-form-content { width: 100%; max-width: 370px; margin-inline: auto; }
+
+.login-welcome-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 22px;
+    border: 1px solid theme('colors.orange.200');
+    border-radius: 14px;
+    background: theme('colors.orange.100');
+    color: theme('colors.orange.700');
+}
+
+.login-welcome-icon svg { width: 24px; height: 24px; }
+.login-form-eyebrow { color: theme('colors.orange.700'); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.login-form-panel h1 { margin-top: 8px; font-size: 30px; font-weight: 600; letter-spacing: -.04em; line-height: 1.35; }
+.login-form-lead { margin-top: 10px; color: theme('colors.stone.700'); font-size: 13px; line-height: 1.8; }
+.login-form { display: grid; gap: 21px; margin-top: 30px; }
+.login-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: theme('colors.orange.900'); }
+
+.login-input {
     display: block;
     width: 100%;
-    margin-top: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 0.5rem;
-    background: rgba(255, 255, 255, 0.06);
+    min-height: 50px;
+    padding: 12px 15px;
+    border: 1px solid theme('colors.orange.200');
+    border-radius: 9px;
+    background: #fff;
+    color: theme('colors.orange.900');
+    font-size: 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.login-input::placeholder { color: theme('colors.stone.500'); font-size: 12px; opacity: 1; }
+.login-input:hover { border-color: theme('colors.orange.400'); }
+.login-input:focus { border-color: theme('colors.orange.600'); outline: none; box-shadow: 0 0 0 3px theme('colors.orange.100'); }
+.login-input[aria-invalid="true"] { border-color: #c75b4b; }
+.login-password-wrap { position: relative; }
+.login-password-wrap .login-input { padding-right: 48px; }
+.login-password-toggle { position: absolute; right: 4px; top: 3px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 7px; color: theme('colors.orange.700'); }
+.login-password-toggle:hover { color: theme('colors.orange.900'); background: theme('colors.orange.100'); }
+.login-password-toggle svg { width: 19px; height: 19px; }
+.login-form-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 11px; }
+.login-remember { display: inline-flex; align-items: center; gap: 8px; color: theme('colors.stone.700'); cursor: pointer; }
+.login-remember input { width: 16px; height: 16px; border: 1px solid theme('colors.orange.300'); border-radius: 4px; color: theme('colors.orange.700'); }
+.login-remember input:focus { --tw-ring-color: theme('colors.orange.600'); }
+.login-text-link { font-weight: 600; color: theme('colors.orange.700'); text-underline-offset: 4px; }
+.login-text-link:hover { color: theme('colors.orange.900'); text-decoration: underline; }
+
+.login-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 3px;
+    border: 1px solid theme('colors.orange.800');
+    border-radius: 9px;
+    background: theme('colors.orange.700');
     color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 3px 4px rgb(154 52 18 / 20%);
+    transition: background .15s ease;
 }
 
-.lamp-input:focus {
-    border-color: var(--lamp);
-    background: rgba(255, 255, 255, 0.1);
-    outline: none;
-    box-shadow: 0 0 0 3px var(--lamp-soft);
+.login-submit:hover { background: theme('colors.orange.800'); }
+.login-submit svg { width: 18px; height: 18px; }
+.member-login a:focus-visible,
+.member-login button:focus-visible { outline: 3px solid theme('colors.orange.500'); outline-offset: 4px; }
+.login-help { margin-top: 24px; text-align: center; color: theme('colors.stone.700'); font-size: 12px; line-height: 1.8; }
+.login-help a { margin-inline-start: 3px; }
+.login-form-footer { margin-top: 28px; padding-top: 20px; border-top: 1px solid theme('colors.orange.200'); text-align: center; }
+.login-back { display: inline-flex; align-items: center; gap: 8px; color: theme('colors.orange.700'); font-size: 12px; }
+.login-back:hover { color: theme('colors.orange.900'); }
+.login-back svg { width: 15px; height: 15px; }
+.login-error { margin-top: 7px; color: #b23a2f; font-size: 12px; line-height: 1.6; }
+.login-status { margin-top: 20px; padding: 12px; border: 1px solid theme('colors.primary.200'); border-radius: 9px; background: theme('colors.primary.50'); color: theme('colors.primary.800'); font-size: 13px; }
+.login-footer { display: flex; justify-content: space-between; gap: 16px; padding-block: 25px; color: theme('colors.stone.600'); font-size: 11px; line-height: 1.7; }
+
+html[lang="bn"] .login-eyebrow,
+html[lang="bn"] .login-form-eyebrow,
+html[lang="bn"] .login-story h2,
+html[lang="bn"] .login-form-panel h1 { letter-spacing: normal; }
+html[lang="bn"] .login-story h2 { line-height: 1.55; }
+
+@media (min-width: 1440px) {
+    .login-main { margin-block: auto; }
+    .login-story { padding-top: 52px; }
+    .login-photo > img { height: 300px; }
 }
 
-.lamp-input[aria-invalid="true"] {
-    border-color: #fca5a5;
+@media (max-width: 1023px) {
+    .login-header, .login-footer { padding-inline: 28px; }
+    .login-main { width: calc(100% - 56px); }
+    .login-story { padding: 32px 26px 22px; }
+    .login-form-panel { padding: 36px 30px 28px; }
+    .login-photo > img { height: 280px; }
 }
 
-/* Errors on the dark card: light red keeps the text readable. */
-.lamp-error {
-    margin-top: 0.4rem;
-    font-size: 0.875rem;
-    color: #fca5a5;
-}
-
-/* With JavaScript: the card waits in the dark until the light is on. */
-.lamp-login.is-ready .lamp-card {
-    opacity: 0;
-    transform: translateX(-24px) scale(0.97);
-    visibility: hidden;
-    transition: opacity 0.55s ease, transform 0.55s ease, visibility 0s linear 0.55s, box-shadow 0.6s ease;
-}
-
-.lamp-login.is-on .lamp-card {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-    box-shadow: 0 0 70px var(--lamp-soft);
-    transition: opacity 0.55s ease 0.15s, transform 0.55s ease 0.15s, visibility 0s, box-shadow 0.6s ease;
-}
-
-.lamp-login.is-on .lamp-light {
-    opacity: 1;
-}
-
-.lamp-login.is-on .lamp-bulb {
-    fill: var(--lamp);
-    filter: drop-shadow(0 0 10px var(--lamp));
-}
-
-.lamp-login.is-on .lamp-brand {
-    color: var(--lamp);
-    text-shadow: 0 0 18px var(--lamp-soft);
-}
-
-.lamp-login.is-on .lamp-cord-knob {
-    border-color: var(--lamp);
-    box-shadow: 0 0 10px var(--lamp-soft);
-}
-
-/* Phones: the lamp above, the card below. */
-@media (max-width: 767.98px) {
-    .lamp-stage {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-        align-content: start;
-        padding-top: 1.5rem;
-    }
-
-    .lamp-brand {
-        font-size: 1.1rem;
-    }
-
-    /* Scaled as a whole (drawing and cord together); the negative margin takes back the space it frees. */
-    .lamp {
-        transform: scale(0.75);
-        transform-origin: top center;
-        margin-bottom: -85px;
-    }
-
-    .lamp-card {
-        justify-self: center;
-    }
-
-    .lamp-login.is-ready .lamp-card {
-        transform: translateY(16px) scale(0.97);
-    }
+@media (max-width: 767px) {
+    .login-header { padding: 22px 22px 28px; }
+    .login-languages { padding: 9px 13px; }
+    .login-main { width: min(480px, calc(100% - 36px)); grid-template-columns: 1fr; border-radius: 20px; }
+    .login-story { display: none; }
+    .login-form-panel { padding: 32px 26px 24px; }
+    .login-welcome-icon { margin-bottom: 20px; }
+    .login-form-panel h1 { font-size: 28px; }
+    .login-form { margin-top: 26px; }
+    .login-footer { flex-direction: column; align-items: center; gap: 4px; padding: 25px 20px; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lamp-light,
-    .lamp-bulb,
-    .lamp-card,
-    .lamp-cord,
-    .lamp-cord-string {
-        transition: none !important;
-    }
-}
-
-/* Spaced-out letters break Bengali conjuncts apart, so Bengali text keeps normal spacing. */
-html[lang="bn"] .lamp-brand,
-html[lang="bn"] .lamp-hint,
-html[lang="bn"] .lamp-card-eyebrow {
-    letter-spacing: normal;
-}
-
-/* Placeholders on the dark login card stay faint, so they read as hints and not as typed text. */
-.lamp-input::placeholder {
-    color: rgba(255, 255, 255, 0.38);
+    .login-input, .login-submit { transition: none; }
 }
