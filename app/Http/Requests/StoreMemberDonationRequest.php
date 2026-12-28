@@ -3,7 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Models\DonationCategory;
+use App\Models\User;
+use App\Rules\DonationAmount;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -25,8 +29,8 @@ class StoreMemberDonationRequest extends FormRequest
                 'required',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
-            'donation_month' => ['required', 'date_format:Y-m', Rule::in(self::selectableMonths()->keys()->all())],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'donation_month' => ['required', 'date_format:Y-m', Rule::in(self::selectableMonths($this->user())->keys()->all())],
+            'amount' => ['bail', 'required', new DonationAmount],
             'donor_message' => ['nullable', 'string', 'max:1000'],
             'is_anonymous' => ['nullable', 'boolean'],
         ];
@@ -36,10 +40,16 @@ class StoreMemberDonationRequest extends FormRequest
      * Months a donation can be assigned to: the current month and the five
      * before it (for catching up on a missed month). Keyed 'Y-m'.
      */
-    public static function selectableMonths(): \Illuminate\Support\Collection
+    public static function selectableMonths(?User $user = null): Collection
     {
+        $start = Carbon::parse(config('launch.contributions_start_at'))->startOfMonth();
+        if ($user && ($joined = $user->approved_at ?? $user->created_at) && $joined->greaterThan($start)) {
+            $start = $joined->copy()->startOfMonth();
+        }
+
         return collect(range(0, 5))
             ->map(fn ($i) => now()->startOfMonth()->subMonths($i))
+            ->filter(fn ($month) => $month->greaterThanOrEqualTo($start))
             ->mapWithKeys(fn ($m) => [$m->format('Y-m') => $m]);
     }
 

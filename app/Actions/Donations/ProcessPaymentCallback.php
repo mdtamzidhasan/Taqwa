@@ -3,6 +3,7 @@
 namespace App\Actions\Donations;
 
 use App\Enums\DonationStatus;
+use App\Enums\PaymentGateway;
 use App\Enums\PaymentTransactionStatus;
 use App\Models\Donation;
 use App\Models\DonationReceipt;
@@ -34,10 +35,15 @@ class ProcessPaymentCallback
     public function handle(PaymentTransaction $transaction, PaymentVerificationResult $result): PaymentTransaction
     {
         return DB::transaction(function () use ($transaction, $result) {
+            $donation = Donation::whereKey($transaction->donation_id)->lockForUpdate()->firstOrFail();
             /** @var PaymentTransaction $locked */
             $locked = PaymentTransaction::query()->whereKey($transaction->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->status->isTerminal()) {
+            if ($locked->status->isTerminal() && ! ($locked->gateway === PaymentGateway::Texon && $locked->status !== PaymentTransactionStatus::Completed && $result->status === PaymentTransactionStatus::Completed)) {
+                if ($locked->status === PaymentTransactionStatus::Completed && ($result->rawPayload['status'] ?? null) === 'refunded') {
+                    $donation->forceFill(['status' => DonationStatus::Refunded])->save();
+                    $locked->forceFill(['verification_payload' => $this->sanitize($result->rawPayload)])->save();
+                }
                 Log::info('payment_transaction.duplicate_callback_ignored', [
                     'merchant_invoice_number' => $locked->merchant_invoice_number,
                     'existing_status' => $locked->status->value,
@@ -55,8 +61,12 @@ class ProcessPaymentCallback
                 'failure_code' => $result->failureCode,
                 'failure_message' => $result->failureMessage,
                 'callback_payload' => $this->sanitize($result->rawPayload),
-                'completed_at' => now(),
+                'completed_at' => $result->status->isTerminal() ? now() : null,
             ])->save();
+
+            if ($result->status->isTerminal() && ! in_array($donation->status, [DonationStatus::Paid, DonationStatus::Refunded], true)) {
+                $donation->forceFill(['status' => $result->status === PaymentTransactionStatus::Cancelled ? DonationStatus::Cancelled : DonationStatus::Failed])->save();
+            }
 
             Log::warning('payment_transaction.'.$result->status->value, [
                 'merchant_invoice_number' => $locked->merchant_invoice_number,
@@ -70,7 +80,9 @@ class ProcessPaymentCallback
 
     protected function complete(PaymentTransaction $locked, PaymentVerificationResult $result): PaymentTransaction
     {
-        if ($result->amount === null || bccomp((string) $result->amount, (string) $locked->amount, 2) !== 0) {
+        if ($result->amount === null || ! preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $result->amount)
+            || ($result->currency !== null && $result->currency !== $locked->currency)
+            || bccomp((string) $result->amount, (string) $locked->amount, 2) !== 0) {
             $locked->forceFill([
                 'status' => PaymentTransactionStatus::Failed,
                 'failure_code' => 'amount_mismatch',
@@ -78,6 +90,7 @@ class ProcessPaymentCallback
                 'callback_payload' => $this->sanitize($result->rawPayload),
                 'completed_at' => now(),
             ])->save();
+            $locked->donation()->whereNotIn('status', [DonationStatus::Paid->value, DonationStatus::Refunded->value])->update(['status' => DonationStatus::Failed->value]);
 
             Log::warning('payment_transaction.amount_mismatch', [
                 'merchant_invoice_number' => $locked->merchant_invoice_number,
@@ -92,6 +105,7 @@ class ProcessPaymentCallback
         $locked->forceFill([
             'status' => PaymentTransactionStatus::Completed,
             'transaction_id' => $result->transactionId,
+            'settlement_reference' => $result->transactionId ? hash('sha256', $locked->gateway->value.':'.$result->transactionId) : null,
             'payer_reference' => $result->payerReference,
             'callback_payload' => $this->sanitize($result->rawPayload),
             'verification_payload' => $this->sanitize($result->rawPayload),
@@ -101,13 +115,20 @@ class ProcessPaymentCallback
         /** @var Donation $donation */
         $donation = $locked->donation()->lockForUpdate()->first();
 
-        if ($donation->status !== DonationStatus::Paid) {
+        if (in_array($donation->status, [DonationStatus::Paid, DonationStatus::Refunded], true)) {
+            Log::critical('payment_transaction.additional_settlement_requires_review', [
+                'donation_id' => $donation->id,
+                'transaction_id' => $locked->id,
+            ]);
+        }
+
+        if (! in_array($donation->status, [DonationStatus::Paid, DonationStatus::Refunded], true)) {
             $donation->forceFill([
-                'status' => DonationStatus::Paid,
+                'status' => ($result->rawPayload['status'] ?? null) === 'refunded' ? DonationStatus::Refunded : DonationStatus::Paid,
                 'paid_at' => now(),
                 'payment_method' => $locked->gateway->value,
-                'donation_month' => $donation->donation_month ?? now()->month,
-                'donation_year' => $donation->donation_year ?? now()->year,
+                'donation_month' => $donation->program_id ? null : ($donation->donation_month ?? now()->month),
+                'donation_year' => $donation->program_id ? null : ($donation->donation_year ?? now()->year),
             ])->save();
 
             $this->issueReceipt($donation, $locked);
@@ -161,8 +182,14 @@ class ProcessPaymentCallback
     {
         $blockedKeys = ['password', 'secret', 'token', 'authorization', 'api_key', 'app_key', 'app_secret'];
 
-        return collect($payload)
-            ->reject(fn ($value, $key) => collect($blockedKeys)->contains(fn ($blocked) => str_contains(strtolower((string) $key), $blocked)))
-            ->all();
+        $safe = [];
+        foreach ($payload as $key => $value) {
+            if (collect($blockedKeys)->contains(fn ($blocked) => str_contains(strtolower((string) $key), $blocked))) {
+                continue;
+            }
+            $safe[$key] = is_array($value) ? $this->sanitize($value) : $value;
+        }
+
+        return $safe;
     }
 }

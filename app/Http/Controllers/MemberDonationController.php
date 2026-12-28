@@ -34,7 +34,7 @@ class MemberDonationController extends Controller
             'layout' => $isAdmin ? 'admin-layout' : 'app-layout',
             'storeRoute' => $isAdmin ? 'admin.donate.store' : 'dashboard.donate.store',
             'user' => $user,
-            'months' => \App\Http\Requests\StoreMemberDonationRequest::selectableMonths(),
+            'months' => StoreMemberDonationRequest::selectableMonths($user),
             'paidMonths' => $user->paidDonationMonths(),
             'categories' => $categories,
             'suggestedAmountsByCategory' => $categories->mapWithKeys(fn ($category) => [
@@ -64,6 +64,11 @@ class MemberDonationController extends Controller
             'donor_email' => $user->email,
             'donor_address' => $user->memberProfile?->present_address,
         ]);
+
+        $transaction = $donation->paymentTransactions()->latest('id')->first();
+        if ($transaction?->checkout_url && ! $transaction->status->isTerminal()) {
+            return redirect()->away($transaction->checkout_url, 303);
+        }
 
         return redirect()
             ->route($request->routeIs('admin.*') ? 'admin.donate' : 'dashboard.donate')

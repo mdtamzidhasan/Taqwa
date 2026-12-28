@@ -128,7 +128,7 @@ class GuestDonationPaymentTest extends TestCase
         $this->post(route('donations.store'), $this->validPayload($category));
 
         $donation = Donation::firstOrFail();
-        $this->assertSame(DonationStatus::Pending, $donation->status);
+        $this->assertSame(DonationStatus::Failed, $donation->status);
         $this->assertNull($donation->paid_at);
     }
 
@@ -175,7 +175,7 @@ class GuestDonationPaymentTest extends TestCase
         $response->assertSee(__('public.donations.try_again'));
 
         $donation = Donation::firstOrFail();
-        $this->assertSame(DonationStatus::Pending, $donation->status);
+        $this->assertSame(DonationStatus::Cancelled, $donation->status);
     }
 
     public function test_retrying_a_cancelled_payment_creates_a_fresh_transaction(): void
@@ -247,8 +247,10 @@ class GuestDonationPaymentTest extends TestCase
             );
         });
 
-        $callbackUrl = route('donations.payment.callback', $transaction);
-        $this->post($callbackUrl, ['result' => 'success'])->assertRedirect();
+        $state = str_repeat('a', 64);
+        $transaction->forceFill(['return_token_hash' => hash('sha256', $state)])->save();
+        $callbackUrl = route('donations.payment.callback', ['transaction' => $transaction->merchant_invoice_number, 'state' => $state]);
+        $this->get($callbackUrl)->assertRedirect();
 
         $transaction->refresh();
         $this->assertSame('BKS1', $transaction->transaction_id, 'A duplicate callback must not overwrite the original transaction id.');
@@ -271,7 +273,7 @@ class GuestDonationPaymentTest extends TestCase
         $this->post(route('donations.store'), $this->validPayload($category, ['amount' => 500]));
 
         $donation = Donation::firstOrFail();
-        $this->assertSame(DonationStatus::Pending, $donation->status, 'A donation must never be marked paid on an amount mismatch.');
+        $this->assertSame(DonationStatus::Failed, $donation->status, 'A donation must never be marked paid on an amount mismatch.');
 
         $transaction = PaymentTransaction::firstOrFail();
         $this->assertSame(PaymentTransactionStatus::Failed, $transaction->status);

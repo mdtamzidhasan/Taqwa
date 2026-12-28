@@ -7,12 +7,7 @@ use App\Models\PaymentTransaction;
 use App\Services\Payments\PaymentInitiationResult;
 use App\Services\Payments\PaymentVerificationResult;
 
-/**
- * Everything the application layer needs from a payment gateway. The real
- * bKash implementation (token exchange, Create/Execute/Query Payment calls)
- * is a separate step — this contract is the seam it will slot into without
- * any change to the controllers/actions that depend on it.
- */
+/** Hosted checkout and authoritative server-side payment verification. */
 interface PaymentGatewayContract
 {
     /**

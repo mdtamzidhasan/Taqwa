@@ -310,7 +310,7 @@ class DashboardTest extends TestCase
         $this->travelTo(now()->setDate(2026, 6, 15));
         DonationCategory::factory()->create(['is_active' => true, 'accepts_public_donations' => true]);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['approved_at' => now()->subMonths(3)]))
             ->get(route('dashboard.donate', ['month' => '2026-04']))
             ->assertOk()
             ->assertSee('<option value="2026-04" selected', false);

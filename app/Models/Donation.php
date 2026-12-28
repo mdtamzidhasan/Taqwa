@@ -19,6 +19,9 @@ class Donation extends Model
         'donation_number',
         'user_id',
         'donation_category_id',
+        'program_id',
+        'program_title_bn',
+        'program_title_en',
         'donor_name',
         'donor_phone',
         'donor_email',
@@ -56,6 +59,16 @@ class Donation extends Model
     public function donationCategory(): BelongsTo
     {
         return $this->belongsTo(DonationCategory::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class)->withTrashed();
+    }
+
+    public function getProgramTitleAttribute(): ?string
+    {
+        return $this->{'program_title_'.app()->getLocale()} ?: $this->program_title_en;
     }
 
     public function paymentTransactions(): HasMany

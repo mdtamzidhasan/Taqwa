@@ -1,31 +1,38 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DonationController as AdminDonationController;
 use App\Http\Controllers\Admin\MemberApplicationController;
 use App\Http\Controllers\Admin\NewsPostController as AdminNewsPostController;
+use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\ProgramCategoryController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserPasswordResetController;
 use App\Http\Controllers\Admin\UserPermissionController;
 use App\Http\Controllers\Admin\UserRoleController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\DonationController as AdminDonationController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonationOutcomeController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\InformationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\MemberDonationController;
 use App\Http\Controllers\MembershipApplicationController;
 use App\Http\Controllers\MembershipStatusController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\ProgramDonationController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\TexonWebhookController;
+use App\Http\Middleware\EnsureEligibleAccount;
+use App\Http\Middleware\RedirectIfPasswordChangeRequired;
 use Illuminate\Support\Facades\Route;
 
 Route::get('locale/{locale}', [LocaleController::class, 'update'])->name('locale.update');
@@ -37,7 +44,10 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/', HomeController::class)->name('home');
 Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
 Route::get('/programs/{program:slug}', [ProgramController::class, 'show'])->name('programs.show');
+Route::post('/program-donations', [ProgramDonationController::class, 'store'])
+    ->middleware('throttle:public-donation')->name('programs.donate');
 Route::get('/about', AboutController::class)->name('about');
+Route::get('/information/{slug}', InformationController::class)->name('information');
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{newsPost:slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
@@ -59,9 +69,13 @@ Route::get('/donate/outcome/{donation:donation_number}', [DonationOutcomeControl
 Route::post('/donate/outcome/{donation:donation_number}/retry', [DonationOutcomeController::class, 'retry'])
     ->middleware(['signed', 'throttle:public-donation'])
     ->name('donations.retry');
-Route::match(['get', 'post'], '/donate/payment/{transaction:merchant_invoice_number}/callback', [PaymentCallbackController::class, 'handle'])
-    ->middleware('throttle:public-donation')
+Route::get('/donate/payment/{transaction:merchant_invoice_number}/callback', [PaymentCallbackController::class, 'handle'])
+    ->middleware('throttle:60,1')
     ->name('donations.payment.callback');
+
+Route::post('/payments/texon/webhook', TexonWebhookController::class)
+    ->withoutMiddleware([EnsureEligibleAccount::class, RedirectIfPasswordChangeRequired::class])
+    ->name('payments.webhook');
 
 Route::get('/become-a-member', [MembershipApplicationController::class, 'create'])->name('membership.create');
 Route::post('/become-a-member', [MembershipApplicationController::class, 'store'])
@@ -79,6 +93,8 @@ require __DIR__.'/auth.php';
 
 // Authenticated member routes
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard/programs', [ProgramController::class, 'index'])->name('dashboard.programs.index');
+    Route::get('/dashboard/programs/{program:slug}', [ProgramController::class, 'show'])->name('dashboard.programs.show');
     Route::get('/dashboard', MemberDashboardController::class)->name('dashboard');
 
     Route::get('/dashboard/donate', [MemberDonationController::class, 'create'])->name('dashboard.donate');
@@ -100,6 +116,15 @@ Route::middleware('auth')->group(function () {
 
 // Administration routes
 Route::middleware(['auth', 'can:dashboard.view'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('program-categories', ProgramCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('programs', App\Http\Controllers\Admin\ProgramController::class)->except(['show', 'destroy']);
+    Route::post('/programs/{program}/archive', [App\Http\Controllers\Admin\ProgramController::class, 'archive'])->name('programs.archive');
+    Route::get('/contact-messages', [OperationsController::class, 'messages'])->name('contact-messages.index');
+    Route::get('/contact-messages/{contactMessage}', [OperationsController::class, 'message'])->name('contact-messages.show');
+    Route::patch('/contact-messages/{contactMessage}', [OperationsController::class, 'updateMessage'])->name('contact-messages.update');
+    Route::get('/settings', [OperationsController::class, 'settings'])->name('settings.edit');
+    Route::put('/settings', [OperationsController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/audit-logs', [OperationsController::class, 'audit'])->name('audit-logs.index');
     Route::get('/', AdminDashboardController::class)->name('dashboard');
 
     Route::get('/member-applications', [MemberApplicationController::class, 'index'])

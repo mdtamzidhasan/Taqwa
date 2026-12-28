@@ -14,6 +14,7 @@
 
 <nav class="px-3 py-4 space-y-1 text-sm">
     <a href="{{ route('dashboard') }}" class="{{ $item(request()->routeIs('dashboard')) }}"><x-sidebar-icon name="dashboard" /><span>{{ __('nav.dashboard') }}</span></a>
+    <a href="{{ route('dashboard.programs.index') }}" class="{{ $item(request()->routeIs('dashboard.programs.*')) }}"><x-sidebar-icon name="programs" /><span>{{ __('nav.programs') }}</span></a>
     <a href="{{ route('profile.edit') }}" class="{{ $item(request()->routeIs('profile.*')) }}"><x-sidebar-icon name="profile" /><span>{{ __('nav.profile') }}</span></a>
     <a href="{{ route('dashboard.donate') }}" class="{{ $item(request()->routeIs('dashboard.donate')) }}"><x-sidebar-icon name="heart" /><span>{{ __('nav.donate') }}</span></a>
     <a href="{{ route('dashboard.donations') }}" class="{{ $item(request()->routeIs('dashboard.donations')) }}"><x-sidebar-icon name="history" /><span>{{ __('Donation History') }}</span></a>

@@ -11,6 +11,14 @@
 
     <div class="py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl space-y-6">
+
+            @if($recentPrograms->isNotEmpty())
+                <section class="rounded-xl border border-gray-200 bg-white p-6">
+                    <div class="mb-5 flex items-center justify-between gap-4"><h2 class="text-xl font-bold">{{ __('nav.programs') }}</h2><a href="{{ route('dashboard.programs.index') }}" class="text-sm font-semibold text-orange-700">{{ __('programs.browse') }} &rarr;</a></div>
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach($recentPrograms as $program)<x-program-card :program="$program" detail-route="dashboard.programs.show" />@endforeach</div>
+                </section>
+            @endif
+
             {{-- Welcome --}}
             <div class="bg-white rounded-xl border border-gray-200 p-6 flex items-center gap-4">
                 <div class="h-14 w-14 shrink-0 rounded-full bg-orange-700 text-white flex items-center justify-center text-xl font-bold" aria-hidden="true">

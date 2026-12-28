@@ -15,6 +15,7 @@
         __('public.donations.transaction_id') => $transaction?->transaction_id ?? '—',
         __('public.donations.payment_time') => $donation->paid_at ? \App\Support\LocalizedDate::format($donation->paid_at, pattern: 'j F, Y, g:i A') : '—',
     ];
+    if ($donation->program_title) { $rows[__('programs.program')] = $donation->program_title; }
 @endphp
 
 <div id="receipt" class="bg-white rounded-xl border-2 border-orange-500 p-6 sm:p-8 print:border print:border-gray-400 print:rounded-none">

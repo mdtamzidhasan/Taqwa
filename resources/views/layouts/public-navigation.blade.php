@@ -19,13 +19,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between gap-3 h-16">
             <div class="flex min-w-0 items-center gap-8">
-                {{-- On small screens the name shrinks and may wrap to two lines so it never runs into the donate button / menu icon --}}
-                <a href="{{ route('home') }}" class="flex min-w-0 items-center font-semibold text-sm leading-tight sm:text-lg sm:leading-normal {{ $overlay ? 'text-white' : 'text-black' }}">
-                    <svg class="h-5 w-5 sm:h-6 sm:w-6 shrink-0 me-2 {{ $overlay ? 'text-orange-400' : 'text-orange-500' }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
-                    </svg>
-                    <span>{{ __('nav.app_name') }}</span>
-                </a>
+                <x-public-brand :overlay="$overlay" />
 
                 <div class="hidden xl:flex xl:items-center xl:gap-6">
                     <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">{{ __('nav.home') }}</a>
@@ -38,9 +32,9 @@
 
             <div class="hidden xl:flex xl:items-center xl:gap-4">
                 @if ($overlay)
-                    <x-language-switcher class="text-white hover:text-orange-400" active="text-orange-400" separator="text-white/50" />
+                    <x-language-switcher variant="dropdown" class="text-white hover:bg-white/10 hover:text-orange-400" />
                 @else
-                    <x-language-switcher />
+                    <x-language-switcher variant="dropdown" />
                 @endif
 
                 @auth
@@ -95,9 +89,9 @@
 
             <div class="pt-2">
                 @if ($overlay)
-                    <x-language-switcher class="text-white hover:text-orange-400" active="text-orange-400" separator="text-white/50" />
+                    <x-language-switcher variant="dropdown" align="start" class="text-white hover:bg-white/10 hover:text-orange-400" />
                 @else
-                    <x-language-switcher />
+                    <x-language-switcher variant="dropdown" align="start" />
                 @endif
             </div>
         </div>

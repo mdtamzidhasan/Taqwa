@@ -20,6 +20,8 @@
             __('Anonymous') => $donation->is_anonymous ? __('Yes') : __('No'),
         ];
 
+        if ($donation->program_title) { $details[__('programs.program')] = $donation->program_title; }
+
         $donor = [
             __('Name') => $donation->donor_name,
             __('Phone number') => $donation->donor_phone ?: '—',

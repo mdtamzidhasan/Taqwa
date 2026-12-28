@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             DonationCategorySeeder::class,
             NewsCategorySeeder::class,
             PageSeeder::class,
+            PublicInformationSeeder::class,
             SiteSettingSeeder::class,
         ]);
     }

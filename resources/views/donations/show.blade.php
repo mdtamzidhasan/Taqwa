@@ -13,7 +13,8 @@
         <div class="max-w-2xl space-y-6">
             <a href="{{ route('dashboard.donations') }}" class="print:hidden inline-block text-sm font-medium text-black hover:text-orange-700">&larr; {{ __('Back to donation history') }}</a>
 
-            @if ($status === 'paid')
+            @if (in_array($status, ['paid', 'refunded']))
+                @if($status === 'refunded')<x-alert>{{ __('This donation has been refunded.') }}</x-alert>@endif
                 @include('donations.partials.receipt', ['donation' => $donation, 'transaction' => $transaction])
 
                 <div class="print:hidden flex flex-wrap items-center gap-3">
@@ -46,7 +47,7 @@
                         <div class="flex justify-between py-2.5"><dt class="text-black">{{ __('Date') }}</dt><dd class="font-medium text-black">{{ \App\Support\LocalizedDate::format($donation->created_at) }}</dd></div>
                     </dl>
 
-                    @if ($canRetry)
+                    @if ($canRetry || ($status === 'pending' && $transaction?->checkout_url))
                         <form method="POST" action="{{ route('dashboard.donations.retry', $donation) }}">
                             @csrf
                             <x-button type="submit">{{ __('public.donations.try_again') }}</x-button>

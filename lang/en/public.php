@@ -10,11 +10,11 @@ return [
     'home' => [
         'donation_intro' => 'Make Your Donation',
         'donation_intro_highlight' => 'Donation',
-        'donation_box_note' => 'Your pledge is saved right away — our team will contact you to complete payment.',
+        'donation_box_note' => 'Click Donate to continue to secure Texon Pay checkout and choose your payment method.',
         'quick_donate_contact' => 'Email or Phone Number',
         'quick_donate_contact_invalid' => 'Please enter a valid email address or phone number.',
         'quick_donor_placeholder_name' => 'Homepage Donor',
-        'quick_donate_success' => 'Thank you! Your donation pledge has been received. Reference: :number',
+        'quick_donate_success' => 'Your pledge has been recorded. No payment has been collected. Reference: :number',
         'no_funds_title' => 'No donation funds yet',
         'no_funds_description' => 'Active funds will appear here once configured.',
         'view_all' => 'View all',
@@ -74,7 +74,7 @@ return [
 
     'donations' => [
         'description' => 'Donate to Taqwa Welfare Foundation and support families across Bangladesh.',
-        'intro' => 'Choose a fund and enter your details below, then complete payment via bKash.',
+        'intro' => 'Choose a fund and enter your details below, then complete secure checkout with Texon Pay through EPS (mobile banking, cards or internet banking).',
         'fund' => 'Fund',
         'amount' => 'Amount (BDT)',
         'custom_amount' => 'Custom',

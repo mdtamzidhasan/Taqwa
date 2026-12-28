@@ -1,7 +1,6 @@
 /**
- * Login lamp: the first pull of the cord switches the light on and shows the login card, the next pulls
- * change the light's colour, and the pull after the last colour switches it off. A page that comes back
- * with an error or status message starts with the light on.
+ * Login lamp: the page starts with the light on and the login card visible. Pulls change the light's
+ * colour, and the pull after the last colour switches it off. Pull again to switch it back on.
  *
  * The colours come from the site palette: orange-400, amber-300, primary-300 (green) and sand-100.
  */

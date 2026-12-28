@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Roboto+Condensed:wght@600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -20,6 +20,28 @@
 }
 
 @layer components {
+    .public-wordmark {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        font-family: 'Roboto Condensed', 'Arial Narrow', 'Noto Sans', sans-serif;
+        white-space: nowrap;
+    }
+
+    .public-wordmark-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 0.9;
+        letter-spacing: -0.045em;
+    }
+
+    .public-wordmark-subtitle {
+        font-size: 0.65rem;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.035em;
+    }
+
     trix-toolbar .trix-button-group--file-tools {
         display: none;
     }

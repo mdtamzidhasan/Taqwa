@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Donations\InitiateGuestDonationPayment;
-use App\Actions\Donations\SubmitPublicDonation;
 use App\Contracts\BotProtector;
 use App\Http\Requests\Public\StorePublicDonationRequest;
 use App\Http\Requests\Public\StoreQuickDonationRequest;
@@ -48,15 +47,16 @@ class DonationController extends Controller
     {
         $donation = $action->handle($request->validated());
 
+        $transaction = $donation->paymentTransactions()->latest('id')->first();
+        if ($transaction?->checkout_url && ! $transaction->status->isTerminal()) {
+            return redirect()->away($transaction->checkout_url, 303);
+        }
+
         return redirect()->to(URL::signedRoute('donations.outcome', $donation));
     }
 
-    /**
-     * Handle the compact "Make Your Donation" box on the home page. Unlike
-     * store(), this saves the pledge immediately and returns to the home
-     * page instead of redirecting into the full donation flow.
-     */
-    public function quickStore(StoreQuickDonationRequest $request, SubmitPublicDonation $action): RedirectResponse
+    /** Start hosted checkout directly from the homepage donation form. */
+    public function quickStore(StoreQuickDonationRequest $request, InitiateGuestDonationPayment $action): RedirectResponse
     {
         $data = $request->validated();
         $isEmail = $request->contactIsEmail();
@@ -69,10 +69,12 @@ class DonationController extends Controller
             'amount' => $data['amount'],
         ]);
 
-        return redirect()->route('home')
-            ->withFragment('donate')
-            ->with('status', 'quick-donation-submitted')
-            ->with('donationNumber', $donation->donation_number);
+        $transaction = $donation->paymentTransactions()->latest('id')->first();
+        if ($transaction?->checkout_url && ! $transaction->status->isTerminal()) {
+            return redirect()->away($transaction->checkout_url, 303);
+        }
+
+        return redirect()->to(URL::signedRoute('donations.outcome', $donation));
     }
 
     public function success(Donation $donation): View

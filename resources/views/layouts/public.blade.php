@@ -50,6 +50,7 @@
             @php
                 $footerLink = 'text-white/90 hover:text-orange-400 transition';
             @endphp
+            <x-payment-methods />
             <footer class="relative isolate overflow-hidden mt-16 print:hidden bg-gradient-to-b from-primary-900 to-primary-950 text-white">
                 <img src="{{ asset('images/footer-mosque.svg') }}" alt="" aria-hidden="true"
                      class="pointer-events-none absolute bottom-0 -z-10 w-full h-auto min-w-[900px] left-1/2 -translate-x-1/2 opacity-[0.06]">
@@ -87,6 +88,9 @@
                     <div class="lg:col-span-2">
                         <h2 class="text-xl font-bold text-orange-400">{{ __('footer.others') }}</h2>
                         <ul class="mt-5 space-y-4 text-base">
+                            @foreach(['privacy' => 'Privacy', 'terms' => 'Terms', 'refunds' => 'Refunds'] as $slug => $label)
+                            <li><a href="{{ route('information', $slug) }}" class="{{ $footerLink }}">{{ __($label) }}</a></li>
+                            @endforeach
                             <li><a href="{{ route('contact') }}" class="{{ $footerLink }}">{{ __('nav.contact') }}</a></li>
                         </ul>
                     </div>

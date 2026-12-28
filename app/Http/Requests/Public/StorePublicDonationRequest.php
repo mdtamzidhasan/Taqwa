@@ -4,6 +4,7 @@ namespace App\Http\Requests\Public;
 
 use App\Http\Requests\Public\Concerns\ValidatesDonationSubmission;
 use App\Models\DonationCategory;
+use App\Rules\DonationAmount;
 use App\Rules\ValidBangladeshiPhone;
 use App\Support\BangladeshiPhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,7 +39,7 @@ class StorePublicDonationRequest extends FormRequest
             'donor_email' => ['nullable', 'email', 'max:255'],
             'donor_address' => ['nullable', 'string', 'max:500'],
             'donor_message' => ['nullable', 'string', 'max:1000'],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['bail', 'required', new DonationAmount],
             'is_anonymous' => ['nullable', 'boolean'],
             'website' => ['prohibited'],
             'form_rendered_at' => ['required', 'string'],

@@ -1,0 +1,14 @@
+[program:taqwa-worker]
+command=/usr/bin/php /srv/taqwa/current/artisan queue:work --sleep=3 --tries=3 --timeout=60 --max-time=3600
+user=www-data
+numprocs=2
+process_name=%(program_name)s_%(process_num)02d
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=90
+redirect_stderr=true
+stdout_logfile=/var/log/taqwa-worker.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=5

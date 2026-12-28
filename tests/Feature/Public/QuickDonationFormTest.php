@@ -32,22 +32,24 @@ class QuickDonationFormTest extends TestCase
         ], $overrides);
     }
 
-    public function test_valid_submission_with_email_saves_directly_without_redirecting_to_the_donation_page(): void
+    public function test_valid_submission_with_email_starts_payment_and_redirects_to_the_outcome(): void
     {
         $category = $this->category();
 
         $response = $this->post(route('donations.quick-store'), $this->validPayload($category, ['contact' => 'donor@example.com']));
 
-        $response->assertRedirect(route('home').'#donate');
+        $response->assertRedirect();
+        $this->assertStringContainsString('/donate/outcome/', $response->headers->get('Location'));
+        $this->assertStringContainsString('signature=', $response->headers->get('Location'));
         $this->assertDatabaseHas('donations', [
             'donation_category_id' => $category->id,
             'donor_email' => 'donor@example.com',
             'donor_phone' => null,
-            'status' => DonationStatus::Pending->value,
+            'status' => DonationStatus::Paid->value,
         ]);
     }
 
-    public function test_valid_submission_with_phone_number_saves_directly(): void
+    public function test_valid_submission_with_phone_number_starts_payment(): void
     {
         $category = $this->category();
 
@@ -58,7 +60,7 @@ class QuickDonationFormTest extends TestCase
             'donation_category_id' => $category->id,
             'donor_phone' => '01712345678',
             'donor_email' => null,
-            'status' => DonationStatus::Pending->value,
+            'status' => DonationStatus::Paid->value,
         ]);
     }
 

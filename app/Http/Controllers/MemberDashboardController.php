@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\DonationStatus;
 use App\Models\ImpactStatistic;
 use App\Models\NewsPost;
+use App\Models\Program;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,6 +47,7 @@ class MemberDashboardController extends Controller
             'lastDonation' => $user->donations()->with('donationCategory')->latest()->latest('id')->first(),
             'impactStatistics' => ImpactStatistic::query()->where('is_active', true)->orderBy('sort_order')->limit(4)->get(),
             'recentNews' => NewsPost::query()->published()->latest('published_at')->take(3)->get(),
+            'recentPrograms' => Program::published()->with('programCategory')->latest('published_at')->latest('id')->take(6)->get(),
         ]);
     }
 
@@ -59,6 +61,10 @@ class MemberDashboardController extends Controller
     {
         $current = $now->startOfMonth();
         $first = $current->subMonths(self::STATUS_MONTHS - 1);
+        $launch = CarbonImmutable::parse(config('launch.contributions_start_at'))->startOfMonth();
+        if ($launch->greaterThan($first)) {
+            $first = $launch;
+        }
 
         if ($joinedAt) {
             $joined = CarbonImmutable::instance($joinedAt)->startOfMonth();

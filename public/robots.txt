@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /donate/outcome/
+Disallow: /donate/payment/
+Disallow: /membership-status
+Disallow: /reset-password/

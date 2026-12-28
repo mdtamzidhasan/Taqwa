@@ -17,6 +17,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -35,6 +36,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'stats' => $this->stats($canDonations, $canApplications, $canUsers),
+            'recentPrograms' => Program::published()->with('programCategory')->latest('published_at')->latest('id')->take(3)->get(),
             'attention' => $this->attention($user),
             'recentDonations' => $canDonations
                 ? Donation::query()->with(['donationCategory', 'user'])->latest()->latest('id')->limit(8)->get()
@@ -55,27 +57,29 @@ class DashboardController extends Controller
      *
      * @return list<array{key: string, month: CarbonImmutable, amount: float, count: int, current: bool}>
      */
+    protected function monthExpression(): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => "strftime('%Y-%m', paid_at)",
+            'pgsql' => "to_char(paid_at, 'YYYY-MM')",
+            default => "DATE_FORMAT(paid_at, '%Y-%m')",
+        };
+    }
+
     protected function monthlyTrend(): array
     {
         $start = CarbonImmutable::now()->startOfMonth()->subMonths(11);
-
-        $paid = Donation::query()
-            ->where('status', DonationStatus::Paid)
-            ->where('paid_at', '>=', $start)
-            ->get(['amount', 'paid_at'])
-            ->groupBy(fn (Donation $donation) => $donation->paid_at->format('Y-m'));
+        $expression = $this->monthExpression();
+        $paid = Donation::query()->where('status', DonationStatus::Paid)->where('paid_at', '>=', $start)
+            ->selectRaw($expression.' AS month_key, SUM(amount) AS total_amount, COUNT(*) AS donation_count')
+            ->groupByRaw($expression)->get()->keyBy('month_key');
 
         return collect(range(0, 11))->map(function (int $offset) use ($start, $paid) {
             $month = $start->addMonths($offset);
-            $rows = $paid->get($month->format('Y-m'), collect());
+            $row = $paid->get($month->format('Y-m'));
 
-            return [
-                'key' => $month->format('Y-m'),
-                'month' => $month,
-                'amount' => (float) $rows->sum('amount'),
-                'count' => $rows->count(),
-                'current' => $offset === 11,
-            ];
+            return ['key' => $month->format('Y-m'), 'month' => $month,
+                'amount' => (float) ($row?->total_amount ?? 0), 'count' => (int) ($row?->donation_count ?? 0), 'current' => $offset === 11];
         })->all();
     }
 
@@ -86,20 +90,15 @@ class DashboardController extends Controller
      */
     protected function byFund(): array
     {
-        $rows = Donation::query()
-            ->with('donationCategory')
-            ->where('status', DonationStatus::Paid)
+        $rows = Donation::query()->with('donationCategory')->where('status', DonationStatus::Paid)
             ->where('paid_at', '>=', now()->startOfYear())
-            ->get(['amount', 'donation_category_id'])
-            ->groupBy('donation_category_id');
+            ->selectRaw('donation_category_id, SUM(amount) AS total_amount, COUNT(*) AS donation_count')
+            ->groupBy('donation_category_id')->get();
+        $total = (float) $rows->sum('total_amount');
 
-        $total = (float) $rows->flatten()->sum('amount');
-
-        return $rows->map(fn ($donations) => [
-            'name' => $donations->first()->donationCategory?->trans('name') ?? __('Other'),
-            'amount' => (float) $donations->sum('amount'),
-            'count' => $donations->count(),
-            'share' => $total > 0 ? round($donations->sum('amount') / $total * 100, 1) : 0.0,
+        return $rows->map(fn ($row) => [
+            'name' => $row->donationCategory?->trans('name') ?? __('Other'), 'amount' => (float) $row->total_amount,
+            'count' => (int) $row->donation_count, 'share' => $total > 0 ? round($row->total_amount / $total * 100, 1) : 0.0,
         ])->sortByDesc('amount')->values()->all();
     }
 
@@ -112,28 +111,24 @@ class DashboardController extends Controller
      */
     protected function topDonors(\DateTimeInterface $from, int $limit = 5): array
     {
-        return Donation::query()
-            ->with('user')
-            ->where('status', DonationStatus::Paid)
-            ->where('paid_at', '>=', $from)
-            ->get(['user_id', 'donor_name', 'donor_phone', 'amount', 'is_anonymous'])
-            ->groupBy(fn (Donation $donation) => $donation->user_id ? 'user:'.$donation->user_id : 'phone:'.($donation->donor_phone ?: $donation->donor_name))
-            ->map(function ($donations) {
-                $first = $donations->first();
+        $mysql = DB::connection()->getDriverName() === 'mysql';
+        $userKey = $mysql ? "CONCAT('user:', user_id)" : "'user:' || user_id";
+        $guestKey = $mysql ? "CONCAT('phone:', COALESCE(NULLIF(donor_phone, ''), donor_name))" : "'phone:' || COALESCE(NULLIF(donor_phone, ''), donor_name)";
+        $key = "CASE WHEN user_id IS NOT NULL THEN {$userKey} ELSE {$guestKey} END";
 
-                return [
-                    'name' => $first->user?->name ?? $first->donor_name,
-                    'phone' => $first->user?->phone ?? $first->donor_phone,
-                    'user' => $first->user,
-                    'amount' => (float) $donations->sum('amount'),
-                    'count' => $donations->count(),
-                    'anonymous' => $donations->contains('is_anonymous', true),
-                ];
-            })
-            ->sortByDesc('amount')
-            ->take($limit)
-            ->values()
-            ->all();
+        $donations = Donation::query()->where('status', DonationStatus::Paid)->where('paid_at', '>=', $from)
+            ->selectRaw($key.' AS donor_key, user_id, donor_name, donor_phone, amount, is_anonymous');
+        $rows = DB::query()->fromSub($donations, 'donors')
+            ->selectRaw('donor_key, MAX(user_id) AS user_id, MIN(donor_name) AS donor_name, MIN(donor_phone) AS donor_phone, SUM(amount) AS total_amount, COUNT(*) AS donation_count, MAX(CASE WHEN is_anonymous THEN 1 ELSE 0 END) AS any_anonymous')
+            ->groupBy('donor_key')->orderByDesc('total_amount')->limit($limit)->get();
+        $users = User::whereIn('id', $rows->pluck('user_id')->filter())->get()->keyBy('id');
+
+        return $rows->map(function ($row) use ($users) {
+            $user = $users->get($row->user_id);
+
+            return ['name' => $user?->name ?? $row->donor_name, 'phone' => $user?->phone ?? $row->donor_phone,
+                'user' => $user, 'amount' => (float) $row->total_amount, 'count' => (int) $row->donation_count, 'anonymous' => (bool) $row->any_anonymous];
+        })->all();
     }
 
     /**
@@ -146,18 +141,13 @@ class DashboardController extends Controller
         $thisYear = $now->year;
         $lastYear = $thisYear - 1;
 
-        $paid = Donation::query()
-            ->where('status', DonationStatus::Paid)
+        $expression = $this->monthExpression();
+        $paid = Donation::query()->where('status', DonationStatus::Paid)
             ->where('paid_at', '>=', CarbonImmutable::create($lastYear, 1, 1))
-            ->get(['amount', 'paid_at']);
-
-        $monthly = fn (int $year) => collect(range(1, 12))->map(fn (int $month) => (float) $paid
-            ->filter(fn (Donation $donation) => $donation->paid_at->year === $year && $donation->paid_at->month === $month)
-            ->sum('amount'))->all();
-
-        $ytd = (float) $paid->filter(fn (Donation $donation) => $donation->paid_at->year === $thisYear)->sum('amount');
-        $lastYtd = (float) $paid->filter(fn (Donation $donation) => $donation->paid_at->year === $lastYear
-            && $donation->paid_at->lessThanOrEqualTo($now->subYear()))->sum('amount');
+            ->selectRaw($expression.' AS month_key, SUM(amount) AS total_amount')->groupByRaw($expression)->get()->keyBy('month_key');
+        $monthly = fn (int $year) => collect(range(1, 12))->map(fn (int $month) => (float) ($paid->get(sprintf('%04d-%02d', $year, $month))?->total_amount ?? 0))->all();
+        $ytd = (float) Donation::where('status', DonationStatus::Paid)->whereBetween('paid_at', [$now->startOfYear(), $now])->sum('amount');
+        $lastYtd = (float) Donation::where('status', DonationStatus::Paid)->whereBetween('paid_at', [$now->subYear()->startOfYear(), $now->subYear()])->sum('amount');
 
         return [
             'this_year' => $thisYear,

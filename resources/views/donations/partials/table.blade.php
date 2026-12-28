@@ -45,7 +45,7 @@
                             </div>
                         </td>
                     @endif
-                    <td class="px-6 py-3 text-black">{{ $donation->donationCategory?->trans('name') ?? '—' }}</td>
+                    <td class="px-6 py-3 text-black">{{ $donation->donationCategory?->trans('name') ?? '—' }}@if($donation->program_title)<div class="mt-1 text-xs text-gray-600">{{ $donation->program_title }}</div>@endif</td>
                     <td class="px-6 py-3 text-black text-right whitespace-nowrap font-medium">৳{{ number_format((float) $donation->amount) }}</td>
                     <td class="px-6 py-3">
                         <x-badge :color="$statusColors[$donation->status->value] ?? 'gray'">{{ __(ucfirst($donation->status->value)) }}</x-badge>

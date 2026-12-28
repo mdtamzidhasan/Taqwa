@@ -12,7 +12,7 @@ class SubmitPublicDonation
     /**
      * Create a pending donation pledge from validated public donation form input.
      *
-     * This records the donor's intent only — payment processing (bKash) is
+     * This records the donor's intent only — hosted payment processing is
      * wired up separately and is out of scope here.
      */
     public function handle(array $data): Donation
@@ -21,6 +21,9 @@ class SubmitPublicDonation
             'donation_number' => $this->generateDonationNumber(),
             'user_id' => $data['user_id'] ?? null,
             'donation_category_id' => $data['donation_category_id'],
+            'program_id' => $data['program_id'] ?? null,
+            'program_title_bn' => $data['program_title_bn'] ?? null,
+            'program_title_en' => $data['program_title_en'] ?? null,
             'donor_name' => $data['donor_name'],
             'donor_phone' => $data['donor_phone'] ?? null,
             'donor_email' => $data['donor_email'] ?? null,

@@ -129,6 +129,9 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('login')).'|'.$this->ip());
+        $login = trim($this->string('login')->value());
+        $identifier = BangladeshiPhoneNumber::normalize($login) ?? Str::lower($login);
+
+        return hash('sha256', $identifier).'|'.$this->ip();
     }
 }

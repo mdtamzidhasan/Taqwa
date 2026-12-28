@@ -19,7 +19,7 @@ class HomeController extends Controller
             $featuredCategories = DonationCategory::query()->active()->orderBy('sort_order')->take(3)->get();
         }
 
-        $featuredPrograms = Program::query()->published()->latest('published_at')->take(3)->get();
+        $featuredPrograms = Program::query()->published()->with('programCategory')->latest('published_at')->take(3)->get();
         $recentNews = NewsPost::query()->published()->latest('published_at')->take(3)->get();
         $impactStatistics = ImpactStatistic::query()->where('is_active', true)->orderBy('sort_order')->get();
 

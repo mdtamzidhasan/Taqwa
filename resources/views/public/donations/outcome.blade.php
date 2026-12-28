@@ -1,6 +1,7 @@
 <x-public-layout :title="__('nav.donate')">
     <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        @if ($donation->status->value === 'paid')
+        @if (in_array($donation->status->value, ['paid', 'refunded']))
+            @if ($donation->status->value === 'refunded')<p class="font-bold">{{ __('This donation has been refunded.') }}</p>@endif
             <div class="mx-auto h-12 w-12 rounded-full bg-orange-700 flex items-center justify-center">
                 <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -10,6 +11,7 @@
             <h1 class="mt-4 text-2xl font-semibold text-black">{{ __('public.donations.outcome_paid_title') }}</h1>
             <p class="mt-2 text-black">{{ __('public.donations.outcome_paid_body') }}</p>
 
+            @if($donation->program_title)<p class="mt-4 font-semibold">{{ __('programs.program') }}: {{ $donation->program_title }}</p>@endif
             <div class="mt-6 rounded-xl border border-gray-200 p-6 text-left text-sm space-y-3" id="receipt">
                 <div class="flex justify-between">
                     <span class="text-black">{{ __('public.donations.donation_number') }}</span>
@@ -77,6 +79,9 @@
         @else
             <h1 class="mt-4 text-2xl font-semibold text-black">{{ __('public.donations.outcome_pending_title') }}</h1>
             <p class="mt-2 text-black">{{ __('public.donations.outcome_pending_body') }}</p>
+            @if($transaction?->checkout_url)
+                <form method="POST" action="{{ $retryUrl }}" class="mt-6">@csrf<x-button type="submit">{{ __('Continue payment') }}</x-button></form>
+            @endif
         @endif
     </div>
 </x-public-layout>

@@ -1,0 +1,2 @@
+# Run as the application user. The scheduler handles payment reconciliation.
+* * * * * cd /srv/taqwa/current && /usr/bin/php artisan schedule:run >> /var/log/taqwa-scheduler.log 2>&1

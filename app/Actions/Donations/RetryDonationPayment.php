@@ -8,6 +8,8 @@ use App\Enums\DonationStatus;
 use App\Enums\PaymentTransactionStatus;
 use App\Models\Donation;
 use App\Models\PaymentTransaction;
+use App\Models\Program;
+use Illuminate\Validation\ValidationException;
 
 class RetryDonationPayment
 {
@@ -31,17 +33,22 @@ class RetryDonationPayment
      */
     public function handle(Donation $donation): PaymentTransaction
     {
-        if ($donation->status === DonationStatus::Paid) {
+        $donation->refresh();
+        if (in_array($donation->status, [DonationStatus::Paid, DonationStatus::Refunded], true)) {
             return $donation->paymentTransactions()
                 ->where('status', PaymentTransactionStatus::Completed)
                 ->latest()
                 ->firstOrFail();
         }
 
-        $latest = $donation->paymentTransactions()->latest()->first();
+        $latest = $donation->paymentTransactions()->latest('id')->first();
 
         if ($latest && ! $latest->status->isTerminal()) {
             return $latest;
+        }
+
+        if ($donation->program_id && ! Program::published()->acceptingDonations()->whereKey($donation->program_id)->exists()) {
+            throw ValidationException::withMessages(['program_id' => __('programs.donations_closed')]);
         }
 
         return $this->createAndInitiateTransaction($donation, $this->gateway, $this->processCallback);

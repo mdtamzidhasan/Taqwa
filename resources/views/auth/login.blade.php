@@ -9,11 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 {{--
-    A dark warm room (the home hero's colours) with a desk lamp: pulling its cord switches the light on and brings in the login card;
-    each further pull changes the light's colour, and the last one switches it off. Without JavaScript, or
-    with an error or status message to show, the card is simply visible.
+    The lamp starts on with the login card visible. Pulling the cord changes the light's colour,
+    and the pull after the last colour switches it off.
 --}}
-<body class="lamp-login font-sans antialiased" data-lamp @if ($errors->any() || session('status')) data-lamp-on @endif>
+<body class="lamp-login font-sans antialiased is-on" data-lamp data-lamp-on>
     <main class="lamp-stage">
         <div class="lamp-side">
             <a href="{{ route('home') }}" class="lamp-brand">{{ __('nav.app_name') }}</a>
@@ -34,9 +33,9 @@
                     <ellipse class="lamp-base" cx="104" cy="322" rx="46" ry="9"/>
                 </svg>
 
-                <button type="button" class="lamp-cord" data-lamp-cord aria-pressed="false"
+                <button type="button" class="lamp-cord" data-lamp-cord aria-pressed="true"
                         data-label-on="{{ __('Switch the light on') }}" data-label-next="{{ __('Change the light colour') }}" data-label-off="{{ __('Switch the light off') }}"
-                        aria-label="{{ __('Switch the light on') }}">
+                        aria-label="{{ __('Change the light colour') }}">
                     <span class="lamp-cord-string"></span>
                     <span class="lamp-cord-knob"></span>
                 </button>
@@ -59,7 +58,7 @@
                 <div>
                     <label for="login" class="lamp-label">{{ __('Phone or Email') }}</label>
                     <input id="login" class="lamp-input" placeholder="{{ __('01XXXXXXXXX or you@example.com') }}" type="text" name="login" value="{{ old('login') }}"
-                           required autocomplete="username" @if ($errors->any() || session('status')) autofocus @endif @error('login') aria-invalid="true" aria-describedby="login-error" @enderror>
+                           required autocomplete="username" autofocus @error('login') aria-invalid="true" aria-describedby="login-error" @enderror>
                     @error('login')
                         <p id="login-error" class="lamp-error">{{ $message }}</p>
                     @enderror

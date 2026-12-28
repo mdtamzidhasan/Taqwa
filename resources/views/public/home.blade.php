@@ -82,12 +82,6 @@
                     {!! str_replace($highlight, '<span class="text-orange-400">'.$highlight.'</span>', e(__('public.home.donation_intro'))) !!}
                 </h2>
 
-                @if (session('status') === 'quick-donation-submitted')
-                    <x-alert type="success" class="mt-4">
-                        {{ __('public.home.quick_donate_success', ['number' => session('donationNumber')]) }}
-                    </x-alert>
-                @endif
-
                 @if ($featuredCategories->isEmpty())
                     <x-empty-state
                         :title="__('public.home.no_funds_title')"
@@ -167,17 +161,7 @@
             @else
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach ($featuredPrograms as $program)
-                        <a href="{{ route('programs.show', $program) }}" class="block rounded-xl border border-gray-200 bg-white overflow-hidden hover:shadow-sm">
-                            @if ($program->featured_image)
-                                <img src="{{ asset('storage/'.$program->featured_image) }}" alt="{{ $program->trans('title') }}" class="h-40 w-full object-cover">
-                            @endif
-                            <div class="p-6">
-                                <h3 class="font-semibold text-black">{{ $program->trans('title') }}</h3>
-                                @if ($program->trans('excerpt'))
-                                    <p class="mt-2 text-sm text-black line-clamp-3">{{ $program->trans('excerpt') }}</p>
-                                @endif
-                            </div>
-                        </a>
+                        <x-program-card :program="$program" />
                     @endforeach
                 </div>
             @endif

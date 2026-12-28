@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class SequentialCodeGenerator
 {
@@ -16,14 +17,23 @@ class SequentialCodeGenerator
     public static function generate(string $model, string $prefix, string $column, callable $scopeToYear): string
     {
         $year = now()->year;
-        $sequence = $scopeToYear($model::query())->count() + 1;
+        $name = (new $model)->getTable().':'.$column.':'.$prefix.':'.$year;
 
-        do {
-            $code = sprintf('%s-%d-%06d', $prefix, $year, $sequence);
-            $taken = $model::withoutGlobalScopes()->where($column, $code)->exists();
-            $sequence++;
-        } while ($taken);
+        return DB::transaction(function () use ($name, $model, $prefix, $column, $scopeToYear, $year) {
+            DB::table('code_sequences')->upsert([[
+                'name' => $name,
+                'value' => 0,
+            ]], ['name'], ['name']);
+            $sequence = DB::table('code_sequences')->where('name', $name)->lockForUpdate()->first()->value;
+            if ((int) $sequence === 0) {
+                $sequence = $scopeToYear($model::withoutGlobalScopes())->count();
+            }
+            do {
+                $code = sprintf('%s-%d-%06d', $prefix, $year, ++$sequence);
+            } while ($model::withoutGlobalScopes()->where($column, $code)->exists());
+            DB::table('code_sequences')->where('name', $name)->update(['value' => $sequence]);
 
-        return $code;
+            return $code;
+        }, 5);
     }
 }

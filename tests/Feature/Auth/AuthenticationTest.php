@@ -25,12 +25,12 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_login_screen_starts_dark_with_a_lamp_cord_to_pull(): void
+    public function test_login_screen_starts_with_the_lamp_on_and_the_cord_available(): void
     {
         $this->get('/login')
             ->assertOk()
             ->assertSee('data-lamp-cord', false)
-            ->assertDontSee('data-lamp-on', false)
+            ->assertSee('data-lamp-on', false)
             ->assertSee('name="login"', false)
             ->assertSee('name="password"', false);
     }

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\DonationStatus;
 use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -45,6 +49,21 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty(['password', 'status'])) {
+                $user->remember_token = Str::random(60);
+            }
+        });
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['password', 'status']) && config('session.driver') === 'database') {
+                DB::connection(config('session.connection'))
+                    ->table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            }
+        });
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -75,7 +94,8 @@ class User extends Authenticatable
     public function paidDonationMonths(): array
     {
         return $this->donations()
-            ->where('status', \App\Enums\DonationStatus::Paid)
+            ->whereNull('program_id')
+            ->where('status', DonationStatus::Paid)
             ->get(['donation_month', 'donation_year', 'paid_at'])
             ->map(fn ($d) => $d->donation_month && $d->donation_year
                 ? sprintf('%04d-%02d', $d->donation_year, $d->donation_month)
@@ -86,7 +106,7 @@ class User extends Authenticatable
             ->all();
     }
 
-    public function hasPaidDonationForMonth(\Carbon\CarbonInterface $month): bool
+    public function hasPaidDonationForMonth(CarbonInterface $month): bool
     {
         return in_array($month->format('Y-m'), $this->paidDonationMonths(), true);
     }

@@ -147,4 +147,5 @@
             </div>
         </div>
     </div>
+<x-payment-methods />
 </x-dynamic-component>

@@ -230,6 +230,14 @@
             @endif
         </div>
 
+
+            @if($recentPrograms->isNotEmpty())
+                <section class="rounded-xl border border-gray-200 bg-white p-6">
+                    <div class="mb-5 flex items-center justify-between gap-4"><h2 class="text-xl font-bold">{{ __('nav.programs') }}</h2><a href="{{ route('dashboard.programs.index') }}" class="text-sm font-semibold text-orange-700">{{ __('programs.browse') }} &rarr;</a></div>
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach($recentPrograms as $program)<x-program-card :program="$program" detail-route="dashboard.programs.show" />@endforeach</div>
+                </section>
+            @endif
+
         {{-- 4. Quick actions --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6">
             <h2 class="text-base font-bold text-black">{{ __('Quick actions') }}</h2>

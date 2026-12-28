@@ -10,6 +10,7 @@ use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Services\BotProtection\HoneypotBotProtector;
 use App\Services\Payments\FakeBkashGateway;
+use App\Services\Payments\TexonGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -31,8 +32,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->bind(PaymentGatewayContract::class, function () {
-            return match (config('services.bkash.driver')) {
-                default => new FakeBkashGateway,
+            return match (config('payments.driver')) {
+                'texon' => new TexonGateway,
+                'fake' => app()->environment('local', 'testing') ? new FakeBkashGateway : throw new \RuntimeException('Fake payments are forbidden outside local/testing.'),
+                default => throw new \RuntimeException('Unsupported payment driver.'),
             };
         });
     }
@@ -42,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('login-ip', fn ($request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('membership-application', function ($request) {
             return Limit::perHour(5)->by($request->ip());
         });

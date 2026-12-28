@@ -32,7 +32,10 @@ class DonationOutcomeController extends Controller
     public function retry(Donation $donation, RetryDonationPayment $action): RedirectResponse
     {
         if ($donation->status !== DonationStatus::Paid) {
-            $action->handle($donation);
+            $transaction = $action->handle($donation);
+            if ($transaction->checkout_url && ! $transaction->status->isTerminal()) {
+                return redirect()->away($transaction->checkout_url, 303);
+            }
         }
 
         return redirect()->to(URL::signedRoute('donations.outcome', $donation));

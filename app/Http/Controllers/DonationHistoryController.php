@@ -95,7 +95,10 @@ class DonationHistoryController extends Controller
         $this->ensureOwnedBy($request, $donation);
 
         if ($donation->status !== DonationStatus::Paid) {
-            $action->handle($donation);
+            $transaction = $action->handle($donation);
+            if ($transaction->checkout_url && ! $transaction->status->isTerminal()) {
+                return redirect()->away($transaction->checkout_url, 303);
+            }
         }
 
         return redirect()->route('dashboard.donations.show', $donation);

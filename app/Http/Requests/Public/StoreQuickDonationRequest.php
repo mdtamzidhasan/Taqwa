@@ -4,6 +4,7 @@ namespace App\Http\Requests\Public;
 
 use App\Http\Requests\Public\Concerns\ValidatesDonationSubmission;
 use App\Models\DonationCategory;
+use App\Rules\DonationAmount;
 use App\Support\BangladeshiPhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class StoreQuickDonationRequest extends FormRequest
                 'required',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['bail', 'required', new DonationAmount],
             'contact' => ['required', 'string', 'max:255'],
             'website' => ['prohibited'],
             'form_rendered_at' => ['required', 'string'],

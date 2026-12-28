@@ -13,6 +13,8 @@ class PaymentTransaction extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['return_token_hash', 'checkout_url', 'request_payload', 'response_payload', 'callback_payload', 'verification_payload'];
+
     protected $fillable = [
         'donation_id',
         'gateway',
@@ -44,6 +46,7 @@ class PaymentTransaction extends Model
             'status' => PaymentTransactionStatus::class,
             'initiated_at' => 'datetime',
             'completed_at' => 'datetime',
+            'expires_at' => 'datetime',
             'request_payload' => 'array',
             'response_payload' => 'array',
             'callback_payload' => 'array',

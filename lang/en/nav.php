@@ -10,7 +10,7 @@ return [
     'news' => 'News & Stories',
     'contact' => 'Contact',
     'donate' => 'Donate',
-    'member_login' => 'Member Login',
+    'member_login' => 'Login',
     'become_member' => 'Become a Member',
     'donation_reminder_title' => 'Monthly donation reminder',
     'donation_reminder_body' => 'Your donation for :month is still pending. Please donate before the 10th.',

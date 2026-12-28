@@ -20,8 +20,13 @@
         <a href="{{ route('admin.member-applications.index') }}" class="{{ $item(request()->routeIs('admin.member-applications.*')) }}"><x-sidebar-icon name="applications" /><span>{{ __('Membership Applications') }}</span></a>
     @endcan
 
+
+
     @can('program.view')
-        <a href="#" class="{{ $item() }}"><x-sidebar-icon name="programs" /><span>{{ __('nav.programs') }}</span></a>
+        <a href="{{ route('admin.programs.index') }}" class="{{ $item(request()->routeIs('admin.programs.*')) }}"><x-sidebar-icon name="programs" /><span>{{ __('nav.programs') }}</span></a>
+    @endcan
+    @can('category.manage')
+        <a href="{{ route('admin.program-categories.index') }}" class="{{ $item(request()->routeIs('admin.program-categories.*')) }}"><x-sidebar-icon name="programs" /><span>{{ __('programs.categories') }}</span></a>
     @endcan
 
     @can('news.view')
@@ -49,14 +54,14 @@
     @endcan
 
     @can('contact-message.view')
-        <a href="#" class="{{ $item() }}"><x-sidebar-icon name="envelope" /><span>{{ __('Contact Messages') }}</span></a>
+        <a href="{{ route('admin.contact-messages.index') }}" class="{{ $item() }}"><x-sidebar-icon name="envelope" /><span>{{ __('Contact Messages') }}</span></a>
     @endcan
 
     @can('settings.manage')
-        <a href="#" class="{{ $item() }}"><x-sidebar-icon name="settings" /><span>{{ __('Settings') }}</span></a>
+        <a href="{{ route('admin.settings.edit') }}" class="{{ $item() }}"><x-sidebar-icon name="settings" /><span>{{ __('Settings') }}</span></a>
     @endcan
 
     @can('audit-log.view')
-        <a href="#" class="{{ $item() }}"><x-sidebar-icon name="audit" /><span>{{ __('Audit Log') }}</span></a>
+        <a href="{{ route('admin.audit-logs.index') }}" class="{{ $item() }}"><x-sidebar-icon name="audit" /><span>{{ __('Audit Log') }}</span></a>
     @endcan
 </nav>

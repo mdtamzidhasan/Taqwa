@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Contracts\BotProtector;
 use App\Http\Requests\Public\StoreContactMessageRequest;
 use App\Models\ContactMessage;
+use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -13,6 +14,7 @@ class ContactController extends Controller
     public function show(BotProtector $botProtector): View
     {
         return view('public.contact', [
+            'contactDetails' => SiteSetting::whereIn('key', ['contact_email', 'contact_phone', 'contact_address'])->pluck('value', 'key'),
             'honeypotField' => $botProtector->honeypotFieldName(),
             'renderedAtToken' => method_exists($botProtector, 'renderedAtToken')
                 ? $botProtector->renderedAtToken()

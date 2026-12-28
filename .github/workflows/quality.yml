@@ -1,0 +1,49 @@
+name: Quality and security
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.4']
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: testing
+          MYSQL_DATABASE: taqwa_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ptesting"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: mysql
+      DB_DATABASE: taqwa_test
+      DB_USERNAME: root
+      DB_PASSWORD: testing
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      PAYMENT_DRIVER: fake
+      CONTRIBUTIONS_START_AT: '2020-01-01'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '${{ matrix.php }}'
+          extensions: bcmath, pdo_mysql, mbstring, dom, xml, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit --locked
+      - run: npm ci
+      - run: npm audit
+      - run: npm run build
+      - run: php artisan test --compact
+      - run: php tests/concurrency.php

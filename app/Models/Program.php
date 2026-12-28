@@ -4,10 +4,12 @@ namespace App\Models;
 
 use App\Concerns\HasLocalizedFields;
 use App\Enums\ContentStatus;
+use App\Support\YouTubeVideo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -27,6 +29,7 @@ class Program extends Model
     }
 
     protected $fillable = [
+        'youtube_url',
         'program_category_id',
         'donation_category_id',
         'title_bn',
@@ -63,6 +66,21 @@ class Program extends Model
     public function programCategory(): BelongsTo
     {
         return $this->belongsTo(ProgramCategory::class);
+    }
+
+    public function scopeAcceptingDonations(Builder $query): Builder
+    {
+        return $query->whereHas('donationCategory', fn ($fund) => $fund->active());
+    }
+
+    public function getYoutubeVideoIdAttribute(): ?string
+    {
+        return YouTubeVideo::id($this->youtube_url);
+    }
+
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donation::class);
     }
 
     public function donationCategory(): BelongsTo

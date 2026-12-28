@@ -1,5 +1,5 @@
 <x-public-layout
-    :title="$page?->seo_title ?? __('nav.about')"
+    :title="$page?->seo_title ?? $page?->trans('title') ?? __('nav.about')"
     :description="$page?->seo_description ?? __('public.about.description')"
 >
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

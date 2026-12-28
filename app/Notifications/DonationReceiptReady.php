@@ -36,6 +36,7 @@ class DonationReceiptReady extends Notification implements ShouldQueue
             ->line(__('Donation number: :number', ['number' => $this->donation->donation_number]))
             ->line(__('Amount: :amount', ['amount' => Money::format($this->donation->amount, 'en')]))
             ->line(__('Fund: :fund', ['fund' => $this->donation->donationCategory?->name_en ?? '—']))
+            ->when($this->donation->program_title_en, fn ($mail) => $mail->line(__('programs.program').': '.$this->donation->program_title_en))
             ->line(__('Transaction ID: :id', ['id' => $this->transaction->transaction_id ?? '—']))
             ->line(__('Paid on: :date', ['date' => $this->donation->paid_at?->format('d M, Y H:i')]))
             ->action(__('View Receipt'), $this->receiptUrl);

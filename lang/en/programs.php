@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'image' => 'Program image', 'image_help' => 'JPG, PNG or WebP, up to 4 MB. Used on program cards and the details page. Leave empty to keep the current image.',
+    'image_preview' => 'Selected program image preview', 'image_upload_failed' => 'The image could not be saved. Please try again.',
+    'actions' => 'Actions', 'category_empty' => 'No program categories yet.',
+    'manage' => 'Manage programs', 'categories' => 'Program categories', 'create' => 'Create program', 'edit' => 'Edit program',
+    'category' => 'Category', 'title_en' => 'Title (English)', 'title_bn' => 'Title (বাংলা)',
+    'body_en' => 'Description (English)', 'body_bn' => 'Description (বাংলা)', 'video' => 'YouTube video link',
+    'invalid_video' => 'Enter a valid HTTPS YouTube watch, share, Shorts or live video link.',
+    'status' => 'Visibility', 'draft' => 'Draft', 'published' => 'Published', 'archived_status' => 'Archived',
+    'save' => 'Save program', 'saved' => 'Program saved.', 'archive' => 'Archive', 'archived' => 'Program archived.',
+    'archive_confirm' => 'Archive this program? It will stop appearing publicly and accepting new donations.',
+    'name_en' => 'Category name (English)', 'name_bn' => 'Category name (বাংলা)', 'sort_order' => 'Display order',
+    'save_category' => 'Save category', 'category_saved' => 'Category saved.', 'category_deleted' => 'Category deleted.',
+    'category_in_use' => 'Move programs to another category before deleting this category.', 'delete' => 'Delete',
+    'delete_category_confirm' => 'Delete this unused category?', 'new_category' => 'New category',
+    'need_category' => 'Create a program category before adding a program.', 'no_programs' => 'No programs yet.',
+    'details' => 'View details', 'watch' => 'Program video', 'donate' => 'Support a program', 'select' => 'Select program',
+    'name' => 'Your name', 'phone' => 'Phone number', 'amount' => 'Amount (BDT)',
+    'checkout_note' => 'Continue to Texon Pay to choose your payment method and complete your donation.',
+    'account_details' => 'Your saved account details will be used for this donation.',
+    'donations_closed' => 'This program is not currently accepting donations.', 'none_accepting' => 'No programs are accepting donations at present.',
+    'browse' => 'Browse all programs', 'program' => 'Program',
+];

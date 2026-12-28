@@ -8,6 +8,10 @@
             {{ __('public.contact.intro') }}
         </p>
 
+        <address class="my-6 not-italic space-y-2">
+            @foreach($contactDetails as $detail)@if(filled($detail))<p>{{ $detail }}</p>@endif @endforeach
+        </address>
+
         @if (session('status') === 'contact-message-sent')
             <x-alert type="success" class="mt-6">
                 {{ __('public.contact.sent') }}
