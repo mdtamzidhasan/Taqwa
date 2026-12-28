@@ -397,7 +397,6 @@
     "to": "থেকে",
     "vs :amount by this date last year": "গত বছরের এই তারিখ পর্যন্ত :amount এর তুলনায়",
     "vs last month": "গত মাসের তুলনায়",
-
     "Pending": "অপেক্ষমাণ",
     "Under review": "পর্যালোচনাধীন",
     "Approved": "অনুমোদিত",
@@ -457,5 +456,23 @@
     "e.g. Finance Manager": "যেমন: Finance Manager",
     "Your password": "আপনার পাসওয়ার্ড",
     "The temporary password you received": "যে অস্থায়ী পাসওয়ার্ড পেয়েছেন",
-    "Your current password": "আপনার বর্তমান পাসওয়ার্ড"
+    "Your current password": "আপনার বর্তমান পাসওয়ার্ড",
+    "User": "ব্যবহারকারী",
+    "Action": "কাজ",
+    "Record": "রেকর্ড",
+    "No messages yet.": "এখনো কোনো বার্তা নেই।",
+    "Contact email": "যোগাযোগের ইমেইল",
+    "Contact phone": "যোগাযোগের ফোন",
+    "Contact address": "যোগাযোগের ঠিকানা",
+    "I have reviewed the organization details and public information for publication.": "আমি প্রতিষ্ঠানের তথ্য ও প্রকাশের জন্য দেওয়া লেখা পর্যালোচনা করেছি।",
+    "Save and publish information": "সংরক্ষণ ও প্রকাশ করুন",
+    "User management": "ব্যবহারকারী ব্যবস্থাপনা",
+    "Membership": "সদস্যপদ",
+    "Content": "কনটেন্ট",
+    "Payments": "পেমেন্ট",
+    "Reports": "রিপোর্ট",
+    "Audit": "অডিট",
+    "Message updated.": "বার্তা হালনাগাদ হয়েছে।",
+    "Settings updated.": "সেটিংস হালনাগাদ হয়েছে।",
+    "This donation has been refunded.": "এই অনুদানের অর্থ ফেরত দেওয়া হয়েছে।"
 }

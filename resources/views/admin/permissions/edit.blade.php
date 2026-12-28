@@ -1,28 +1,22 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('Edit Permission') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('Edit Permission')" :breadcrumbs="[[__('Permissions'), route('admin.permissions.index')], [$permission->name]]">
+    <x-admin.page-header :title="__('Edit Permission')" :description="__('admin.permissions.edit_description')" :back="route('admin.permissions.index')" :backLabel="__('admin.permissions.back')">
+        @unless ($renamable)
+            <x-slot name="meta"><x-admin.status value="system" /></x-slot>
+        @endunless
+    </x-admin.page-header>
 
-    @if ($errors->any())
-        <x-alert type="error" class="mb-6">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </x-alert>
-    @endif
-
-    <form method="POST" action="{{ route('admin.permissions.update', $permission) }}" class="space-y-6 max-w-lg">
+    <form method="POST" action="{{ route('admin.permissions.update', $permission) }}" class="max-w-2xl">
         @csrf
         @method('PUT')
-
-        <div>
-            <x-input-label for="name" :value="__('Permission name')" />
-            <x-text-input id="name" name="name" placeholder="area.action" class="mt-1 block w-full font-mono" :value="old('name', $permission->name)" required @readonly(! $renamable) />
-            @unless ($renamable)
-                <p class="text-xs text-black mt-1">{{ __('This is a system permission relied on throughout the application and cannot be renamed.') }}</p>
-            @endunless
-        </div>
-
-        <x-button type="submit">{{ __('Save Changes') }}</x-button>
+        <x-admin.card :title="__('admin.permissions.details')" icon="lock">
+            <x-admin.input name="name" class="font-mono" :icon="$renamable ? null : 'lock'" :label="__('Permission name')" placeholder="area.action" :value="old('name', $permission->name)" required :readonly="! $renamable"
+                           :hint="$renamable ? null : __('This is a system permission relied on throughout the application and cannot be renamed.')" />
+            <x-slot name="footer">
+                <div class="flex justify-end gap-2">
+                    <x-admin.button variant="ghost" :href="route('admin.permissions.index')">{{ __('Cancel') }}</x-admin.button>
+                    <x-admin.button type="submit" icon="check">{{ __('Save Changes') }}</x-admin.button>
+                </div>
+            </x-slot>
+        </x-admin.card>
     </form>
 </x-admin-layout>

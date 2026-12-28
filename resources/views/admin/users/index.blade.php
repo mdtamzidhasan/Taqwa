@@ -1,56 +1,62 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('Users') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('Users')" :breadcrumbs="[[__('Users')]]">
+    <x-admin.page-header :title="__('Users')" :description="__('admin.users.description')" />
 
-    @if (session('status'))
-        <x-alert type="success" class="mb-4">{{ session('status') }}</x-alert>
-    @endif
+    <x-admin.filter-bar :action="route('admin.users.index')" :active="request()->filled('search')">
+        <x-admin.input name="search" icon="search" wrap="w-full sm:w-auto sm:flex-1 sm:basis-64" :label="__('Search')" :value="request('search')" :placeholder="__('Search by name, phone, email or member code')" />
+    </x-admin.filter-bar>
 
-    <form method="GET" class="mb-4 max-w-md">
-        <x-text-input name="search" class="block w-full" :value="request('search')" placeholder="{{ __('Search by name, phone, email or member code') }}" />
-    </form>
-
-    <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
-        <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
-            <thead>
-                <tr>
-                    <th class="px-4 py-3 text-left font-medium text-black">{{ __('Name') }}</th>
-                    <th class="px-4 py-3 text-left font-medium text-black">{{ __('Phone / Email') }}</th>
-                    <th class="px-4 py-3 text-left font-medium text-black">{{ __('Roles') }}</th>
-                    <th class="px-4 py-3"></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
+    <x-admin.card flush>
+        @if ($users->isEmpty())
+            <x-admin.empty-state icon="users" :title="__('admin.users.no_results')" :description="__('admin.users.no_results_hint')" />
+        @else
+            <x-admin.table :caption="__('Users')">
+                <x-slot name="head">
+                    <x-admin.th>{{ __('Name') }}</x-admin.th>
+                    <x-admin.th>{{ __('Phone / Email') }}</x-admin.th>
+                    <x-admin.th>{{ __('Roles') }}</x-admin.th>
+                    <x-admin.th align="right"><span class="sr-only">{{ __('admin.actions') }}</span></x-admin.th>
+                </x-slot>
                 @foreach ($users as $user)
-                    <tr>
-                        <td class="px-4 py-3 font-medium">
-                            <a href="{{ route('admin.users.show', $user) }}" class="text-black hover:text-orange-700 hover:underline">{{ $user->name }}</a>
-                        </td>
-                        <td class="px-4 py-3 text-black">{{ $user->phone }} @if ($user->email) &middot; {{ $user->email }} @endif</td>
-                        <td class="px-4 py-3">
-                            @forelse ($user->roles as $role)
-                                <x-badge color="green" class="mr-1">{{ $role->name }}</x-badge>
-                            @empty
-                                <span class="text-black">{{ __('None') }}</span>
-                            @endforelse
-                        </td>
-                        <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
-                            <a href="{{ route('admin.users.show', $user) }}" class="text-black hover:text-orange-700 font-medium">{{ __('View') }}</a>
-                            @can('user.assign-role')
-                                <a href="{{ route('admin.users.roles.edit', $user) }}" class="text-orange-700 hover:text-orange-800 font-medium">{{ __('Roles') }}</a>
-                            @endcan
-                            @can('permission.manage')
-                                <a href="{{ route('admin.users.permissions.edit', $user) }}" class="text-black hover:text-orange-700">{{ __('Advanced') }}</a>
-                            @endcan
-                        </td>
+                    <tr role="row">
+                        <x-admin.td primary>
+                            <div class="flex items-center gap-3">
+                                <x-admin.avatar :name="$user->name" />
+                                <a href="{{ route('admin.users.show', $user) }}" class="min-w-0 rounded font-semibold hover:text-orange-800 hover:underline">{{ $user->name }}</a>
+                            </div>
+                        </x-admin.td>
+                        <x-admin.td :label="__('Phone / Email')">
+                            <div class="flex flex-col items-end gap-0.5 md:items-start">
+                                @if ($user->phone)<x-admin.contact-line icon="phone">{{ $user->phone }}</x-admin.contact-line>@endif
+                                @if ($user->email)<x-admin.contact-line icon="envelope">{{ $user->email }}</x-admin.contact-line>@endif
+                            </div>
+                        </x-admin.td>
+                        <x-admin.td :label="__('Roles')">
+                            <div class="flex flex-wrap justify-end gap-1 md:justify-start">
+                                @forelse ($user->roles as $role)
+                                    <x-admin.badge icon="shield">{{ $role->name }}</x-admin.badge>
+                                @empty
+                                    <span class="text-stone-600">{{ __('None') }}</span>
+                                @endforelse
+                            </div>
+                        </x-admin.td>
+                        <x-admin.td actions>
+                            <x-admin.row-actions :name="$user->name">
+                                <x-admin.button variant="secondary" size="sm" icon="eye" :href="route('admin.users.show', $user)">{{ __('View') }}<span class="sr-only">{{ $user->name }}</span></x-admin.button>
+                                <x-slot name="menu">
+                                    @can('user.assign-role')
+                                        <x-admin.dropdown-item icon="shield" :href="route('admin.users.roles.edit', $user)">{{ __('Roles') }}</x-admin.dropdown-item>
+                                    @endcan
+                                    @can('permission.manage')
+                                        <x-admin.dropdown-item icon="lock" :href="route('admin.users.permissions.edit', $user)">{{ __('Advanced') }}</x-admin.dropdown-item>
+                                    @endcan
+                                </x-slot>
+                            </x-admin.row-actions>
+                        </x-admin.td>
                     </tr>
                 @endforeach
-            </tbody>
-        </table>
-    </div>
+            </x-admin.table>
+        @endif
+    </x-admin.card>
 
-    <div class="mt-4">
-        {{ $users->links() }}
-    </div>
+    <x-admin.pagination :paginator="$users" />
 </x-admin-layout>

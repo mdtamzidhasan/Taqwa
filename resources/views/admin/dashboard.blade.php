@@ -1,8 +1,4 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('nav.dashboard') }}</h1>
-    </x-slot>
-
+<x-admin-layout :title="__('nav.dashboard')" :breadcrumbs="[[__('nav.dashboard')]]">
     @php
         $money = fn ($amount) => '৳'.number_format((float) $amount);
         $quickActions = array_filter([
@@ -14,58 +10,46 @@
         ]);
     @endphp
 
-    <div class="space-y-6">
-        <div>
-            <h2 class="text-xl font-bold text-black">{{ __('Assalamu Alaikum, :name', ['name' => auth()->user()->name]) }}</h2>
-            <p class="mt-1 text-sm text-black">{{ \App\Support\LocalizedDate::format(now(), pattern: 'l, j F Y') }}</p>
+    <x-admin.page-header
+        :title="__('Assalamu Alaikum, :name', ['name' => auth()->user()->name])"
+        :description="\App\Support\LocalizedDate::format(now(), pattern: 'l, j F Y')"
+    />
+
+    {{-- 1. Summary cards --}}
+    @if ($stats)
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            @isset($stats['month'])
+                <x-admin.stat-card icon="calendar" :label="__('Donations this month')" :value="$money($stats['month']['amount'])">
+                    @if ($stats['month']['change'] === null)
+                        {{ __('No donations last month to compare') }}
+                    @else
+                        <x-admin.change :value="$stats['month']['change']" /> {{ __('vs last month') }}
+                    @endif
+                </x-admin.stat-card>
+            @endisset
+
+            @isset($stats['today'])
+                <x-admin.stat-card icon="donations" :label="__('Donations today')" :value="$money($stats['today']['amount'])">
+                    {{ trans_choice(':count donation|:count donations', $stats['today']['count'], ['count' => $stats['today']['count']]) }}
+                </x-admin.stat-card>
+            @endisset
+
+            @isset($stats['members'])
+                <x-admin.stat-card icon="users" :href="route('admin.users.index')" :label="__('Active members')" :value="number_format($stats['members']['active'])">
+                    {{ __('+:count new this month', ['count' => $stats['members']['new_this_month']]) }}
+                </x-admin.stat-card>
+            @endisset
+
+            @isset($stats['applications'])
+                <x-admin.stat-card icon="applications" :href="route('admin.member-applications.index')" :label="__('Pending applications')" :value="number_format($stats['applications'])">
+                    {{ $stats['applications'] > 0 ? __('Waiting for a decision') : __('Nothing to review') }}
+                </x-admin.stat-card>
+            @endisset
         </div>
+    @endif
 
-        {{-- 1. Summary cards --}}
-        @if ($stats)
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                @isset($stats['month'])
-                    <div class="bg-white rounded-xl border border-gray-200 p-5">
-                        <div class="text-sm font-semibold text-black">{{ __('Donations this month') }}</div>
-                        <div class="mt-2 text-2xl font-bold text-orange-700">{{ $money($stats['month']['amount']) }}</div>
-                        <div class="mt-1 text-xs text-black">
-                            @if ($stats['month']['change'] === null)
-                                {{ __('No donations last month to compare') }}
-                            @elseif ($stats['month']['change'] >= 0)
-                                <span class="font-semibold text-green-700">&#9650; {{ $stats['month']['change'] }}%</span> {{ __('vs last month') }}
-                            @else
-                                <span class="font-semibold text-red-700">&#9660; {{ abs($stats['month']['change']) }}%</span> {{ __('vs last month') }}
-                            @endif
-                        </div>
-                    </div>
-                @endisset
-
-                @isset($stats['today'])
-                    <div class="bg-white rounded-xl border border-gray-200 p-5">
-                        <div class="text-sm font-semibold text-black">{{ __('Donations today') }}</div>
-                        <div class="mt-2 text-2xl font-bold text-orange-700">{{ $money($stats['today']['amount']) }}</div>
-                        <div class="mt-1 text-xs text-black">{{ trans_choice(':count donation|:count donations', $stats['today']['count'], ['count' => $stats['today']['count']]) }}</div>
-                    </div>
-                @endisset
-
-                @isset($stats['members'])
-                    <a href="{{ route('admin.users.index') }}" class="block bg-white rounded-xl border border-gray-200 p-5 hover:border-orange-500 transition">
-                        <div class="text-sm font-semibold text-black">{{ __('Active members') }}</div>
-                        <div class="mt-2 text-2xl font-bold text-orange-700">{{ number_format($stats['members']['active']) }}</div>
-                        <div class="mt-1 text-xs text-black">{{ __('+:count new this month', ['count' => $stats['members']['new_this_month']]) }}</div>
-                    </a>
-                @endisset
-
-                @isset($stats['applications'])
-                    <a href="{{ route('admin.member-applications.index') }}" class="block bg-white rounded-xl border p-5 transition hover:border-orange-500 {{ $stats['applications'] > 0 ? 'border-orange-500' : 'border-gray-200' }}">
-                        <div class="text-sm font-semibold text-black">{{ __('Pending applications') }}</div>
-                        <div class="mt-2 text-2xl font-bold text-orange-700">{{ number_format($stats['applications']) }}</div>
-                        <div class="mt-1 text-xs text-black">{{ $stats['applications'] > 0 ? __('Waiting for a decision') : __('Nothing to review') }}</div>
-                    </a>
-                @endisset
-            </div>
-        @endif
-
-        {{-- Charts (Phase 2): donation trend and split by fund --}}
+    {{-- 2. Donation trend beside the to-do list --}}
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
         @if ($monthlyTrend !== null)
             @php
                 $trendItems = array_map(fn ($row) => [
@@ -77,178 +61,159 @@
                     'note' => $row['current'] ? __('so far') : null,
                 ], $monthlyTrend);
             @endphp
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-                <x-charts.column-chart
-                    class="xl:col-span-2"
-                    :title="__('Monthly donations')"
-                    :subtitle="__('Paid donations, last 12 months')"
-                    :items="$trendItems"
-                />
-                <x-charts.bar-list
-                    :title="__('Donations by fund')"
-                    :subtitle="__('Paid donations in :year', ['year' => \App\Support\LocalizedDate::format(now(), pattern: 'Y')])"
-                    :items="$byFund"
-                />
-            </div>
+            <x-charts.column-chart
+                class="xl:col-span-2"
+                :title="__('Monthly donations')"
+                :subtitle="__('Paid donations, last 12 months')"
+                :items="$trendItems"
+            />
         @endif
 
-        {{-- Phase 3: this year vs last year, and top donors --}}
-        @if ($yearly !== null)
-            @php
-                $fmtYear = fn ($year) => \App\Support\LocalizedDate::format(\Carbon\Carbon::create($year, 1, 1), pattern: 'Y');
-                $thisYearValues = array_map(fn ($v, $i) => $i + 1 > $yearly['current_month'] ? null : $v, $yearly['this'], array_keys($yearly['this']));
-            @endphp
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-                <x-charts.paired-columns
-                    class="xl:col-span-2"
-                    :title="__('This year vs last year')"
-                    :subtitle="__('Paid donations per month')"
-                    :labels="array_map(fn ($m) => \App\Support\LocalizedDate::format($m, pattern: 'M'), $yearly['months'])"
-                    :fullLabels="array_map(fn ($m) => \App\Support\LocalizedDate::format($m, pattern: 'F'), $yearly['months'])"
-                    :series="[
-                        ['name' => $fmtYear($yearly['this_year']), 'color' => '#ea580c', 'values' => $thisYearValues],
-                        ['name' => $fmtYear($yearly['last_year']), 'color' => '#257de0', 'values' => $yearly['last']],
-                    ]"
-                />
-
-                <div class="space-y-6">
-                    {{-- Year-to-date: the same calendar span in both years, so the % is fair --}}
-                    <div class="bg-white rounded-xl border border-gray-200 p-5">
-                        <div class="text-sm font-semibold text-black">{{ __('Year to date') }}</div>
-                        <div class="mt-2 text-2xl font-bold text-orange-700">{{ $money($yearly['ytd']) }}</div>
-                        <div class="mt-1 text-xs text-black">
-                            @if ($yearly['ytd_change'] === null)
-                                {{ __('No donations in the same period last year') }}
-                            @elseif ($yearly['ytd_change'] >= 0)
-                                <span class="font-semibold text-green-700">&#9650; {{ $yearly['ytd_change'] }}%</span>
-                                {{ __('vs :amount by this date last year', ['amount' => $money($yearly['last_ytd'])]) }}
-                            @else
-                                <span class="font-semibold text-red-700">&#9660; {{ abs($yearly['ytd_change']) }}%</span>
-                                {{ __('vs :amount by this date last year', ['amount' => $money($yearly['last_ytd'])]) }}
-                            @endif
-                        </div>
-                        <div class="mt-3 border-t border-gray-100 pt-3 text-xs text-black">
-                            {{ __(':year total', ['year' => $fmtYear($yearly['last_year'])]) }}: <span class="font-semibold">{{ $money($yearly['last_year_total']) }}</span>
-                        </div>
-                    </div>
-
-                    {{-- Top donors --}}
-                    <div class="bg-white rounded-xl border border-gray-200" x-data="{ period: 'month' }">
-                        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-3">
-                            <h2 class="text-base font-bold text-black">{{ __('Top donors') }}</h2>
-                            <div class="flex rounded-full border border-gray-300 p-0.5 text-xs font-semibold" role="tablist">
-                                @foreach (['month' => __('This month'), 'year' => __('This year')] as $key => $label)
-                                    <button type="button" role="tab" @click="period = '{{ $key }}'" :aria-selected="(period === '{{ $key }}').toString()"
-                                            :class="period === '{{ $key }}' ? 'bg-orange-700 text-white' : 'text-black hover:text-orange-700'"
-                                            class="rounded-full px-3 py-1">{{ $label }}</button>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        @foreach ($topDonors as $key => $donors)
-                            <div x-show="period === '{{ $key }}'" @if ($key !== 'month') x-cloak @endif role="tabpanel">
-                                @if (! $donors)
-                                    <p class="px-5 py-6 text-sm text-black">{{ __('No paid donations in this period yet.') }}</p>
-                                @else
-                                    <ol class="divide-y divide-gray-100">
-                                        @foreach ($donors as $rank => $donor)
-                                            <li class="flex items-center gap-3 px-5 py-3 text-sm">
-                                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $rank === 0 ? 'bg-orange-700 text-white' : 'border border-gray-300 text-black' }}">{{ $rank + 1 }}</span>
-                                                <div class="min-w-0 flex-1">
-                                                    <div class="truncate font-medium text-black">
-                                                        @if ($donor['user'] && auth()->user()->can('view', $donor['user']))
-                                                            <a href="{{ route('admin.users.show', $donor['user']) }}" class="hover:text-orange-700 hover:underline">{{ $donor['name'] }}</a>
-                                                        @else
-                                                            {{ $donor['name'] }}
-                                                        @endif
-                                                    </div>
-                                                    <div class="text-xs text-black">
-                                                        {{ trans_choice(':count donation|:count donations', $donor['count'], ['count' => $donor['count']]) }}
-                                                        &middot; {{ $donor['user'] ? __('Member') : __('Guest') }}
-                                                        @if ($donor['anonymous'])
-                                                            &middot; <span class="font-semibold">{{ __('Anonymous') }}</span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                                <span class="font-bold text-black tabular-nums whitespace-nowrap">{{ $money($donor['amount']) }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ol>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-            {{-- 2. Needs attention --}}
-            <div class="bg-white rounded-xl border border-gray-200 xl:col-span-1">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-base font-bold text-black">{{ __('Needs attention') }}</h2>
-                </div>
-
-                @if ($attention)
-                    <ul class="divide-y divide-gray-100">
-                        @foreach ($attention as $item)
-                            <li>
-                                @php $tag = $item['url'] ? 'a' : 'div'; @endphp
-                                <{{ $tag }} @if ($item['url']) href="{{ $item['url'] }}" @endif
-                                    class="flex items-center gap-3 px-6 py-3 text-sm text-black {{ $item['url'] ? 'hover:bg-orange-50 transition' : '' }}">
-                                    <x-sidebar-icon :name="$item['icon']" class="h-5 w-5 shrink-0 {{ ($item['danger'] ?? false) ? 'text-red-700' : 'text-orange-700' }}" />
-                                    <span class="flex-1">{{ $item['label'] }}</span>
-                                    <span class="inline-flex min-w-[2rem] justify-center rounded-full px-2 py-0.5 text-xs font-bold text-white {{ ($item['danger'] ?? false) ? 'bg-red-700' : 'bg-orange-700' }}">{{ $item['count'] }}</span>
-                                </{{ $tag }}>
-                            </li>
-                        @endforeach
-                    </ul>
-                @else
-                    <div class="px-6 py-8 text-center">
-                        <div class="mx-auto h-10 w-10 rounded-full bg-green-700 text-white flex items-center justify-center" aria-hidden="true">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                        </div>
-                        <p class="mt-3 text-sm font-semibold text-black">{{ __('All caught up') }}</p>
-                        <p class="text-xs text-black">{{ __('Nothing needs your attention right now.') }}</p>
-                    </div>
-                @endif
-            </div>
-
-            {{-- 3. Recent donations --}}
-            @if ($recentDonations !== null)
-                <div class="bg-white rounded-xl border border-gray-200 xl:col-span-2">
-                    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-                        <h2 class="text-base font-bold text-black">{{ __('Recent donations') }}</h2>
-                        <a href="{{ route('admin.donations.index') }}" class="text-sm font-medium text-orange-700 hover:text-orange-800">{{ __('View all') }} &rarr;</a>
-                    </div>
-                    @if ($recentDonations->isEmpty())
-                        <p class="p-6 text-sm text-black">{{ __('No donations yet.') }}</p>
-                    @else
-                        @include('donations.partials.table', ['donations' => $recentDonations, 'showDonor' => true, 'detailRoute' => 'admin.donations.show'])
-                    @endif
-                </div>
+        <x-admin.card :title="__('Needs attention')" icon="bell" flush>
+            @if ($attention)
+                <ul class="divide-y divide-stone-200">
+                    @foreach ($attention as $item)
+                        @php $tag = $item['url'] ? 'a' : 'div'; @endphp
+                        <li>
+                            <{{ $tag }} @if ($item['url']) href="{{ $item['url'] }}" @endif
+                                class="flex items-center gap-3 px-5 py-3 text-sm text-stone-900 {{ $item['url'] ? 'hover:bg-stone-50' : '' }}">
+                                <x-icon :name="$item['icon']" class="h-5 w-5 {{ ($item['danger'] ?? false) ? 'text-red-700' : 'text-stone-500' }}" />
+                                <span class="min-w-0 flex-1">{{ $item['label'] }}</span>
+                                <x-admin.badge :tone="($item['danger'] ?? false) ? 'red' : 'amber'">{{ $item['count'] }}</x-admin.badge>
+                            </{{ $tag }}>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <x-admin.empty-state compact icon="check-circle" :title="__('All caught up')" :description="__('Nothing needs your attention right now.')" />
             @endif
+        </x-admin.card>
+
+        @if ($monthlyTrend === null)
+            @include('admin.partials.quick-actions', ['class' => 'xl:col-span-2'])
+        @endif
+    </div>
+
+    {{-- 3. Recent donations --}}
+    @if ($recentDonations !== null)
+        <x-admin.card :title="__('Recent donations')" icon="history" flush>
+            <x-slot name="actions">
+                <a href="{{ route('admin.donations.index') }}" class="inline-flex items-center gap-1 rounded text-sm font-semibold text-orange-700 hover:text-orange-800 hover:underline">{{ __('View all') }}<x-icon name="arrow-right" class="h-4 w-4" /></a>
+            </x-slot>
+            @if ($recentDonations->isEmpty())
+                <x-admin.empty-state compact icon="donations" :title="__('No donations yet.')" />
+            @else
+                @include('admin.donations._table', ['donations' => $recentDonations])
+            @endif
+        </x-admin.card>
+    @endif
+
+    {{-- 4. This year vs last year, and the split by fund --}}
+    @if ($yearly !== null)
+        @php
+            $fmtYear = fn ($year) => \App\Support\LocalizedDate::format(\Carbon\Carbon::create($year, 1, 1), pattern: 'Y');
+            $thisYearValues = array_map(fn ($v, $i) => $i + 1 > $yearly['current_month'] ? null : $v, $yearly['this'], array_keys($yearly['this']));
+        @endphp
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            {{-- Blue = the year in focus; grey = context. --}}
+            <x-charts.paired-columns
+                class="xl:col-span-2"
+                :title="__('This year vs last year')"
+                :subtitle="__('Paid donations per month')"
+                :labels="array_map(fn ($m) => \App\Support\LocalizedDate::format($m, pattern: 'M'), $yearly['months'])"
+                :fullLabels="array_map(fn ($m) => \App\Support\LocalizedDate::format($m, pattern: 'F'), $yearly['months'])"
+                :series="[
+                    ['name' => $fmtYear($yearly['this_year']), 'color' => '#2563a8', 'values' => $thisYearValues],
+                    ['name' => $fmtYear($yearly['last_year']), 'color' => '#8c8680', 'values' => $yearly['last']],
+                ]"
+            />
+            <x-charts.bar-list
+                :title="__('Donations by fund')"
+                :subtitle="__('Paid donations in :year', ['year' => \App\Support\LocalizedDate::format(now(), pattern: 'Y')])"
+                :items="$byFund"
+            />
         </div>
 
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            {{-- Top donors --}}
+            <section class="min-w-0 rounded-lg border border-stone-200 bg-white shadow-sm" x-data="{ period: 'month' }">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-5 py-4">
+                    <h2 class="flex items-center gap-2.5 text-base font-semibold"><x-icon name="trophy" class="text-stone-500" />{{ __('Top donors') }}</h2>
+                    <div class="flex rounded border border-stone-300 p-0.5 text-xs font-semibold" role="tablist" aria-label="{{ __('admin.dashboard.top_donors_period') }}">
+                        @foreach (['month' => __('This month'), 'year' => __('This year')] as $key => $label)
+                            <button type="button" role="tab" id="donors-tab-{{ $key }}" aria-controls="donors-{{ $key }}" @click="period = '{{ $key }}'" :aria-selected="(period === '{{ $key }}').toString()"
+                                    :class="period === '{{ $key }}' ? 'bg-stone-200 text-stone-900' : 'text-stone-600 hover:text-stone-900'"
+                                    class="rounded-md px-3 py-1.5">{{ $label }}</button>
+                        @endforeach
+                    </div>
+                </div>
 
-            @if($recentPrograms->isNotEmpty())
-                <section class="rounded-xl border border-gray-200 bg-white p-6">
-                    <div class="mb-5 flex items-center justify-between gap-4"><h2 class="text-xl font-bold">{{ __('nav.programs') }}</h2><a href="{{ route('dashboard.programs.index') }}" class="text-sm font-semibold text-orange-700">{{ __('programs.browse') }} &rarr;</a></div>
-                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">@foreach($recentPrograms as $program)<x-program-card :program="$program" detail-route="dashboard.programs.show" />@endforeach</div>
-                </section>
-            @endif
+                @foreach ($topDonors as $key => $donors)
+                    <div id="donors-{{ $key }}" aria-labelledby="donors-tab-{{ $key }}" x-show="period === '{{ $key }}'" @if ($key !== 'month') x-cloak @endif role="tabpanel">
+                        @if (! $donors)
+                            <x-admin.empty-state compact icon="trophy" :title="__('No paid donations in this period yet.')" />
+                        @else
+                            <ol class="divide-y divide-stone-200">
+                                @foreach ($donors as $rank => $donor)
+                                    <li class="flex items-center gap-3 px-5 py-3 text-sm">
+                                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $rank === 0 ? 'bg-stone-800 text-white' : 'bg-stone-100 text-stone-700' }}">{{ $rank + 1 }}</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="break-words font-medium">
+                                                @if ($donor['user'] && auth()->user()->can('view', $donor['user']))
+                                                    <a href="{{ route('admin.users.show', $donor['user']) }}" class="rounded hover:text-orange-800 hover:underline">{{ $donor['name'] }}</a>
+                                                @else
+                                                    {{ $donor['name'] }}
+                                                @endif
+                                            </div>
+                                            <div class="text-xs text-stone-600">
+                                                {{ trans_choice(':count donation|:count donations', $donor['count'], ['count' => $donor['count']]) }}
+                                                &middot; {{ $donor['user'] ? __('Member') : __('Guest') }}
+                                                @if ($donor['anonymous'])
+                                                    &middot; <span class="font-semibold">{{ __('Anonymous') }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <span class="whitespace-nowrap font-semibold tabular-nums">{{ $money($donor['amount']) }}</span>
+                                    </li>
+                                @endforeach
+                            </ol>
+                        @endif
+                    </div>
+                @endforeach
+            </section>
 
-        {{-- 4. Quick actions --}}
-        <div class="bg-white rounded-xl border border-gray-200 p-6">
-            <h2 class="text-base font-bold text-black">{{ __('Quick actions') }}</h2>
-            <div class="mt-4 flex flex-wrap gap-3">
-                @foreach ($quickActions as [$icon, $label, $url])
-                    <a href="{{ $url }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-black bg-white border border-gray-300 hover:border-orange-500 hover:text-orange-700 transition">
-                        <x-sidebar-icon :name="$icon" class="h-4 w-4" />
-                        {{ $label }}
-                    </a>
+            {{-- Year to date: the same calendar span in both years, so the % is fair --}}
+            <x-admin.card :title="__('Year to date')" :description="__('admin.dashboard.ytd_hint')" icon="chart">
+                <div class="text-2xl font-bold tabular-nums">{{ $money($yearly['ytd']) }}</div>
+                <p class="mt-1 text-sm text-stone-600">
+                    @if ($yearly['ytd_change'] === null)
+                        {{ __('No donations in the same period last year') }}
+                    @else
+                        <x-admin.change :value="$yearly['ytd_change']" />
+                        {{ __('vs :amount by this date last year', ['amount' => $money($yearly['last_ytd'])]) }}
+                    @endif
+                </p>
+                <div class="mt-4 flex justify-between gap-4 border-t border-stone-200 pt-4 text-sm">
+                    <span class="text-stone-600">{{ __(':year total', ['year' => $fmtYear($yearly['last_year'])]) }}</span>
+                    <span class="font-semibold tabular-nums">{{ $money($yearly['last_year_total']) }}</span>
+                </div>
+            </x-admin.card>
+
+            {{-- 5. Quick actions --}}
+            @include('admin.partials.quick-actions', ['class' => 'lg:col-span-2 xl:col-span-1'])
+        </div>
+    @endif
+
+    @if ($recentPrograms->isNotEmpty())
+        <x-admin.card :title="__('admin.dashboard.programs')" icon="programs">
+            <x-slot name="actions">
+                <a href="{{ route('dashboard.programs.index') }}" class="inline-flex items-center gap-1 rounded text-sm font-semibold text-orange-700 hover:text-orange-800 hover:underline">{{ __('programs.browse') }}<x-icon name="arrow-right" class="h-4 w-4" /></a>
+            </x-slot>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($recentPrograms as $program)
+                    <x-admin.program-item :program="$program" :href="route('dashboard.programs.show', $program)" />
                 @endforeach
             </div>
-        </div>
-    </div>
+        </x-admin.card>
+    @endif
 </x-admin-layout>

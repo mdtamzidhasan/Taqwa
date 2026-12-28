@@ -12,6 +12,8 @@ export default {
     theme: {
         extend: {
             colors: {
+                // Admin page background; the rest of the admin palette is Tailwind's stone + orange.
+                canvas: '#F8F7F5',
                 primary: {
                     50: '#f0f7f3',
                     100: '#dbebe1',

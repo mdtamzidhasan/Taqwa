@@ -1,151 +1,99 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ $application->application_number }}</h1>
-    </x-slot>
+<x-admin-layout :title="$application->application_number" :breadcrumbs="[[__('Membership Applications'), route('admin.member-applications.index')], [$application->application_number]]">
+    @php
+        $date = fn ($value) => \App\Support\LocalizedDate::format($value, pattern: 'j M Y');
 
-    @if (session('status'))
-        <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
-    @endif
+        $personal = [
+            __('Full name') => $application->full_name_en,
+            __('Date of birth') => $date($application->date_of_birth),
+            __('Gender') => $application->gender ? __(ucfirst($application->gender->value)) : '—',
+            __('Occupation') => $application->occupation,
+        ];
+        $contact = [
+            __('Phone') => $application->phone,
+            __('Email') => $application->email,
+            __('Present address') => $application->present_address,
+            __('Permanent address') => $application->permanent_address,
+        ];
+        if ($application->emergency_contact_name) {
+            $contact[__('Emergency contact')] = "{$application->emergency_contact_name} ({$application->emergency_contact_phone})";
+        }
+        $motivation = [__('Reason for joining') => $application->reason_for_joining];
+        if ($application->preferred_contribution_amount) {
+            $motivation[__('Preferred contribution')] = $application->preferred_contribution_amount.' BDT';
+        }
 
-    @if ($errors->any())
-        <x-alert type="error" class="mb-6">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </x-alert>
-    @endif
+        $logStyles = [
+            'approved' => ['check-circle', 'green'],
+            'rejected' => ['x-circle', 'red'],
+            'under_review' => ['clock', 'amber'],
+            'note' => ['chat', 'grey'],
+        ];
+    @endphp
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Applicant Details') }}</h2>
+    <x-admin.page-header :title="$application->full_name_en" :back="route('admin.member-applications.index')" :backLabel="__('Membership Applications')">
+        <x-slot name="media"><x-admin.avatar size="lg" :name="$application->full_name_en" class="hidden sm:inline-flex" /></x-slot>
+        <x-slot name="meta">
+            <x-admin.status :value="$application->status" />
+            <span>{{ $application->application_number }}</span>
+            <x-admin.contact-line icon="calendar">{{ __('Submitted') }} {{ $date($application->submitted_at) }}</x-admin.contact-line>
+        </x-slot>
+    </x-admin.page-header>
 
-                <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-black">{{ __('Full name') }}</dt>
-                        <dd class="text-black">{{ $application->full_name_en }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Phone') }}</dt>
-                        <dd class="text-black">{{ $application->phone }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Email') }}</dt>
-                        <dd class="text-black">{{ $application->email ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Date of birth') }}</dt>
-                        <dd class="text-black">{{ $application->date_of_birth->format('d M, Y') }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Gender') }}</dt>
-                        <dd class="text-black">{{ $application->gender?->value ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Occupation') }}</dt>
-                        <dd class="text-black">{{ $application->occupation }}</dd>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-black">{{ __('Present address') }}</dt>
-                        <dd class="text-black">{{ $application->present_address }}</dd>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-black">{{ __('Permanent address') }}</dt>
-                        <dd class="text-black">{{ $application->permanent_address }}</dd>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-black">{{ __('Reason for joining') }}</dt>
-                        <dd class="text-black">{{ $application->reason_for_joining }}</dd>
-                    </div>
-                    @if ($application->emergency_contact_name)
-                        <div>
-                            <dt class="text-black">{{ __('Emergency contact') }}</dt>
-                            <dd class="text-black">{{ $application->emergency_contact_name }} ({{ $application->emergency_contact_phone }})</dd>
-                        </div>
-                    @endif
-                    @if ($application->preferred_contribution_amount)
-                        <div>
-                            <dt class="text-black">{{ __('Preferred contribution') }}</dt>
-                            <dd class="text-black">{{ $application->preferred_contribution_amount }} BDT</dd>
-                        </div>
-                    @endif
-                </dl>
-            </div>
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div class="min-w-0 space-y-6 lg:col-span-2">
+            <x-admin.card :title="__('admin.applications.personal')" icon="identification"><x-admin.details :items="$personal" /></x-admin.card>
+            <x-admin.card :title="__('admin.applications.contact')" icon="phone"><x-admin.details :items="$contact" /></x-admin.card>
+            <x-admin.card :title="__('admin.applications.motivation')" icon="heart"><x-admin.details :items="$motivation" :columns="1" /></x-admin.card>
 
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Review Log') }}</h2>
-
-                <ul class="mt-4 space-y-3">
-                    @forelse ($application->reviewLogs as $log)
-                        <li class="text-sm border-l-2 border-gray-200 pl-3">
-                            <div class="text-black font-medium">
-                                {{ __(ucfirst(str_replace('_', ' ', $log->action->value))) }}
-                                <span class="text-black font-normal">— {{ $log->reviewedBy?->name }}</span>
-                            </div>
-                            @if ($log->note)
-                                <p class="text-black mt-1">{{ $log->note }}</p>
-                            @endif
-                            <div class="text-xs text-black mt-1">{{ $log->created_at->format('d M, Y H:i') }}</div>
-                        </li>
-                    @empty
-                        <li class="text-sm text-black">{{ __('No review activity yet.') }}</li>
-                    @endforelse
-                </ul>
-            </div>
+            <x-admin.card :title="__('Review Log')" icon="history">
+                <x-admin.timeline :empty="__('No review activity yet.')">
+                    @foreach ($application->reviewLogs as $log)
+                        @php [$icon, $tone] = $logStyles[$log->action->value] ?? ['clock', 'grey']; @endphp
+                        <x-admin.timeline-item :icon="$icon" :tone="$tone" :title="__(ucfirst(str_replace('_', ' ', $log->action->value)))" :by="$log->reviewedBy?->name" :time="$log->created_at">
+                            @if ($log->note)<p class="mt-0.5 whitespace-pre-line break-words text-stone-700">{{ $log->note }}</p>@endif
+                        </x-admin.timeline-item>
+                    @endforeach
+                </x-admin.timeline>
+            </x-admin.card>
         </div>
 
-        <div class="space-y-6">
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Status') }}</h2>
-                <x-badge class="mt-2" :color="match ($application->status->value) { 'approved' => 'green', 'rejected' => 'red', 'under_review' => 'yellow', default => 'sand' }">
-                    {{ __(ucfirst(str_replace('_', ' ', $application->status->value))) }}
-                </x-badge>
-
+        <div class="min-w-0 space-y-6">
+            <x-admin.card :title="__('admin.applications.decision')" icon="scale">
+                <x-admin.status :value="$application->status" />
                 @can('approve', $application)
+                    <p class="mt-3 text-sm text-stone-600">{{ __('admin.applications.decision_hint') }}</p>
                     <div class="mt-4 space-y-2">
                         <form method="POST" action="{{ route('admin.member-applications.approve', $application) }}">
                             @csrf
-                            <x-button type="submit" class="w-full">{{ __('Approve') }}</x-button>
+                            <x-admin.button type="submit" icon="check" class="w-full">{{ __('Approve') }}</x-admin.button>
                         </form>
-
-                        <x-button type="button" variant="danger" class="w-full" x-data @click="$dispatch('open-modal', 'reject-application')">
-                            {{ __('Reject') }}
-                        </x-button>
+                        <x-admin.button variant="danger-outline" icon="close" class="w-full" x-data @click="$dispatch('open-modal', 'reject-application')">{{ __('Reject') }}</x-admin.button>
                     </div>
+                @elseif (in_array($application->status->value, ['approved', 'rejected'], true))
+                    <p class="mt-3 text-sm text-stone-600">{{ __('admin.applications.decided') }}</p>
                 @endcan
-            </div>
+            </x-admin.card>
 
             @can('review', $application)
-                <div class="bg-white border border-gray-200 rounded-xl p-6">
-                    <h2 class="font-semibold text-black">{{ __('Add Internal Note') }}</h2>
-                    <form method="POST" action="{{ route('admin.member-applications.notes.store', $application) }}" class="mt-3 space-y-3">
+                <x-admin.card :title="__('Add Internal Note')" icon="chat">
+                    <form method="POST" action="{{ route('admin.member-applications.notes.store', $application) }}" class="space-y-3">
                         @csrf
-                        <x-textarea name="note" placeholder="{{ __('A note only admins can see') }}" class="block w-full" rows="3" required></x-textarea>
-                        <x-input-error :messages="$errors->get('note')" />
-                        <x-button type="submit" variant="secondary">{{ __('Add Note') }}</x-button>
+                        <x-admin.textarea name="note" rows="3" :label="__('admin.applications.note_label')" :hint="__('A note only admins can see')" :value="old('note')" required />
+                        <x-admin.button type="submit" variant="secondary" icon="plus">{{ __('Add Note') }}</x-admin.button>
                     </form>
-                </div>
+                </x-admin.card>
             @endcan
         </div>
     </div>
 
-    <x-modal name="reject-application" maxWidth="md">
-        <form method="POST" action="{{ route('admin.member-applications.reject', $application) }}" class="p-6">
+    <x-admin.modal name="reject-application" :title="__('Reject Application')" :description="__('A reason is required and will be visible to the applicant.')" :show="$errors->has('rejection_reason')">
+        <form method="POST" action="{{ route('admin.member-applications.reject', $application) }}" class="mt-4">
             @csrf
-            <h2 class="text-lg font-semibold text-black">{{ __('Reject Application') }}</h2>
-            <p class="mt-1 text-sm text-black">{{ __('A reason is required and will be visible to the applicant.') }}</p>
-
-            <div class="mt-4">
-                <x-textarea name="rejection_reason" placeholder="{{ __('Explain why the application is rejected') }}" class="block w-full" rows="4" required></x-textarea>
-                <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
-            </div>
-
-            <div class="mt-6 flex justify-end gap-3">
-                <x-secondary-button x-on:click="$dispatch('close')">{{ __('Cancel') }}</x-secondary-button>
-                <x-button type="submit" variant="danger">{{ __('Reject Application') }}</x-button>
+            <x-admin.textarea name="rejection_reason" rows="4" :label="__('admin.applications.reason_label')" :placeholder="__('Explain why the application is rejected')" :value="old('rejection_reason')" required />
+            <div class="mt-5 flex flex-wrap justify-end gap-2">
+                <x-admin.button variant="secondary" @click="$dispatch('close-modal', 'reject-application')">{{ __('Cancel') }}</x-admin.button>
+                <x-admin.button type="submit" variant="danger">{{ __('Reject Application') }}</x-admin.button>
             </div>
         </form>
-    </x-modal>
+    </x-admin.modal>
 </x-admin-layout>

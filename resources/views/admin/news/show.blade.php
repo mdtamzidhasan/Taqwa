@@ -1,192 +1,137 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ $newsPost->title_en }}</h1>
-    </x-slot>
+<x-admin-layout :title="$newsPost->title_en" :breadcrumbs="[[__('nav.news'), route('admin.news.index')], [$newsPost->title_en]]">
+    @php
+        $date = fn ($value) => $value ? \App\Support\LocalizedDate::format($value, pattern: 'j M Y') : '—';
+        $details = [
+            __('Bangla title') => $newsPost->title_bn,
+            __('Category') => $newsPost->newsCategory?->name_en,
+            __('Author') => $newsPost->author_name,
+            __('Source') => $newsPost->source,
+            __('Event date') => $date($newsPost->event_date),
+            __('Created by') => $newsPost->createdBy?->name,
+        ];
+        $logStyles = [
+            'submitted' => ['send', 'amber'],
+            'approved' => ['check-circle', 'green'],
+            'published' => ['check-circle', 'green'],
+            'rejected' => ['x-circle', 'red'],
+            'archived' => ['archive', 'grey'],
+        ];
+        $user = auth()->user();
+        $hasActions = collect(['submit', 'approve', 'publish', 'archive'])->contains(fn ($ability) => $user->can($ability, $newsPost));
+    @endphp
 
-    @if (session('status'))
-        <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
-    @endif
+    <x-admin.page-header :title="$newsPost->title_en" :back="route('admin.news.index')" :backLabel="__('nav.news')">
+        <x-slot name="meta">
+            <x-admin.status :value="$newsPost->status" />
+            @if ($newsPost->is_featured)<x-admin.badge icon="star">{{ __('Featured') }}</x-admin.badge>@endif
+            <x-admin.contact-line icon="link">{{ $newsPost->slug }}</x-admin.contact-line>
+        </x-slot>
+        <x-slot name="actions">
+            <x-admin.button variant="secondary" icon="external" :href="route('admin.news.preview', $newsPost)" target="_blank" title="{{ __('Preview as visitors will see it') }}">{{ __('admin.news.preview') }}</x-admin.button>
+            @can('update', $newsPost)
+                <x-admin.button variant="secondary" icon="edit" :href="route('admin.news.edit', $newsPost)">{{ __('Edit') }}</x-admin.button>
+            @endcan
+        </x-slot>
+    </x-admin.page-header>
 
-    @if ($errors->any())
-        <x-alert type="error" class="mb-6">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </x-alert>
-    @endif
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 class="font-semibold text-black">{{ __('Story Details') }}</h2>
-                        <p class="text-sm text-black mt-1">{{ $newsPost->slug }}</p>
-                    </div>
-                    @can('update', $newsPost)
-                        <a href="{{ route('admin.news.edit', $newsPost) }}" class="text-sm font-medium text-orange-700 hover:text-orange-800 shrink-0">
-                            {{ __('Edit') }}
-                        </a>
-                    @endcan
-                </div>
-
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div class="min-w-0 space-y-6 lg:col-span-2">
+            <x-admin.card :title="__('Story Details')" icon="news">
                 @if ($newsPost->featured_image)
-                    <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="" class="mt-4 h-40 rounded-lg object-cover">
+                    <img src="{{ asset('storage/'.$newsPost->featured_image) }}" alt="{{ __('admin.news.featured_image') }}" class="mb-5 max-h-72 w-full rounded border border-stone-200 object-cover">
                 @endif
-
-                <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-black">{{ __('Bangla title') }}</dt>
-                        <dd class="text-black">{{ $newsPost->title_bn }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Category') }}</dt>
-                        <dd class="text-black">{{ $newsPost->newsCategory?->name_en ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Author') }}</dt>
-                        <dd class="text-black">{{ $newsPost->author_name ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Source') }}</dt>
-                        <dd class="text-black">{{ $newsPost->source ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Event date') }}</dt>
-                        <dd class="text-black">{{ $newsPost->event_date?->format('d M, Y') ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-black">{{ __('Created by') }}</dt>
-                        <dd class="text-black">{{ $newsPost->createdBy?->name ?? '—' }}</dd>
-                    </div>
-                </dl>
-
+                <x-admin.details :items="$details" />
                 @if ($newsPost->excerpt_en)
-                    <div class="mt-4 text-sm">
-                        <dt class="text-black">{{ __('Excerpt') }}</dt>
-                        <dd class="text-black mt-1">{{ $newsPost->excerpt_en }}</dd>
-                    </div>
+                    <x-admin.details class="mt-4" :columns="1" :items="[__('Excerpt') => $newsPost->excerpt_en]" />
                 @endif
+            </x-admin.card>
 
-                <div class="mt-4">
-                    <a href="{{ route('admin.news.preview', $newsPost) }}" target="_blank" class="text-sm font-medium text-orange-700 hover:text-orange-800">
-                        {{ __('Preview as visitors will see it') }} &rarr;
-                    </a>
-                </div>
-            </div>
+            <x-admin.card :title="__('Review History')" icon="history">
+                <x-admin.timeline :empty="__('No review activity yet.')">
+                    @foreach ($newsPost->reviewLogs as $log)
+                        @php [$icon, $tone] = $logStyles[$log->action->value] ?? ['clock', 'grey']; @endphp
+                        <x-admin.timeline-item :icon="$icon" :tone="$tone" :title="__(ucfirst(str_replace('_', ' ', $log->action->value)))" :by="$log->reviewedBy?->name" :time="$log->created_at">
+                            @if ($log->note)<p class="mt-0.5 whitespace-pre-line break-words text-stone-700">{{ $log->note }}</p>@endif
+                        </x-admin.timeline-item>
+                    @endforeach
+                </x-admin.timeline>
+            </x-admin.card>
 
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Review History') }}</h2>
-
-                <ul class="mt-4 space-y-3">
-                    @forelse ($newsPost->reviewLogs as $log)
-                        <li class="text-sm border-l-2 border-gray-200 pl-3">
-                            <div class="text-black font-medium">
-                                {{ __(ucfirst(str_replace('_', ' ', $log->action->value))) }}
-                                <span class="text-black font-normal">— {{ $log->reviewedBy?->name }}</span>
-                            </div>
-                            @if ($log->note)
-                                <p class="text-black mt-1">{{ $log->note }}</p>
-                            @endif
-                            <div class="text-xs text-black mt-1">{{ $log->created_at->format('d M, Y H:i') }}</div>
-                        </li>
-                    @empty
-                        <li class="text-sm text-black">{{ __('No review activity yet.') }}</li>
-                    @endforelse
-                </ul>
-            </div>
-
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Audit History') }}</h2>
-
-                <ul class="mt-4 space-y-3">
+            <x-admin.card :title="__('Audit History')" icon="audit">
+                <ol class="space-y-4">
                     @forelse ($auditLogs as $log)
-                        <li class="text-sm border-l-2 border-gray-200 pl-3">
-                            <div class="text-black font-medium">
-                                {{ $log->action }}
-                                <span class="text-black font-normal">— {{ $log->user?->name ?? __('System') }}</span>
-                            </div>
-                            <div class="text-xs text-black mt-1">{{ $log->created_at->format('d M, Y H:i') }}</div>
+                        <li>
+                            <x-admin.audit-action :action="$log->action" />
+                            <div class="mt-1 text-xs text-stone-600">{{ $log->user?->name ?? __('System') }} · {{ \App\Support\LocalizedDate::format($log->created_at, pattern: 'j M Y, g:i A') }}</div>
                         </li>
                     @empty
-                        <li class="text-sm text-black">{{ __('No audit activity yet.') }}</li>
+                        <li class="text-stone-600">{{ __('No audit activity yet.') }}</li>
                     @endforelse
-                </ul>
-            </div>
+                </ol>
+            </x-admin.card>
         </div>
 
-        <div class="space-y-6">
-            <div class="bg-white border border-gray-200 rounded-xl p-6">
-                <h2 class="font-semibold text-black">{{ __('Status') }}</h2>
-                <x-badge class="mt-2" :color="match ($newsPost->status->value) { 'published' => 'green', 'rejected' => 'red', 'pending_review' => 'yellow', 'archived' => 'gray', default => 'sand' }">
-                    {{ __(ucfirst(str_replace('_', ' ', $newsPost->status->value))) }}
-                </x-badge>
+        <div class="min-w-0 space-y-6">
+            <x-admin.card :title="__('admin.news.publishing')" icon="send">
+                <x-admin.status :value="$newsPost->status" />
 
                 @if ($newsPost->status->value === 'rejected' && $newsPost->rejection_reason)
-                    <p class="mt-2 text-sm text-black">{{ $newsPost->rejection_reason }}</p>
+                    <p class="mt-3 whitespace-pre-line break-words rounded border border-red-700/25 bg-red-50 px-3 py-2 text-sm">{{ $newsPost->rejection_reason }}</p>
                 @endif
 
                 <div class="mt-4 space-y-2">
                     @can('submit', $newsPost)
                         <form method="POST" action="{{ route('admin.news.submit', $newsPost) }}">
                             @csrf
-                            <x-button type="submit" class="w-full">{{ __('Submit for Review') }}</x-button>
+                            <x-admin.button type="submit" icon="send" class="w-full">{{ __('Submit for Review') }}</x-admin.button>
                         </form>
                     @endcan
 
                     @can('approve', $newsPost)
                         <form method="POST" action="{{ route('admin.news.approve', $newsPost) }}">
                             @csrf
-                            <x-button type="submit" class="w-full">{{ __('Approve & Publish') }}</x-button>
+                            <x-admin.button type="submit" icon="check" class="w-full">{{ __('Approve & Publish') }}</x-admin.button>
                         </form>
-
-                        <x-button type="button" variant="danger" class="w-full" x-data @click="$dispatch('open-modal', 'reject-news-post')">
-                            {{ __('Reject') }}
-                        </x-button>
+                        <x-admin.button variant="danger-outline" icon="close" class="w-full" x-data @click="$dispatch('open-modal', 'reject-news-post')">{{ __('Reject') }}</x-admin.button>
                     @endcan
 
                     @can('publish', $newsPost)
                         <form method="POST" action="{{ route('admin.news.publish', $newsPost) }}">
                             @csrf
-                            <x-button type="submit" class="w-full">{{ __('Publish') }}</x-button>
+                            <x-admin.button type="submit" :variant="$user->can('submit', $newsPost) ? 'secondary' : 'primary'" icon="globe" class="w-full">{{ __('Publish') }}</x-admin.button>
                         </form>
                     @endcan
 
                     @can('archive', $newsPost)
-                        <form method="POST" action="{{ route('admin.news.archive', $newsPost) }}">
+                        <form method="POST" action="{{ route('admin.news.archive', $newsPost) }}"
+                              data-confirm="{{ __('admin.news.archive_confirm') }}" data-confirm-title="{{ __('admin.news.archive_title') }}" data-confirm-button="{{ __('Archive') }}">
                             @csrf
-                            <x-button type="submit" variant="secondary" class="w-full">{{ __('Archive') }}</x-button>
+                            <x-admin.button type="submit" variant="danger-outline" icon="archive" class="w-full">{{ __('Archive') }}</x-admin.button>
                         </form>
                     @endcan
-                </div>
-            </div>
 
-            <div class="bg-white border border-gray-200 rounded-xl p-6 text-sm space-y-2">
-                <h2 class="font-semibold text-black mb-2">{{ __('Timeline') }}</h2>
-                <div class="flex justify-between"><span class="text-black">{{ __('Submitted') }}</span><span class="text-black">{{ $newsPost->submitted_at?->format('d M, Y') ?? '—' }}</span></div>
-                <div class="flex justify-between"><span class="text-black">{{ __('Reviewed') }}</span><span class="text-black">{{ $newsPost->reviewed_at?->format('d M, Y') ?? '—' }}</span></div>
-                <div class="flex justify-between"><span class="text-black">{{ __('Published') }}</span><span class="text-black">{{ $newsPost->published_at?->format('d M, Y') ?? '—' }}</span></div>
-            </div>
+                    @unless ($hasActions)<p class="text-sm text-stone-600">{{ __('admin.news.no_actions') }}</p>@endunless
+                </div>
+            </x-admin.card>
+
+            <x-admin.card :title="__('Timeline')" icon="calendar">
+                <dl class="space-y-3 text-sm">
+                    @foreach ([__('Submitted') => $newsPost->submitted_at, __('Reviewed') => $newsPost->reviewed_at, __('Published') => $newsPost->published_at] as $label => $value)
+                        <div class="flex justify-between gap-4"><dt class="text-stone-600">{{ $label }}</dt><dd class="font-medium">{{ $date($value) }}</dd></div>
+                    @endforeach
+                </dl>
+            </x-admin.card>
         </div>
     </div>
 
-    <x-modal name="reject-news-post" maxWidth="md">
-        <form method="POST" action="{{ route('admin.news.reject', $newsPost) }}" class="p-6">
+    <x-admin.modal name="reject-news-post" :title="__('Reject Story')" :description="__('A reason is required so the author knows what to fix.')" :show="$errors->has('rejection_reason')">
+        <form method="POST" action="{{ route('admin.news.reject', $newsPost) }}" class="mt-4">
             @csrf
-            <h2 class="text-lg font-semibold text-black">{{ __('Reject Story') }}</h2>
-            <p class="mt-1 text-sm text-black">{{ __('A reason is required so the author knows what to fix.') }}</p>
-
-            <div class="mt-4">
-                <x-textarea name="rejection_reason" placeholder="{{ __('Explain what needs to be fixed') }}" class="block w-full" rows="4" required></x-textarea>
-                <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
-            </div>
-
-            <div class="mt-6 flex justify-end gap-3">
-                <x-secondary-button x-on:click="$dispatch('close')">{{ __('Cancel') }}</x-secondary-button>
-                <x-button type="submit" variant="danger">{{ __('Reject Story') }}</x-button>
+            <x-admin.textarea name="rejection_reason" rows="4" :label="__('admin.news.reason_label')" :placeholder="__('Explain what needs to be fixed')" :value="old('rejection_reason')" required />
+            <div class="mt-5 flex flex-wrap justify-end gap-2">
+                <x-admin.button variant="secondary" @click="$dispatch('close-modal', 'reject-news-post')">{{ __('Cancel') }}</x-admin.button>
+                <x-admin.button type="submit" variant="danger">{{ __('Reject Story') }}</x-admin.button>
             </div>
         </form>
-    </x-modal>
+    </x-admin.modal>
 </x-admin-layout>

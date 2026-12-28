@@ -1,78 +1,48 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('Membership Applications') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('Membership Applications')" :breadcrumbs="[[__('Membership Applications')]]">
+    <x-admin.page-header :title="__('Membership Applications')" :description="__('admin.applications.description')" />
 
-    <form method="GET" class="bg-white border border-gray-200 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div class="sm:col-span-2">
-            <x-input-label for="search" :value="__('Search')" />
-            <x-text-input id="search" name="search" class="mt-1 block w-full" :value="request('search')" placeholder="{{ __('Application #, name, phone, email') }}" />
-        </div>
+    <x-admin.filter-bar :action="route('admin.member-applications.index')" :active="request()->filled('search') || request()->filled('status')" :resetLabel="__('Reset')">
+        <x-admin.input name="search" icon="search" wrap="w-full sm:w-auto sm:flex-1 sm:basis-64" :label="__('Search')" :value="request('search')" :placeholder="__('Application #, name, phone, email')" />
+        <x-admin.select name="status" wrap="w-full sm:w-52" :label="__('Status')">
+            <option value="">{{ __('All') }}</option>
+            @foreach (\App\Enums\MemberApplicationStatus::cases() as $status)
+                <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ __(ucfirst(str_replace('_', ' ', $status->value))) }}</option>
+            @endforeach
+        </x-admin.select>
+    </x-admin.filter-bar>
 
-        <div>
-            <x-input-label for="status" :value="__('Status')" />
-            <x-select id="status" name="status" class="mt-1 block w-full">
-                <option value="">{{ __('All') }}</option>
-                @foreach (\App\Enums\MemberApplicationStatus::cases() as $status)
-                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>
-                        {{ __(ucfirst(str_replace('_', ' ', $status->value))) }}
-                    </option>
-                @endforeach
-            </x-select>
-        </div>
-
-        <div class="flex items-end gap-2">
-            <x-button type="submit" variant="secondary">{{ __('Filter') }}</x-button>
-            <a href="{{ route('admin.member-applications.index') }}" class="text-sm text-black hover:text-orange-700">{{ __('Reset') }}</a>
-        </div>
-    </form>
-
-    @if ($applications->isEmpty())
-        <x-empty-state :title="__('No applications found')" :description="__('Try adjusting your filters.')" />
-    @else
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-            <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
-                <thead>
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Application #') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Name') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Phone') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Submitted') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Status') }}</th>
-                        <th class="px-4 py-3"></th>
+    <x-admin.card flush>
+        @if ($applications->isEmpty())
+            <x-admin.empty-state icon="applications" :title="__('No applications found')" :description="__('Try adjusting your filters.')" />
+        @else
+            <x-admin.table :caption="__('admin.applications.list')">
+                <x-slot name="head">
+                    <x-admin.th>{{ __('Application #') }}</x-admin.th>
+                    <x-admin.th>{{ __('Name') }}</x-admin.th>
+                    <x-admin.th>{{ __('Phone') }}</x-admin.th>
+                    <x-admin.th>{{ __('Submitted') }}</x-admin.th>
+                    <x-admin.th>{{ __('Status') }}</x-admin.th>
+                    <x-admin.th align="right"><span class="sr-only">{{ __('admin.actions') }}</span></x-admin.th>
+                </x-slot>
+                @foreach ($applications as $application)
+                    <tr role="row">
+                        <x-admin.td primary class="font-semibold md:whitespace-nowrap">{{ $application->application_number }}</x-admin.td>
+                        <x-admin.td :label="__('Name')">
+                            <div class="flex items-center gap-2.5"><x-admin.avatar size="sm" :name="$application->full_name_en" class="hidden md:inline-flex" /><span class="font-medium">{{ $application->full_name_en }}</span></div>
+                        </x-admin.td>
+                        <x-admin.td :label="__('Phone')"><x-admin.contact-line icon="phone">{{ $application->phone }}</x-admin.contact-line></x-admin.td>
+                        <x-admin.td :label="__('Submitted')" class="text-stone-600">{{ \App\Support\LocalizedDate::format($application->submitted_at, pattern: 'j M Y') }}</x-admin.td>
+                        <x-admin.td :label="__('Status')"><x-admin.status :value="$application->status" /></x-admin.td>
+                        <x-admin.td actions>
+                            <x-admin.row-actions>
+                                <x-admin.button variant="secondary" size="sm" icon="eye" :href="route('admin.member-applications.show', $application)">{{ __('View') }}<span class="sr-only">{{ $application->application_number }}</span></x-admin.button>
+                            </x-admin.row-actions>
+                        </x-admin.td>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach ($applications as $application)
-                        @php
-                            $statusColor = match ($application->status->value) {
-                                'approved' => 'green',
-                                'rejected' => 'red',
-                                'under_review' => 'yellow',
-                                default => 'sand',
-                            };
-                        @endphp
-                        <tr>
-                            <td class="px-4 py-3 font-medium text-black">{{ $application->application_number }}</td>
-                            <td class="px-4 py-3 text-black">{{ $application->full_name_en }}</td>
-                            <td class="px-4 py-3 text-black">{{ $application->phone }}</td>
-                            <td class="px-4 py-3 text-black">{{ $application->submitted_at->format('d M, Y') }}</td>
-                            <td class="px-4 py-3">
-                                <x-badge :color="$statusColor">{{ __(ucfirst(str_replace('_', ' ', $application->status->value))) }}</x-badge>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route('admin.member-applications.show', $application) }}" class="text-orange-700 hover:text-orange-800 font-medium">
-                                    {{ __('View') }}
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </x-admin.table>
+        @endif
+    </x-admin.card>
 
-        <div class="mt-4">
-            {{ $applications->links() }}
-        </div>
-    @endif
+    <x-admin.pagination :paginator="$applications" />
 </x-admin-layout>

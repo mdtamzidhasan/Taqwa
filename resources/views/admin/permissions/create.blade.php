@@ -1,27 +1,19 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('New Permission') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('New Permission')" :breadcrumbs="[[__('Permissions'), route('admin.permissions.index')], [__('New Permission')]]">
+    @php $hint = __('Use the "area.action" format, e.g. "reports.view". New permissions are not attached to any role automatically.'); @endphp
 
-    @if ($errors->any())
-        <x-alert type="error" class="mb-6">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </x-alert>
-    @endif
+    <x-admin.page-header :title="__('New Permission')" :description="__('admin.permissions.create_description')" :back="route('admin.permissions.index')" :backLabel="__('admin.permissions.back')" />
 
-    <form method="POST" action="{{ route('admin.permissions.store') }}" class="space-y-6 max-w-lg">
+    <form method="POST" action="{{ route('admin.permissions.store') }}" class="max-w-2xl">
         @csrf
-
-        <div>
-            <x-input-label for="name" :value="__('Permission name')" />
-            <x-text-input id="name" name="name" class="mt-1 block w-full font-mono" :value="old('name')" placeholder="area.action" required autofocus />
-            <p class="text-xs text-black mt-1">
-                {{ __('Use the "area.action" format, e.g. "reports.view". New permissions are not attached to any role automatically.') }}
-            </p>
-        </div>
-
-        <x-button type="submit">{{ __('Create Permission') }}</x-button>
+        <x-admin.card :title="__('admin.permissions.details')" icon="lock">
+            <x-admin.input name="name" class="font-mono" :label="__('Permission name')" placeholder="area.action" :value="old('name')" required autofocus
+                           :hint="$hint" />
+            <x-slot name="footer">
+                <div class="flex justify-end gap-2">
+                    <x-admin.button variant="ghost" :href="route('admin.permissions.index')">{{ __('Cancel') }}</x-admin.button>
+                    <x-admin.button type="submit" icon="check">{{ __('Create Permission') }}</x-admin.button>
+                </div>
+            </x-slot>
+        </x-admin.card>
     </form>
 </x-admin-layout>

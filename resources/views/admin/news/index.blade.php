@@ -1,115 +1,65 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between w-full">
-            <h1 class="text-lg font-semibold text-black">{{ __('News & Stories') }}</h1>
+<x-admin-layout :title="__('nav.news')" :breadcrumbs="[[__('nav.news')]]">
+    <x-admin.page-header :title="__('News & Stories')" :description="__('admin.news.description')">
+        <x-slot name="actions">
             @can('create', \App\Models\NewsPost::class)
-                <a href="{{ route('admin.news.create') }}">
-                    <x-button>{{ __('New Story') }}</x-button>
-                </a>
+                <x-admin.button icon="plus" :href="route('admin.news.create')">{{ __('New Story') }}</x-admin.button>
             @endcan
-        </div>
-    </x-slot>
+        </x-slot>
+    </x-admin.page-header>
 
-    @if (session('status'))
-        <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
-    @endif
+    <x-admin.filter-bar :action="route('admin.news.index')" :active="collect(['search', 'status', 'author', 'from', 'to'])->contains(fn ($key) => request()->filled($key))" :resetLabel="__('Reset')">
+        <x-admin.input name="search" icon="search" wrap="w-full sm:w-auto sm:flex-1 sm:basis-52" :label="__('Search')" :value="request('search')" :placeholder="__('Title or slug')" />
+        <x-admin.select name="status" wrap="w-full sm:w-40" :label="__('Status')">
+            <option value="">{{ __('All') }}</option>
+            @foreach (\App\Enums\ContentStatus::cases() as $status)
+                <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ __(ucfirst(str_replace('_', ' ', $status->value))) }}</option>
+            @endforeach
+        </x-admin.select>
+        <x-admin.select name="author" wrap="w-full sm:w-44" :label="__('Author')">
+            <option value="">{{ __('All') }}</option>
+            @foreach ($authors as $author)
+                <option value="{{ $author->id }}" @selected((string) request('author') === (string) $author->id)>{{ $author->name }}</option>
+            @endforeach
+        </x-admin.select>
+        <x-admin.input name="from" type="date" wrap="w-full sm:w-40" :label="__('admin.news.from')" :value="request('from')" />
+        <x-admin.input name="to" type="date" wrap="w-full sm:w-40" :label="__('admin.news.to')" :value="request('to')" />
+    </x-admin.filter-bar>
 
-    <form method="GET" class="bg-white border border-gray-200 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-6 gap-4">
-        <div class="sm:col-span-2">
-            <x-input-label for="search" :value="__('Search')" />
-            <x-text-input id="search" name="search" class="mt-1 block w-full" :value="request('search')" placeholder="{{ __('Title or slug') }}" />
-        </div>
-
-        <div>
-            <x-input-label for="status" :value="__('Status')" />
-            <x-select id="status" name="status" class="mt-1 block w-full">
-                <option value="">{{ __('All') }}</option>
-                @foreach (\App\Enums\ContentStatus::cases() as $status)
-                    <option value="{{ $status->value }}" @selected(request('status') === $status->value)>
-                        {{ __(ucfirst(str_replace('_', ' ', $status->value))) }}
-                    </option>
-                @endforeach
-            </x-select>
-        </div>
-
-        <div>
-            <x-input-label for="author" :value="__('Author')" />
-            <x-select id="author" name="author" class="mt-1 block w-full">
-                <option value="">{{ __('All') }}</option>
-                @foreach ($authors as $author)
-                    <option value="{{ $author->id }}" @selected((string) request('author') === (string) $author->id)>{{ $author->name }}</option>
-                @endforeach
-            </x-select>
-        </div>
-
-        <div>
-            <x-input-label for="from" :value="__('From')" />
-            <x-text-input id="from" type="date" name="from" class="mt-1 block w-full" :value="request('from')" />
-        </div>
-
-        <div class="flex items-end gap-2">
-            <x-input-label for="to" :value="__('To')" class="sr-only" />
-            <x-text-input id="to" type="date" name="to" class="mt-1 block w-full" :value="request('to')" />
-        </div>
-
-        <div class="sm:col-span-6 flex items-center gap-2">
-            <x-button type="submit" variant="secondary">{{ __('Filter') }}</x-button>
-            <a href="{{ route('admin.news.index') }}" class="text-sm text-black hover:text-orange-700">{{ __('Reset') }}</a>
-        </div>
-    </form>
-
-    @if ($newsPosts->isEmpty())
-        <x-empty-state :title="__('No stories found')" :description="__('Try adjusting your filters.')" />
-    @else
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
-            <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
-                <thead>
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Title') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Category') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Author') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Updated') }}</th>
-                        <th class="px-4 py-3 text-left font-medium text-black">{{ __('Status') }}</th>
-                        <th class="px-4 py-3"></th>
+    <x-admin.card flush>
+        @if ($newsPosts->isEmpty())
+            <x-admin.empty-state icon="news" :title="__('No stories found')" :description="__('Try adjusting your filters.')" />
+        @else
+            <x-admin.table :caption="__('admin.news.list')">
+                <x-slot name="head">
+                    <x-admin.th>{{ __('Title') }}</x-admin.th>
+                    <x-admin.th>{{ __('Category') }}</x-admin.th>
+                    <x-admin.th>{{ __('Author') }}</x-admin.th>
+                    <x-admin.th>{{ __('Updated') }}</x-admin.th>
+                    <x-admin.th>{{ __('Status') }}</x-admin.th>
+                    <x-admin.th align="right"><span class="sr-only">{{ __('admin.actions') }}</span></x-admin.th>
+                </x-slot>
+                @foreach ($newsPosts as $newsPost)
+                    <tr role="row">
+                        <x-admin.td primary>
+                            <div>
+                                <span class="font-semibold">{{ $newsPost->title_en }}</span>
+                                @if ($newsPost->is_featured)<x-admin.badge icon="star" class="ms-1">{{ __('Featured') }}</x-admin.badge>@endif
+                            </div>
+                        </x-admin.td>
+                        <x-admin.td :label="__('Category')">{{ $newsPost->newsCategory?->name_en ?? '—' }}</x-admin.td>
+                        <x-admin.td :label="__('Author')">{{ $newsPost->createdBy?->name ?? '—' }}</x-admin.td>
+                        <x-admin.td :label="__('Updated')" class="text-stone-600">{{ \App\Support\LocalizedDate::format($newsPost->updated_at, pattern: 'j M Y') }}</x-admin.td>
+                        <x-admin.td :label="__('Status')"><x-admin.status :value="$newsPost->status" /></x-admin.td>
+                        <x-admin.td actions>
+                            <x-admin.row-actions>
+                                <x-admin.button variant="secondary" size="sm" icon="eye" :href="route('admin.news.show', $newsPost)">{{ __('View') }}<span class="sr-only">{{ $newsPost->title_en }}</span></x-admin.button>
+                            </x-admin.row-actions>
+                        </x-admin.td>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach ($newsPosts as $newsPost)
-                        @php
-                            $statusColor = match ($newsPost->status->value) {
-                                'published' => 'green',
-                                'rejected' => 'red',
-                                'pending_review' => 'yellow',
-                                'archived' => 'gray',
-                                default => 'sand',
-                            };
-                        @endphp
-                        <tr>
-                            <td class="px-4 py-3 font-medium text-black">
-                                {{ $newsPost->title_en }}
-                                @if ($newsPost->is_featured)
-                                    <x-badge color="yellow" class="ms-1">{{ __('Featured') }}</x-badge>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-black">{{ $newsPost->newsCategory?->name_en ?? '—' }}</td>
-                            <td class="px-4 py-3 text-black">{{ $newsPost->createdBy?->name ?? '—' }}</td>
-                            <td class="px-4 py-3 text-black">{{ $newsPost->updated_at->format('d M, Y') }}</td>
-                            <td class="px-4 py-3">
-                                <x-badge :color="$statusColor">{{ __(ucfirst(str_replace('_', ' ', $newsPost->status->value))) }}</x-badge>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route('admin.news.show', $newsPost) }}" class="text-orange-700 hover:text-orange-800 font-medium">
-                                    {{ __('View') }}
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </x-admin.table>
+        @endif
+    </x-admin.card>
 
-        <div class="mt-4">
-            {{ $newsPosts->links() }}
-        </div>
-    @endif
+    <x-admin.pagination :paginator="$newsPosts" />
 </x-admin-layout>

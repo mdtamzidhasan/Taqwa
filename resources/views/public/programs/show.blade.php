@@ -1,10 +1,10 @@
-<x-dynamic-component :component="$isDashboard ? 'app-layout' : 'public-layout'" :title="$program->trans('title')" :description="$program->trans('excerpt')">
+@if ($isDashboard)
+@include('dashboard.programs.show')
+@else
+<x-public-layout :title="$program->trans('title')" :description="$program->trans('excerpt')">
 
-@if($isDashboard)<x-slot name="header"><h1 class="text-lg font-semibold">{{ __('nav.programs') }}</h1></x-slot>
-@endif
-    @php $indexRoute = $isDashboard ? 'dashboard.programs.index' : 'programs.index'; $detailRoute = $isDashboard ? 'dashboard.programs.show' : 'programs.show'; @endphp
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <a href="{{ route($indexRoute) }}" class="text-sm font-semibold text-orange-700">&larr; {{ __('nav.programs') }}</a>
+        <a href="{{ route('programs.index') }}" class="text-sm font-semibold text-orange-700">&larr; {{ __('nav.programs') }}</a>
         <div class="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
             <article class="lg:col-span-2">
 
@@ -32,8 +32,9 @@
         </div>
 
 @if($related->isNotEmpty())<section class="mt-14"><h2 class="text-xl font-bold">{{ __('public.programs.related') }}</h2><div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
-@foreach($related as $item)<x-program-card :program="$item" :detail-route="$detailRoute" />
+@foreach($related as $item)<x-program-card :program="$item" />
 @endforeach</div></section>
 @endif
     </div>
-</x-dynamic-component>
+</x-public-layout>
+@endif

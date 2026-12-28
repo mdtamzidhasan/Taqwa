@@ -1,29 +1,63 @@
-<x-admin-layout>
-    <x-slot name="header"><h1 class="text-lg font-semibold">{{ __('programs.manage') }}</h1></x-slot>
-    <div class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4"><h2 class="text-2xl font-bold">{{ __('nav.programs') }}</h2><div class="flex gap-3">
-@can('category.manage')<a href="{{ route('admin.program-categories.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold">{{ __('programs.categories') }}</a>
-@endcan
-@can('program.create')<a href="{{ route('admin.programs.create') }}" class="rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white">{{ __('programs.create') }}</a>
-@endcan</div></div>
+<x-admin-layout :title="__('nav.programs')" :breadcrumbs="[[__('nav.programs')]]">
+    <x-admin.page-header :title="__('programs.manage')" :description="__('admin.programs.description')">
+        <x-slot name="actions">
+            @can('category.manage')
+                <x-admin.button variant="secondary" icon="tag" :href="route('admin.program-categories.index')">{{ __('programs.categories') }}</x-admin.button>
+            @endcan
+            @can('program.create')
+                <x-admin.button icon="plus" :href="route('admin.programs.create')">{{ __('programs.create') }}</x-admin.button>
+            @endcan
+        </x-slot>
+    </x-admin.page-header>
 
-@if(session('status'))<x-alert type="success">{{ session('status') }}</x-alert>
-@endif
-        <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white"><table class="w-full text-left text-sm"><thead><tr class="border-b"><th class="p-4">{{ __('programs.title_en') }}</th><th class="p-4">{{ __('programs.category') }}</th><th class="p-4">{{ __('programs.status') }}</th><th class="p-4">{{ __('Details') }}</th></tr></thead><tbody>
+    <x-admin.card flush>
+        @if ($programs->isEmpty())
+            <x-admin.empty-state icon="programs" :title="__('programs.no_programs')" />
+        @else
+            <x-admin.table :caption="__('nav.programs')">
+                <x-slot name="head">
+                    <x-admin.th>{{ __('programs.title_en') }}</x-admin.th>
+                    <x-admin.th>{{ __('programs.category') }}</x-admin.th>
+                    <x-admin.th>{{ __('programs.status') }}</x-admin.th>
+                    <x-admin.th align="right"><span class="sr-only">{{ __('admin.actions') }}</span></x-admin.th>
+                </x-slot>
+                @foreach ($programs as $program)
+                    @php $status = $program->status->value; @endphp
+                    <tr role="row">
+                        <x-admin.td primary>
+                            <div>
+                                <div class="font-semibold">{{ $program->title_en }}</div>
+                                <div class="mt-0.5 text-xs text-stone-600">{{ $program->title_bn }}</div>
+                            </div>
+                        </x-admin.td>
+                        <x-admin.td :label="__('programs.category')">{{ $program->programCategory?->trans('name') ?? '—' }}</x-admin.td>
+                        <x-admin.td :label="__('programs.status')"><x-admin.status :value="$status" /></x-admin.td>
+                        <x-admin.td actions>
+                            <x-admin.row-actions :name="$program->title_en">
+                                @can('program.update')
+                                    <x-admin.button variant="secondary" size="sm" icon="edit" :href="route('admin.programs.edit', $program)">{{ __('Edit') }}<span class="sr-only">{{ $program->title_en }}</span></x-admin.button>
+                                @endcan
+                                <x-slot name="menu">
+                                    @if ($status === 'published')
+                                        <x-admin.dropdown-item icon="eye" :href="route('programs.show', $program)">{{ __('programs.details') }}</x-admin.dropdown-item>
+                                    @endif
+                                    @can('program.archive')
+                                        @if ($status !== 'archived')
+                                            <form method="POST" action="{{ route('admin.programs.archive', $program) }}"
+                                                  data-confirm="{{ __('programs.archive_confirm') }}" data-confirm-title="{{ __('admin.programs.archive_title') }}" data-confirm-button="{{ __('programs.archive') }}">
+                                                @csrf
+                                                <x-admin.dropdown-item icon="archive" danger>{{ __('programs.archive') }}</x-admin.dropdown-item>
+                                            </form>
+                                        @endif
+                                    @endcan
+                                </x-slot>
+                            </x-admin.row-actions>
+                        </x-admin.td>
+                    </tr>
+                @endforeach
+            </x-admin.table>
+        @endif
+    </x-admin.card>
 
-@forelse($programs as $program)<tr class="border-b"><td class="p-4"><div class="font-semibold">{{ $program->title_en }}</div><div class="mt-1 text-gray-600">{{ $program->title_bn }}</div></td><td class="p-4">{{ $program->programCategory?->trans('name') ?? '—' }}</td><td class="p-4">{{ __('programs.'.($program->status->value === 'archived' ? 'archived_status' : $program->status->value)) }}</td><td class="p-4"><div class="flex flex-wrap items-center gap-3">
-@can('program.update')<a href="{{ route('admin.programs.edit', $program) }}" class="font-semibold text-orange-700">{{ __('programs.edit') }}</a>
-@endcan
-@if($program->status->value === 'published')<a href="{{ route('programs.show', $program) }}" class="underline">{{ __('programs.details') }}</a>
-@endif
-@can('program.archive')
-@if($program->status->value !== 'archived')<form method="POST" action="{{ route('admin.programs.archive', $program) }}" x-data @submit="if (!confirm(@js(__('programs.archive_confirm')))) $event.preventDefault()">
-@csrf<button type="submit" class="text-red-700 underline">{{ __('programs.archive') }}</button></form>
-@endif
-@endcan</div></td></tr>
-
-@empty<tr><td colspan="4" class="p-8 text-center">{{ __('programs.no_programs') }}</td></tr>
-@endforelse
-        </tbody></table></div>{{ $programs->links() }}
-    </div>
+    <x-admin.pagination :paginator="$programs" />
 </x-admin-layout>

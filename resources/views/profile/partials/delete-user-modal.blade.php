@@ -1,38 +1,15 @@
-<x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-    <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+<x-admin.modal name="confirm-user-deletion" icon="trash" :show="$errors->userDeletion->isNotEmpty()"
+               :title="__('Are you sure you want to delete your account?')"
+               :description="__('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.')">
+    <form method="post" action="{{ route('profile.destroy') }}" class="mt-4">
         @csrf
         @method('delete')
 
-        <h2 class="text-lg font-medium text-black">
-            {{ __('Are you sure you want to delete your account?') }}
-        </h2>
+        <x-admin.input id="delete_password" name="password" type="password" bag="userDeletion" :label="__('Password')" autocomplete="current-password" />
 
-        <p class="mt-1 text-sm text-black">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-        </p>
-
-        <div class="mt-6">
-            <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-            <x-text-input
-                id="password"
-                name="password"
-                type="password"
-                class="mt-1 block w-3/4"
-                placeholder="{{ __('Password') }}"
-            />
-
-            <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
-        </div>
-
-        <div class="mt-6 flex justify-end">
-            <x-secondary-button x-on:click="$dispatch('close')">
-                {{ __('Cancel') }}
-            </x-secondary-button>
-
-            <x-danger-button class="ms-3">
-                {{ __('Delete Account') }}
-            </x-danger-button>
+        <div class="mt-5 flex flex-wrap justify-end gap-2">
+            <x-admin.button variant="secondary" @click="$dispatch('close-modal', 'confirm-user-deletion')">{{ __('Cancel') }}</x-admin.button>
+            <x-admin.button type="submit" variant="danger">{{ __('Delete Account') }}</x-admin.button>
         </div>
     </form>
-</x-modal>
+</x-admin.modal>

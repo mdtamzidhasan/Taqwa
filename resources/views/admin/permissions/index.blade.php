@@ -1,67 +1,39 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('Permissions') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('Permissions')" :breadcrumbs="[[__('Permissions')]]">
+    @php
+        $cards = collect($groups)->map(fn ($names) => $permissions->whereIn('name', $names));
+        $ungrouped = $permissions->whereNotIn('name', collect($groups)->flatten()->all());
+        if ($ungrouped->isNotEmpty()) { $cards['Custom'] = $ungrouped; }
+    @endphp
 
-    @if (session('status'))
-        <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
-    @endif
+    <x-admin.page-header :title="__('Permissions')" :description="__('admin.permissions.description')">
+        <x-slot name="actions">
+            @can('create', \Spatie\Permission\Models\Permission::class)
+                <x-admin.button icon="plus" :href="route('admin.permissions.create')">{{ __('New Permission') }}</x-admin.button>
+            @endcan
+        </x-slot>
+    </x-admin.page-header>
 
-    <div class="flex justify-end mb-4">
-        @can('create', \Spatie\Permission\Models\Permission::class)
-            <a href="{{ route('admin.permissions.create') }}">
-                <x-button type="button">{{ __('New Permission') }}</x-button>
-            </a>
-        @endcan
-    </div>
-
-    <div class="space-y-6">
-        @foreach ($groups as $groupName => $permissionNames)
-            <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                <div class="data-table-title px-4 py-3 text-sm">{{ $groupName }}</div>
-                <table class="data-table min-w-full divide-y divide-gray-100 text-sm">
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach ($permissions->whereIn('name', $permissionNames) as $permission)
-                            <tr>
-                                <td class="px-4 py-3 font-mono text-black">
-                                    {{ $permission->name }}
-                                    @if (in_array($permission->name, $protected, true))
-                                        <x-badge color="yellow" class="ml-1">{{ __('System') }}</x-badge>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-black">{{ __(':count roles', ['count' => $permission->roles_count]) }}</td>
-                                <td class="px-4 py-3 text-right">
-                                    @can('update', $permission)
-                                        <a href="{{ route('admin.permissions.edit', $permission) }}" class="text-orange-700 hover:text-orange-800 font-medium">{{ __('Edit') }}</a>
-                                    @endcan
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        @foreach ($cards as $groupName => $items)
+            <x-admin.card :title="__($groupName)" flush>
+                <x-slot name="actions"><x-admin.badge>{{ trans_choice('admin.permissions.count', $items->count(), ['count' => $items->count()]) }}</x-admin.badge></x-slot>
+                <ul class="divide-y divide-stone-200">
+                    @foreach ($items as $permission)
+                        @php $isSystem = in_array($permission->name, $protected, true); @endphp
+                        <li class="flex items-center gap-3 px-5 py-2.5 hover:bg-stone-50">
+                            <x-icon :name="$isSystem ? 'lock' : 'key'" class="h-4 w-4 text-stone-500" />
+                            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                                <span class="break-all font-mono text-xs font-medium">{{ $permission->name }}</span>
+                                @if ($isSystem)<x-admin.badge>{{ __('System') }}</x-admin.badge>@endif
+                            </div>
+                            <span class="whitespace-nowrap text-xs text-stone-600">{{ trans_choice('admin.permissions.roles_count', $permission->roles_count, ['count' => $permission->roles_count]) }}</span>
+                            @can('update', $permission)
+                                <x-admin.button variant="ghost" size="sm" icon="edit" :href="route('admin.permissions.edit', $permission)" :label="__('admin.edit_for', ['name' => $permission->name])" data-tip="{{ __('Edit') }}" />
+                            @endcan
+                        </li>
+                    @endforeach
+                </ul>
+            </x-admin.card>
         @endforeach
-
-        @php $ungrouped = $permissions->whereNotIn('name', collect($groups)->flatten()->all()); @endphp
-        @if ($ungrouped->isNotEmpty())
-            <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                <div class="data-table-title px-4 py-3 text-sm">{{ __('Custom') }}</div>
-                <table class="data-table min-w-full divide-y divide-gray-100 text-sm">
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach ($ungrouped as $permission)
-                            <tr>
-                                <td class="px-4 py-3 font-mono text-black">{{ $permission->name }}</td>
-                                <td class="px-4 py-3 text-black">{{ __(':count roles', ['count' => $permission->roles_count]) }}</td>
-                                <td class="px-4 py-3 text-right">
-                                    @can('update', $permission)
-                                        <a href="{{ route('admin.permissions.edit', $permission) }}" class="text-orange-700 hover:text-orange-800 font-medium">{{ __('Edit') }}</a>
-                                    @endcan
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
     </div>
 </x-admin-layout>

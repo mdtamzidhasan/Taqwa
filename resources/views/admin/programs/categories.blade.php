@@ -1,93 +1,62 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold">{{ __('programs.categories') }}</h1>
-    </x-slot>
+<x-admin-layout :title="__('programs.categories')" :breadcrumbs="[[__('nav.programs'), route('admin.programs.index')], [__('programs.categories')]]">
+    <x-admin.page-header :title="__('programs.categories')" :description="__('admin.categories.description')" :back="route('admin.programs.index')" :backLabel="__('nav.programs')" />
 
-    <div class="max-w-7xl space-y-6">
-        <a href="{{ route('admin.programs.index') }}" class="font-semibold text-orange-700">&larr; {{ __('nav.programs') }}</a>
+    <x-admin.card :title="__('programs.new_category')" icon="plus">
+        <form method="POST" action="{{ route('admin.program-categories.store') }}" class="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_160px_auto]">
+            @csrf
+            <x-admin.input id="new_name_en" name="name_en" :label="__('programs.name_en')" :value="old('name_en')" maxlength="180" required />
+            <x-admin.input id="new_name_bn" name="name_bn" :label="__('programs.name_bn')" :value="old('name_bn')" maxlength="180" required />
+            <x-admin.input id="new_sort_order" name="sort_order" type="number" min="0" max="100000" :label="__('programs.sort_order')" :hint="__('admin.categories.order_hint')" :value="old('sort_order', 0)" required />
+            <x-admin.button type="submit" icon="plus" class="md:mt-[26px]">{{ __('programs.save_category') }}</x-admin.button>
+        </form>
+    </x-admin.card>
 
-        @if(session('status'))
-            <x-alert type="success">{{ session('status') }}</x-alert>
-        @endif
-        @if($errors->any())
-            <x-alert type="error">
-                <ul class="list-inside list-disc">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </x-alert>
-        @endif
-
-        <section class="rounded-xl border border-orange-300 bg-white p-6">
-            <h2 class="mb-4 text-lg font-bold">{{ __('programs.new_category') }}</h2>
-            <form method="POST" action="{{ route('admin.program-categories.store') }}" class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @csrf
-                <div>
-                    <x-input-label for="new_name_en" :value="__('programs.name_en')" />
-                    <x-text-input id="new_name_en" name="name_en" :value="old('name_en')" class="mt-1 w-full" maxlength="180" required />
-                </div>
-                <div>
-                    <x-input-label for="new_name_bn" :value="__('programs.name_bn')" />
-                    <x-text-input id="new_name_bn" name="name_bn" :value="old('name_bn')" class="mt-1 w-full" maxlength="180" required />
-                </div>
-                <div>
-                    <x-input-label for="new_sort_order" :value="__('programs.sort_order')" />
-                    <x-text-input id="new_sort_order" name="sort_order" type="number" min="0" max="100000" :value="old('sort_order', 0)" class="mt-1 w-full" required />
-                </div>
-                <x-primary-button>{{ __('programs.save_category') }}</x-primary-button>
-            </form>
-        </section>
-
-        <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-            <table class="data-table min-w-full divide-y divide-gray-200 text-left text-sm">
-                <caption class="sr-only">{{ __('programs.categories') }}</caption>
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th scope="col" class="px-5 py-4 font-semibold">{{ __('programs.name_en') }}</th>
-                        <th scope="col" class="px-5 py-4 font-semibold">{{ __('programs.name_bn') }}</th>
-                        <th scope="col" class="px-5 py-4 font-semibold">{{ __('programs.sort_order') }}</th>
-                        <th scope="col" class="px-5 py-4 text-center font-semibold">{{ __('nav.programs') }}</th>
-                        <th scope="col" class="px-5 py-4 font-semibold">{{ __('programs.actions') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($categories as $category)
-                        <tr class="align-middle">
-                            <td class="min-w-[200px] px-5 py-4">
-                                <label for="category_en_{{ $category->id }}" class="sr-only">{{ __('programs.name_en') }}</label>
-                                <x-text-input :id="'category_en_'.$category->id" :form="'category-update-'.$category->id" name="name_en" :value="$category->name_en" class="w-full" maxlength="180" required />
-                            </td>
-                            <td class="min-w-[200px] px-5 py-4">
-                                <label for="category_bn_{{ $category->id }}" class="sr-only">{{ __('programs.name_bn') }}</label>
-                                <x-text-input :id="'category_bn_'.$category->id" :form="'category-update-'.$category->id" name="name_bn" :value="$category->name_bn" class="w-full" maxlength="180" required />
-                            </td>
-                            <td class="px-5 py-4">
-                                <label for="category_sort_{{ $category->id }}" class="sr-only">{{ __('programs.sort_order') }}</label>
-                                <x-text-input :id="'category_sort_'.$category->id" :form="'category-update-'.$category->id" name="sort_order" type="number" min="0" max="100000" :value="$category->sort_order" class="w-24" required />
-                            </td>
-                            <td class="px-5 py-4 text-center font-semibold">{{ $category->programs_count }}</td>
-                            <td class="px-5 py-4">
-                                <div class="flex items-center gap-4 whitespace-nowrap">
-                                    <form id="category-update-{{ $category->id }}" method="POST" action="{{ route('admin.program-categories.update', $category) }}">
-                                        @csrf
-                                        @method('PUT')
-                                        <x-primary-button>{{ __('programs.save_category') }}</x-primary-button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.program-categories.destroy', $category) }}" x-data @submit="if (!confirm(@js(__('programs.delete_category_confirm')))) $event.preventDefault()">
+    <x-admin.card flush>
+        @if ($categories->isEmpty())
+            <x-admin.empty-state icon="tag" :title="__('programs.category_empty')" />
+        @else
+            <x-admin.table :caption="__('programs.categories')">
+                <x-slot name="head">
+                    <x-admin.th>{{ __('programs.name_en') }}</x-admin.th>
+                    <x-admin.th>{{ __('programs.name_bn') }}</x-admin.th>
+                    <x-admin.th>{{ __('programs.sort_order') }}</x-admin.th>
+                    <x-admin.th align="right">{{ __('nav.programs') }}</x-admin.th>
+                    <x-admin.th align="right">{{ __('programs.actions') }}</x-admin.th>
+                </x-slot>
+                @foreach ($categories as $category)
+                    @php $formId = 'category-update-'.$category->id; @endphp
+                    <tr role="row">
+                        @foreach (['en', 'bn'] as $locale)
+                            <x-admin.td field :label="__('programs.name_'.$locale)" class="md:w-[32%]">
+                                <input id="category_{{ $locale }}_{{ $category->id }}" form="{{ $formId }}" name="name_{{ $locale }}" value="{{ $category->{'name_'.$locale} }}" aria-label="{{ __('programs.name_'.$locale) }}" class="adm-control" maxlength="180" required>
+                            </x-admin.td>
+                        @endforeach
+                        <x-admin.td field :label="__('programs.sort_order')">
+                            <input id="category_sort_{{ $category->id }}" form="{{ $formId }}" name="sort_order" type="number" min="0" max="100000" value="{{ $category->sort_order }}" aria-label="{{ __('programs.sort_order') }}" class="adm-control md:w-24" required>
+                        </x-admin.td>
+                        <x-admin.td :label="__('nav.programs')" align="right" class="font-semibold">{{ $category->programs_count }}</x-admin.td>
+                        <x-admin.td actions>
+                            <x-admin.row-actions :name="$category->name_en">
+                                <form id="{{ $formId }}" method="POST" action="{{ route('admin.program-categories.update', $category) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <x-admin.button type="submit" variant="secondary" size="sm" icon="check">{{ __('admin.categories.save_short') }}<span class="sr-only">{{ $category->name_en }}</span></x-admin.button>
+                                </form>
+                                <x-slot name="menu">
+                                    <form method="POST" action="{{ route('admin.program-categories.destroy', $category) }}"
+                                          data-confirm="{{ __('programs.delete_category_confirm') }}" data-confirm-title="{{ __('admin.categories.delete_title') }}" data-confirm-button="{{ __('programs.delete') }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="font-semibold text-red-700 underline" type="submit">{{ __('programs.delete') }}</button>
+                                        <x-admin.dropdown-item icon="trash" danger>{{ __('programs.delete') }}</x-admin.dropdown-item>
                                     </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-gray-600">{{ __('programs.category_empty') }}</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        {{ $categories->links() }}
-    </div>
+                                </x-slot>
+                            </x-admin.row-actions>
+                        </x-admin.td>
+                    </tr>
+                @endforeach
+            </x-admin.table>
+        @endif
+    </x-admin.card>
+
+    <x-admin.pagination :paginator="$categories" />
 </x-admin-layout>

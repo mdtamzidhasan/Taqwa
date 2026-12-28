@@ -1,13 +1,8 @@
-<x-admin-layout>
-    <x-slot name="header">
-        <h1 class="text-lg font-semibold text-black">{{ __('Donation') }} {{ $donation->donation_number }}</h1>
-    </x-slot>
-
+<x-admin-layout :title="$donation->donation_number" :breadcrumbs="[[__('Donation History'), route('admin.donations.index')], [$donation->donation_number]]">
     @php
-        $statusColors = ['paid' => 'green', 'pending' => 'yellow', 'failed' => 'red', 'cancelled' => 'gray', 'refunded' => 'gray'];
-        $txColors = ['completed' => 'green', 'pending' => 'yellow', 'initiated' => 'yellow', 'failed' => 'red', 'cancelled' => 'gray'];
         $completed = $transactions->first(fn ($tx) => $tx->status->value === 'completed');
         $dateTime = fn ($value) => $value ? \App\Support\LocalizedDate::format($value, pattern: 'j F, Y, g:i A') : '—';
+        $isPaid = $donation->status->value === 'paid';
 
         $details = [
             __('Donation no.') => $donation->donation_number,
@@ -29,105 +24,87 @@
             __('Address') => $donation->donor_address ?: '—',
             __('Message') => $donation->donor_message ?: '—',
         ];
+
+        $previous = url()->previous();
+        $back = $previous !== url()->current() && str_contains($previous, route('admin.donations.index')) ? $previous : route('admin.donations.index');
     @endphp
 
-    <div class="print:hidden mb-4">
-        <a href="{{ url()->previous() !== url()->current() && str_contains(url()->previous(), route('admin.donations.index')) ? url()->previous() : route('admin.donations.index') }}"
-           class="text-sm font-medium text-black hover:text-orange-700">&larr; {{ __('Back to donation history') }}</a>
-    </div>
+    <x-admin.page-header :title="\App\Support\Money::format($donation->amount)" :back="$back" :backLabel="__('Back to donation history')">
+        <x-slot name="meta">
+            <x-admin.status :value="$donation->status" />
+            <span>{{ __('Donation') }} {{ $donation->donation_number }}</span>
+        </x-slot>
+        @if ($isPaid)
+            <x-slot name="actions">
+                <x-admin.button icon="printer" onclick="window.print()">{{ __('public.donations.print_receipt') }}</x-admin.button>
+            </x-slot>
+        @endif
+    </x-admin.page-header>
 
-    <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-5">
         {{-- Details (screen only) --}}
-        <div class="print:hidden xl:col-span-3 space-y-6">
-            <div class="bg-white rounded-xl border border-gray-200">
-                <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-                    <h2 class="text-base font-bold text-black">{{ __('Donation details') }}</h2>
-                    <x-badge :color="$statusColors[$donation->status->value] ?? 'gray'">{{ __(ucfirst($donation->status->value)) }}</x-badge>
-                </div>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 p-6 text-sm">
-                    @foreach ($details as $label => $value)
-                        <div>
-                            <dt class="font-semibold text-black">{{ $label }}</dt>
-                            <dd class="mt-1 text-black break-words">{{ $value }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </div>
+        <div class="min-w-0 space-y-6 print:hidden xl:col-span-3">
+            <x-admin.card :title="__('Donation details')" icon="donations">
+                <x-admin.details :items="$details" />
+            </x-admin.card>
 
-            <div class="bg-white rounded-xl border border-gray-200">
-                <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-                    <h2 class="text-base font-bold text-black">{{ __('Donor') }}</h2>
+            <x-admin.card :title="__('Donor')" icon="user">
+                <x-slot name="actions">
                     @if ($donation->user)
                         @can('view', $donation->user)
-                            <a href="{{ route('admin.users.show', $donation->user) }}" class="text-sm font-medium text-orange-700 hover:text-orange-800">{{ __('View member profile') }} &rarr;</a>
+                            <a href="{{ route('admin.users.show', $donation->user) }}" class="inline-flex items-center gap-1 rounded text-sm font-semibold text-orange-700 hover:text-orange-800 hover:underline">{{ __('View member profile') }}<x-icon name="arrow-right" class="h-4 w-4" /></a>
                         @endcan
                     @else
-                        <span class="text-sm text-black">{{ __('Guest donor') }}</span>
+                        <x-admin.badge icon="user">{{ __('Guest donor') }}</x-admin.badge>
                     @endif
-                </div>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 p-6 text-sm">
-                    @foreach ($donor as $label => $value)
-                        <div>
-                            <dt class="font-semibold text-black">{{ $label }}</dt>
-                            <dd class="mt-1 text-black break-words whitespace-pre-line">{{ $value }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-            </div>
+                </x-slot>
+                <x-admin.details :items="$donor" />
+            </x-admin.card>
 
-            <div class="bg-white rounded-xl border border-gray-200">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h2 class="text-base font-bold text-black">{{ __('Payment attempts') }}</h2>
-                </div>
+            <x-admin.card :title="__('Payment attempts')" icon="credit-card" flush>
                 @if ($transactions->isEmpty())
-                    <p class="p-6 text-sm text-black">{{ __('No payment has been attempted for this donation.') }}</p>
+                    <x-admin.empty-state compact icon="credit-card" :title="__('No payment has been attempted for this donation.')" />
                 @else
-                    <div class="overflow-x-auto">
-                        <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
-                            <thead>
-                                <tr>
-                                    <th class="px-6 py-3 text-left font-semibold text-black">{{ __('Invoice no.') }}</th>
-                                    <th class="px-6 py-3 text-left font-semibold text-black">{{ __('public.donations.transaction_id') }}</th>
-                                    <th class="px-6 py-3 text-left font-semibold text-black">{{ __('Status') }}</th>
-                                    <th class="px-6 py-3 text-left font-semibold text-black">{{ __('Time') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                @foreach ($transactions as $tx)
-                                    <tr>
-                                        <td class="px-6 py-3 text-black whitespace-nowrap">
-                                            {{ $tx->merchant_invoice_number }}
-                                            <div class="text-xs">{{ ucfirst($tx->gateway->value) }}</div>
-                                        </td>
-                                        <td class="px-6 py-3 text-black whitespace-nowrap">{{ $tx->transaction_id ?? '—' }}</td>
-                                        <td class="px-6 py-3">
-                                            <x-badge :color="$txColors[$tx->status->value] ?? 'gray'">{{ __(ucfirst($tx->status->value)) }}</x-badge>
-                                            @if ($tx->failure_message)
-                                                <div class="mt-1 text-xs text-red-700">{{ $tx->failure_message }}</div>
-                                            @endif
-                                        </td>
-                                        <td class="px-6 py-3 text-black whitespace-nowrap">{{ $dateTime($tx->completed_at ?? $tx->initiated_at) }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                    <x-admin.table :caption="__('Payment attempts')">
+                        <x-slot name="head">
+                            <x-admin.th>{{ __('Invoice no.') }}</x-admin.th>
+                            <x-admin.th>{{ __('public.donations.transaction_id') }}</x-admin.th>
+                            <x-admin.th>{{ __('Status') }}</x-admin.th>
+                            <x-admin.th>{{ __('Time') }}</x-admin.th>
+                        </x-slot>
+                        @foreach ($transactions as $tx)
+                            <tr role="row">
+                                <x-admin.td primary>
+                                    <div>
+                                        <div class="break-all font-semibold">{{ $tx->merchant_invoice_number }}</div>
+                                        <div class="text-xs text-stone-600">{{ ucfirst($tx->gateway->value) }}</div>
+                                    </div>
+                                </x-admin.td>
+                                <x-admin.td :label="__('public.donations.transaction_id')" class="break-all">{{ $tx->transaction_id ?? '—' }}</x-admin.td>
+                                <x-admin.td :label="__('Status')">
+                                    <div>
+                                        <x-admin.status :value="$tx->status" />
+                                        @if ($tx->failure_message)
+                                            <div class="mt-1 text-xs text-red-700">{{ $tx->failure_message }}</div>
+                                        @endif
+                                    </div>
+                                </x-admin.td>
+                                <x-admin.td :label="__('Time')" class="text-stone-600">{{ $dateTime($tx->completed_at ?? $tx->initiated_at) }}</x-admin.td>
+                            </tr>
+                        @endforeach
+                    </x-admin.table>
                 @endif
-            </div>
+            </x-admin.card>
         </div>
 
         {{-- Receipt (the only part that is printed) --}}
-        <div class="xl:col-span-2 space-y-4">
-            @if ($donation->status->value === 'paid')
+        <div class="min-w-0 xl:col-span-2">
+            @if ($isPaid)
                 @include('donations.partials.receipt', ['donation' => $donation, 'transaction' => $completed])
-
-                <div class="print:hidden">
-                    <x-button type="button" onclick="window.print()">{{ __('public.donations.print_receipt') }}</x-button>
-                </div>
             @else
-                <div class="print:hidden bg-white rounded-xl border border-dashed border-gray-300 p-6 text-sm text-black">
-                    {{ __('A receipt is issued once the payment is completed.') }}
-                </div>
+                <x-admin.card :title="__('admin.donations.receipt')" icon="document" class="print:hidden" flush>
+                    <x-admin.empty-state compact icon="document" :title="__('A receipt is issued once the payment is completed.')" />
+                </x-admin.card>
             @endif
         </div>
     </div>

@@ -45,29 +45,29 @@
     $peakIndex = $max > 0 ? array_search($max, $values, true) : null;
 @endphp
 
-<div {{ $attributes->merge(['class' => 'bg-white rounded-xl border border-gray-200']) }} x-data="{ hover: null, table: false }">
-    <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
+<div {{ $attributes->merge(['class' => 'min-w-0 rounded-lg border border-stone-200 bg-white shadow-sm']) }} x-data="{ hover: null, table: false }">
+    <div class="px-5 py-4 border-b border-stone-200 flex items-start justify-between gap-4">
         <div>
-            <h2 class="text-base font-bold text-black">{{ $title }}</h2>
+            <h2 class="text-base font-semibold text-stone-900">{{ $title }}</h2>
             @if ($subtitle)
-                <p class="text-xs text-black">{{ $subtitle }}</p>
+                <p class="mt-0.5 text-xs text-stone-600">{{ $subtitle }}</p>
             @endif
         </div>
         <button type="button" @click="table = ! table" :aria-pressed="table.toString()"
-                class="shrink-0 text-xs font-semibold text-black border border-gray-300 rounded-full px-3 py-1 hover:border-orange-500 hover:text-orange-700">
-            <span x-show="! table">{{ __('Table') }}</span>
-            <span x-show="table" x-cloak>{{ __('Chart') }}</span>
+                class="inline-flex min-h-[32px] shrink-0 items-center rounded border border-stone-300 px-3 text-xs font-semibold text-stone-700 hover:border-stone-400 hover:bg-stone-50">
+            <span x-show="! table" class="inline-flex items-center gap-1.5"><x-icon name="table" class="h-3.5 w-3.5" />{{ __('Table') }}</span>
+            <span x-show="table" x-cloak class="inline-flex items-center gap-1.5"><x-icon name="chart" class="h-3.5 w-3.5" />{{ __('Chart') }}</span>
         </button>
     </div>
 
     {{-- Chart --}}
     <div x-show="! table" class="px-4 sm:px-6 pt-6 pb-4">
         @if ($max <= 0)
-            <p class="py-12 text-center text-sm text-black">{{ __('No paid donations in this period yet.') }}</p>
+            <x-admin.empty-state compact icon="chart" :title="__('No paid donations in this period yet.')" />
         @else
             <div class="flex gap-2">
                 {{-- Y axis --}}
-                <div class="relative h-56 w-12 shrink-0 text-right text-[11px] text-black tabular-nums" aria-hidden="true">
+                <div class="relative h-56 w-14 shrink-0 text-right text-xs text-stone-700 tabular-nums" aria-hidden="true">
                     @foreach ($ticks as $value)
                         <span class="absolute right-0 translate-y-1/2" style="bottom: {{ $value / $niceMax * 100 }}%">{{ $tick($value) }}</span>
                     @endforeach
@@ -77,7 +77,7 @@
                     {{-- Plot --}}
                     <div class="relative h-56" role="list" aria-label="{{ $title }}">
                         @foreach ($ticks as $value)
-                            <div class="absolute inset-x-0 border-t border-gray-200" style="bottom: {{ $value / $niceMax * 100 }}%" aria-hidden="true"></div>
+                            <div class="absolute inset-x-0 border-t border-stone-200" style="bottom: {{ $value / $niceMax * 100 }}%" aria-hidden="true"></div>
                         @endforeach
 
                         <div class="absolute inset-0 flex items-end">
@@ -87,21 +87,21 @@
                                      aria-label="{{ $item['full'] }}: {{ $money($item['value']) }}{{ $item['detail'] ? ', '.$item['detail'] : '' }}"
                                      @mouseenter="hover = {{ $i }}" @mouseleave="hover = null"
                                      @focus="hover = {{ $i }}" @blur="hover = null"
-                                     class="relative flex h-full flex-1 items-end justify-center outline-none focus-visible:bg-orange-50 rounded">
+                                     class="relative flex h-full flex-1 items-end justify-center outline-none focus-visible:bg-stone-100 rounded">
                                     @if ($item['value'] > 0)
-                                        <div class="w-full max-w-[24px] mx-[1px] rounded-t-[4px] bg-orange-600 transition-opacity"
+                                        <div class="w-full max-w-[24px] mx-[1px] rounded-t-[4px] bg-[#2563a8] transition-opacity"
                                              :class="hover !== null && hover !== {{ $i }} ? 'opacity-50' : ''"
                                              style="height: {{ $height }}%"></div>
                                     @endif
 
                                     @if ($i === $peakIndex)
-                                        <span class="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-black"
+                                        <span class="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-stone-700"
                                               style="bottom: calc({{ $height }}% + 4px)" x-show="hover === null">{{ $tick($item['value']) }}</span>
                                     @endif
 
                                     {{-- Tooltip: value first, label after --}}
                                     <div x-show="hover === {{ $i }}" x-cloak
-                                         class="pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-black shadow-lg
+                                         class="pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-700 shadow-lg
                                                 {{ $i < 2 ? 'left-0' : ($i > count($items) - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2') }}"
                                          style="bottom: calc({{ $height }}% + 8px)">
                                         <div class="text-sm font-bold">{{ $money($item['value']) }}</div>
@@ -119,7 +119,7 @@
                     </div>
 
                     {{-- X axis --}}
-                    <div class="mt-2 flex text-[11px] text-black" aria-hidden="true">
+                    <div class="mt-2 flex text-xs text-stone-700" aria-hidden="true">
                         @foreach ($items as $i => $item)
                             <div class="flex-1 text-center truncate {{ $i % 2 === 1 ? 'hidden sm:block' : '' }} {{ ($item['note'] ?? null) ? 'font-semibold' : '' }}">{{ $item['label'] }}</div>
                         @endforeach
@@ -131,20 +131,20 @@
 
     {{-- Table view --}}
     <div x-show="table" x-cloak class="overflow-x-auto">
-        <table class="data-table min-w-full divide-y divide-gray-200 text-sm">
-            <thead>
+        <table class="w-full text-sm">
+            <thead class="border-b border-stone-200 bg-stone-50 text-xs">
                 <tr>
-                    <th class="px-6 py-2 text-left font-semibold text-black">{{ __('Month') }}</th>
-                    <th class="px-6 py-2 text-right font-semibold text-black">{{ $valueLabel }}</th>
-                    <th class="px-6 py-2 text-right font-semibold text-black">{{ $detailLabel }}</th>
+                    <th class="px-5 py-2.5 text-left font-semibold text-stone-600">{{ __('Month') }}</th>
+                    <th class="px-5 py-2.5 text-right font-semibold text-stone-600">{{ $valueLabel }}</th>
+                    <th class="px-5 py-2.5 text-right font-semibold text-stone-600">{{ $detailLabel }}</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100 tabular-nums">
+            <tbody class="divide-y divide-stone-200 tabular-nums">
                 @foreach (array_reverse($items) as $item)
                     <tr>
-                        <td class="px-6 py-2 text-black">{{ $item['full'] }}@if ($item['note'] ?? null) <span class="text-xs">({{ $item['note'] }})</span>@endif</td>
-                        <td class="px-6 py-2 text-right text-black">{{ $money($item['value']) }}</td>
-                        <td class="px-6 py-2 text-right text-black">{{ $item['count'] ?? '—' }}</td>
+                        <td class="px-5 py-2.5 text-stone-900">{{ $item['full'] }}@if ($item['note'] ?? null) <span class="text-xs">({{ $item['note'] }})</span>@endif</td>
+                        <td class="px-5 py-2.5 text-right text-stone-900">{{ $money($item['value']) }}</td>
+                        <td class="px-5 py-2.5 text-right text-stone-900">{{ $item['count'] ?? '—' }}</td>
                     </tr>
                 @endforeach
             </tbody>
