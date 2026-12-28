@@ -1,5 +1,7 @@
 # Deployment and launch runbook
 
+For a Docker server, use the root `Dockerfile` and [Docker deployment guide](DOCKER_DEPLOYMENT.md). The Nginx/Supervisor examples under `deploy/` are for a host installation; the container uses the matching files under `docker/`.
+
 This release uses Texon Pay hosted checkout through EPS. API contract reviewed from https://pay.texonltd.com/docs on 17 December 2026. The local implementation uses mocked API responses in automated tests; real sandbox and production acceptance are separate release gates.
 
 ## Configuration
