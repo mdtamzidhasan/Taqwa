@@ -6,10 +6,12 @@ use App\Contracts\PaymentGatewayContract;
 use App\Enums\PaymentTransactionStatus;
 use App\Models\Donation;
 use App\Models\PaymentTransaction;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 class TexonGateway implements PaymentGatewayContract
 {
@@ -22,12 +24,17 @@ class TexonGateway implements PaymentGatewayContract
         }
 
         return Http::baseUrl(config('payments.texon.base_url'))->withToken($key)
-            ->acceptJson()->asJson()->connectTimeout(3)->timeout(8)->withOptions(['allow_redirects' => false]);
+            ->acceptJson()->asJson()->connectTimeout(5)->timeout(12)
+            // Safe to repeat: GETs, and POST /payments is idempotent per order_id + amount.
+            ->retry(2, 300, fn (Throwable $exception) => $exception instanceof ConnectionException)
+            ->withOptions(['allow_redirects' => false]);
     }
 
     public function initiate(Donation $donation, PaymentTransaction $transaction): PaymentInitiationResult
     {
-        $state = Str::random(64);
+        // Stable per invoice: re-sending an order returns the payment created
+        // first, which keeps the return URL (and state) of that first request.
+        $state = hash_hmac('sha256', 'texon-return:'.$transaction->merchant_invoice_number, config('app.key'));
         $transaction->forceFill(['return_token_hash' => hash('sha256', $state)])->save();
         $returnUrl = route('donations.payment.callback', ['transaction' => $transaction->merchant_invoice_number, 'state' => $state]);
         $payload = [

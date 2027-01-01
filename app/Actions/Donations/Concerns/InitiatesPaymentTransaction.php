@@ -10,10 +10,13 @@ use App\Enums\PaymentIntent;
 use App\Enums\PaymentTransactionStatus;
 use App\Models\Donation;
 use App\Models\PaymentTransaction;
+use App\Services\Payments\PaymentVerificationResult;
 use App\Support\PhoneMasker;
 use App\Support\SequentialCodeGenerator;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 trait InitiatesPaymentTransaction
@@ -55,9 +58,34 @@ trait InitiatesPaymentTransaction
             'amount' => (string) $transaction->amount,
         ]);
 
+        return $this->initiateTransaction($donation, $transaction, $gateway, $processCallback);
+    }
+
+    /** Send an attempt to the gateway. Repeating it for the same invoice never creates a second charge. */
+    protected function initiateTransaction(
+        Donation $donation,
+        PaymentTransaction $transaction,
+        PaymentGatewayContract $gateway,
+        ProcessPaymentCallback $processCallback,
+    ): PaymentTransaction {
         try {
             $initiation = $gateway->initiate($donation, $transaction);
         } catch (Throwable $exception) {
+            // A definite refusal (bad key, invalid field…): nothing was created, so let the donor try again.
+            if ($exception instanceof RequestException && $exception->response->clientError()
+                && ! in_array($exception->response->status(), [408, 409, 429], true)) {
+                Log::error('payment_transaction.initiation_rejected', [
+                    'transaction_id' => $transaction->id,
+                    'http_status' => $exception->response->status(),
+                    'error_code' => $exception->response->json('error.code'),
+                ]);
+
+                return $processCallback->handle($transaction, new PaymentVerificationResult(
+                    status: PaymentTransactionStatus::Failed,
+                    failureCode: 'gateway_rejected',
+                ))->fresh();
+            }
+
             // The remote server may have accepted the request: keep this attempt
             // open for reconciliation instead of issuing another charge.
             Log::warning('payment_transaction.initiation_uncertain', ['transaction_id' => $transaction->id, 'exception_class' => $exception::class]);
@@ -89,6 +117,11 @@ trait InitiatesPaymentTransaction
         return $transaction->fresh();
     }
 
+    /**
+     * The gateway remembers every order id forever, across all databases that
+     * use the same key, so the local sequence alone could repeat (a restored
+     * or reset database, a staging site). The random suffix prevents that.
+     */
     protected function generateInvoiceNumber(): string
     {
         return SequentialCodeGenerator::generate(
@@ -96,6 +129,6 @@ trait InitiatesPaymentTransaction
             'INV',
             'merchant_invoice_number',
             fn ($query) => $query->whereYear('created_at', now()->year),
-        );
+        ).'-'.Str::upper(Str::random(6));
     }
 }

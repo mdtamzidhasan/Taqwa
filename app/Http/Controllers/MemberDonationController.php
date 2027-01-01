@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Donations\InitiateGuestDonationPayment;
 use App\Enums\DonationSource;
+use App\Enums\DonationStatus;
 use App\Http\Requests\StoreMemberDonationRequest;
 use App\Models\DonationCategory;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +69,11 @@ class MemberDonationController extends Controller
         $transaction = $donation->paymentTransactions()->latest('id')->first();
         if ($transaction?->checkout_url && ! $transaction->status->isTerminal()) {
             return redirect()->away($transaction->checkout_url, 303);
+        }
+
+        // Checkout could not be opened: this page explains it and lets them continue or retry.
+        if ($donation->status !== DonationStatus::Paid) {
+            return redirect()->route('dashboard.donations.show', $donation);
         }
 
         return redirect()

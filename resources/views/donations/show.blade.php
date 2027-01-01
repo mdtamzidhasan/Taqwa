@@ -52,16 +52,16 @@
                 @endif
             </x-admin.alert>
         @else
-            <x-admin.alert type="warning">{{ __('public.donations.outcome_pending_body') }}</x-admin.alert>
+            <x-admin.alert type="warning">{{ __('member-area.donations.not_paid_yet') }}</x-admin.alert>
         @endif
 
         <x-admin.card :title="__('admin.donate.details')" icon="heart" class="max-w-2xl">
             <x-admin.details :items="$details" />
-            @if ($canRetry || ($status === 'pending' && $transaction?->checkout_url))
+            @if ($canRetry || $status === 'pending')
                 <x-slot name="footer">
                     <form method="POST" action="{{ route('dashboard.donations.retry', $donation) }}">
                         @csrf
-                        <x-admin.button type="submit" icon="refresh">{{ __('public.donations.try_again') }}</x-admin.button>
+                        <x-admin.button type="submit" icon="refresh">{{ $canRetry ? __('public.donations.try_again') : __('member-area.donations.continue_payment') }}</x-admin.button>
                     </form>
                 </x-slot>
             @endif

@@ -82,7 +82,7 @@
         @else
             <h1 class="mt-4 text-2xl font-semibold text-black">{{ __('public.donations.outcome_pending_title') }}</h1>
             <p class="mt-2 text-black">{{ __('public.donations.outcome_pending_body') }}</p>
-            @if($transaction?->checkout_url)
+            @if($donation->status->value === 'pending')
                 <form method="POST" action="{{ $retryUrl }}" class="mt-6">@csrf<x-button type="submit">{{ __('Continue payment') }}</x-button></form>
             @endif
         @endif
