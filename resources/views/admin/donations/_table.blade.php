@@ -43,6 +43,9 @@
                 <div>
                     {{ $donation->donationCategory?->trans('name') ?? '—' }}
                     @if ($donation->program_title)<div class="text-xs text-stone-600">{{ $donation->program_title }}</div>@endif
+                    @if ($donation->isManualPayment())
+                        <div class="text-xs text-stone-600">{{ __('admin.manual_payment.source') }} &middot; {{ $donation->payment_method_label }}@if ($donation->paid_at) &middot; {{ \App\Support\LocalizedDate::format($donation->paid_at, pattern: 'j M Y') }}@endif</div>
+                    @endif
                 </div>
             </x-admin.td>
             <x-admin.td :label="__('public.donations.amount')" align="right" class="whitespace-nowrap font-semibold">৳{{ number_format((float) $donation->amount) }}</x-admin.td>

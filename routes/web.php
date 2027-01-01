@@ -3,6 +3,7 @@
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DonationController as AdminDonationController;
+use App\Http\Controllers\Admin\ManualPaymentController;
 use App\Http\Controllers\Admin\MemberApplicationController;
 use App\Http\Controllers\Admin\NewsPostController as AdminNewsPostController;
 use App\Http\Controllers\Admin\OperationsController;
@@ -147,6 +148,13 @@ Route::middleware(['auth', 'can:dashboard.view'])->prefix('admin')->name('admin.
     Route::post('/donate', [MemberDonationController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('donate.store');
+
+    Route::get('/manual-payments/create', [ManualPaymentController::class, 'create'])->name('manual-payments.create');
+    Route::post('/manual-payments', [ManualPaymentController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('manual-payments.store');
+    Route::post('/manual-payments/{donation:donation_number}/cancel', [ManualPaymentController::class, 'cancel'])
+        ->name('manual-payments.cancel');
 
     Route::get('/donations', [AdminDonationController::class, 'index'])->name('donations.index');
     Route::get('/donations/{donation:donation_number}', [AdminDonationController::class, 'show'])->name('donations.show');

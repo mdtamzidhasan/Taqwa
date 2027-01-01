@@ -59,6 +59,9 @@
             @if ($user->email)<x-admin.contact-line icon="envelope">{{ $user->email }}</x-admin.contact-line>@endif
         </x-slot>
         <x-slot name="actions">
+            @can('payment.record')
+                <x-admin.button variant="secondary" icon="credit-card" :href="route('admin.manual-payments.create', ['user' => $user->id])">{{ __('admin.manual_payment.title') }}</x-admin.button>
+            @endcan
             @can('update', $user)
                 <x-admin.button icon="edit" :href="route('admin.users.edit', $user)">{{ __('Edit') }}</x-admin.button>
             @endcan

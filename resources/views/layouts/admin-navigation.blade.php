@@ -8,6 +8,7 @@
         ],
         __('admin.nav.donations') => [
             ['heart', __('nav.donate'), 'admin.donate', ['admin.donate'], null],
+            ['credit-card', __('admin.manual_payment.title'), 'admin.manual-payments.create', ['admin.manual-payments.*'], 'payment.record'],
             ['history', __('Donation History'), 'admin.donations.index', ['admin.donations.*'], 'donation.view'],
         ],
         __('admin.nav.members') => [

@@ -2,7 +2,8 @@
     @php
         $status = $donation->status->value;
         $transactionStatus = $transaction?->status->value;
-        $canRetry = in_array($transactionStatus, ['failed', 'cancelled'], true) || in_array($status, ['failed', 'cancelled'], true);
+        $isManual = $donation->isManualPayment();
+        $canRetry = ! $isManual && (in_array($transactionStatus, ['failed', 'cancelled'], true) || in_array($status, ['failed', 'cancelled'], true));
         $hasReceipt = in_array($status, ['paid', 'refunded'], true);
         $details = [
             __('Donation no.') => $donation->donation_number,
@@ -36,7 +37,14 @@
             @endif
         </div>
     @else
-        @if ($canRetry)
+        @if ($isManual)
+            <x-admin.alert type="warning">
+                {{ __('admin.manual_payment.cancelled_notice') }}
+                @if ($reason = $donation->metadata['cancellation']['reason'] ?? null)
+                    <div class="mt-1">{{ __('Reason') }}: {{ $reason }}</div>
+                @endif
+            </x-admin.alert>
+        @elseif ($canRetry)
             <x-admin.alert type="error">
                 {{ $transactionStatus === 'cancelled' ? __('public.donations.outcome_cancelled_body') : __('public.donations.outcome_failed_body') }}
                 @if ($transaction?->failure_message)

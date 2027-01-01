@@ -45,7 +45,7 @@ class DonationController extends Controller
     {
         Gate::authorize('donation.view');
 
-        $donation->load(['donationCategory', 'user', 'receipt']);
+        $donation->load(['donationCategory', 'user', 'receipt.generatedBy']);
 
         return view('admin.donations.show', [
             'donation' => $donation,

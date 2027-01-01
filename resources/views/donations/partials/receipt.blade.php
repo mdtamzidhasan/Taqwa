@@ -11,10 +11,11 @@
         __('Donor') => $donation->donor_name,
         __('Phone number') => $donation->donor_phone ?: '—',
         __('public.donations.fund') => $donation->donationCategory?->trans('name') ?? '—',
-        __('Payment method') => $donation->payment_method ? ucfirst($donation->payment_method) : '—',
+        __('Payment method') => $donation->payment_method_label ?? '—',
         __('public.donations.transaction_id') => $transaction?->transaction_id ?? '—',
-        __('public.donations.payment_time') => $donation->paid_at ? \App\Support\LocalizedDate::format($donation->paid_at, pattern: 'j F, Y, g:i A') : '—',
+        __('public.donations.payment_time') => $donation->paid_at ? \App\Support\LocalizedDate::format($donation->paid_at, pattern: $donation->isManualPayment() ? 'j F, Y' : 'j F, Y, g:i A') : '—',
     ];
+    if ($donation->isManualPayment() && filled($donation->metadata['note'] ?? null)) { $rows[__('Note')] = $donation->metadata['note']; }
     if ($donation->program_title) { $rows[__('programs.program')] = $donation->program_title; }
 @endphp
 

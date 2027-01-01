@@ -45,6 +45,7 @@ class RolePermissionSeeder extends Seeder
         'donation.export',
         'payment.view',
         'payment.verify',
+        'payment.record',
         'category.manage',
         'contact-message.view',
         'contact-message.update',
@@ -100,6 +101,7 @@ class RolePermissionSeeder extends Seeder
             'donation.export',
             'payment.view',
             'payment.verify',
+            'payment.record',
         ]);
 
         Role::findOrCreate('Member', 'web');

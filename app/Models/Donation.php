@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\DonationSource;
 use App\Enums\DonationStatus;
+use App\Enums\ManualPaymentMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,6 +70,22 @@ class Donation extends Model
     public function getProgramTitleAttribute(): ?string
     {
         return $this->{'program_title_'.app()->getLocale()} ?: $this->program_title_en;
+    }
+
+    /** Recorded by an administrator instead of paid through the gateway. */
+    public function isManualPayment(): bool
+    {
+        return $this->source === DonationSource::Admin;
+    }
+
+    public function getPaymentMethodLabelAttribute(): ?string
+    {
+        if (! $this->payment_method) {
+            return null;
+        }
+
+        return ($this->isManualPayment() ? ManualPaymentMethod::tryFrom($this->payment_method)?->label() : null)
+            ?? ucfirst($this->payment_method);
     }
 
     public function paymentTransactions(): HasMany

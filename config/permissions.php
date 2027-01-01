@@ -53,6 +53,7 @@ return [
         'Payments' => [
             'payment.view',
             'payment.verify',
+            'payment.record',
         ],
         'Settings' => [
             'settings.manage',
@@ -112,6 +113,7 @@ return [
         'donation.export',
         'payment.view',
         'payment.verify',
+        'payment.record',
         'category.manage',
         'contact-message.view',
         'contact-message.update',

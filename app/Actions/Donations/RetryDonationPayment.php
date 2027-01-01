@@ -30,6 +30,7 @@ class RetryDonationPayment
      *   received yet) is reused rather than abandoned.
      * - Otherwise (Failed/Cancelled) a fresh transaction is created, per
      *   gateway rules that require a new invoice number per attempt.
+     * - A cancelled admin-recorded payment is never turned into a charge.
      */
     public function handle(Donation $donation): PaymentTransaction
     {
@@ -39,6 +40,10 @@ class RetryDonationPayment
                 ->where('status', PaymentTransactionStatus::Completed)
                 ->latest()
                 ->firstOrFail();
+        }
+
+        if ($donation->isManualPayment()) {
+            throw ValidationException::withMessages(['donation' => __('admin.manual_payment.cancelled_notice')]);
         }
 
         $latest = $donation->paymentTransactions()->latest('id')->first();

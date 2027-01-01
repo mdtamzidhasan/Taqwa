@@ -2,24 +2,21 @@
 
 namespace App\Actions\Donations;
 
+use App\Actions\Donations\Concerns\IssuesDonationReceipt;
 use App\Enums\DonationStatus;
 use App\Enums\PaymentGateway;
 use App\Enums\PaymentTransactionStatus;
 use App\Models\Donation;
-use App\Models\DonationReceipt;
 use App\Models\PaymentTransaction;
-use App\Notifications\DonationReceiptReady;
 use App\Services\Payments\PaymentVerificationResult;
 use App\Support\PhoneMasker;
-use App\Support\SequentialCodeGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
-use Throwable;
 
 class ProcessPaymentCallback
 {
+    use IssuesDonationReceipt;
+
     /**
      * Apply a gateway's verification outcome to a transaction. Idempotent —
      * a transaction already in a terminal state (Completed/Failed/Cancelled)
@@ -142,36 +139,6 @@ class ProcessPaymentCallback
         ]);
 
         return $locked;
-    }
-
-    protected function issueReceipt(Donation $donation, PaymentTransaction $transaction): void
-    {
-        $receipt = DonationReceipt::create([
-            'donation_id' => $donation->id,
-            'receipt_number' => SequentialCodeGenerator::generate(
-                DonationReceipt::class,
-                'RCT',
-                'receipt_number',
-                fn ($query) => $query->whereYear('created_at', now()->year),
-            ),
-            'issued_at' => now(),
-        ]);
-
-        if (blank($donation->donor_email)) {
-            return;
-        }
-
-        try {
-            $receiptUrl = URL::signedRoute('donations.outcome', $donation);
-
-            Notification::route('mail', $donation->donor_email)
-                ->notify(new DonationReceiptReady($donation, $transaction, $receipt, $receiptUrl));
-        } catch (Throwable $exception) {
-            Log::warning('Donation receipt email could not be sent.', [
-                'donation_id' => $donation->id,
-                'exception_class' => $exception::class,
-            ]);
-        }
     }
 
     /**

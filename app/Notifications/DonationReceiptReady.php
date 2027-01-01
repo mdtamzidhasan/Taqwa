@@ -39,7 +39,7 @@ class DonationReceiptReady extends Notification implements ShouldBeEncrypted, Sh
             ->line(__('Fund: :fund', ['fund' => $this->donation->donationCategory?->name_en ?? '—']))
             ->when($this->donation->program_title_en, fn ($mail) => $mail->line(__('programs.program').': '.$this->donation->program_title_en))
             ->line(__('Transaction ID: :id', ['id' => $this->transaction->transaction_id ?? '—']))
-            ->line(__('Paid on: :date', ['date' => $this->donation->paid_at?->format('d M, Y H:i')]))
+            ->line(__('Paid on: :date', ['date' => $this->donation->paid_at?->format($this->donation->isManualPayment() ? 'd M, Y' : 'd M, Y H:i')]))
             ->action(__('View Receipt'), $this->receiptUrl);
     }
 }

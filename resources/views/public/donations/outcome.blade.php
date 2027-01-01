@@ -31,7 +31,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-black">{{ __('public.donations.payment_time') }}</span>
-                    <span class="text-black">{{ $donation->paid_at ? \App\Support\LocalizedDate::format($donation->paid_at, pattern: 'j F, Y, g:i A') : '—' }}</span>
+                    <span class="text-black">{{ $donation->paid_at ? \App\Support\LocalizedDate::format($donation->paid_at, pattern: $donation->isManualPayment() ? 'j F, Y' : 'j F, Y, g:i A') : '—' }}</span>
                 </div>
             </div>
 
@@ -48,6 +48,9 @@
                     {{ __('public.donations.return_home') }}
                 </a>
             </div>
+        @elseif ($donation->isManualPayment())
+            <h1 class="text-2xl font-semibold text-black">{{ __('public.donations.outcome_cancelled_title') }}</h1>
+            <p class="mt-2 text-black">{{ __('admin.manual_payment.cancelled_notice') }}</p>
         @elseif ($transaction?->status->value === 'cancelled')
             <div class="mx-auto h-12 w-12 rounded-full bg-white border-2 border-gray-300 flex items-center justify-center">
                 <svg class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
