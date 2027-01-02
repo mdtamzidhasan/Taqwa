@@ -11,6 +11,7 @@ use App\Policies\UserPolicy;
 use App\Services\BotProtection\HoneypotBotProtector;
 use App\Services\Payments\FakeBkashGateway;
 use App\Services\Payments\TexonGateway;
+use App\Support\BangladeshiPhoneNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -55,7 +56,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('membership-status', function ($request) {
-            return Limit::perMinute(10)->by($request->ip());
+            $phone = $request->input('phone');
+            $phone = is_string($phone) ? (BangladeshiPhoneNumber::normalize($phone) ?? $phone) : '';
+
+            // The per-phone limit stops anyone guessing a person's date of birth.
+            return [
+                Limit::perMinute(10)->by('ip:'.$request->ip()),
+                Limit::perHour(10)->by('phone:'.sha1($phone)),
+            ];
         });
 
         RateLimiter::for('contact-message', function ($request) {

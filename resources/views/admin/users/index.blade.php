@@ -1,8 +1,14 @@
 <x-admin-layout :title="__('Users')" :breadcrumbs="[[__('Users')]]">
     <x-admin.page-header :title="__('Users')" :description="__('admin.users.description')" />
 
-    <x-admin.filter-bar :action="route('admin.users.index')" :active="request()->filled('search')">
+    <x-admin.filter-bar :action="route('admin.users.index')" :active="request()->filled('search') || request()->filled('type')">
         <x-admin.input name="search" icon="search" wrap="w-full sm:w-auto sm:flex-1 sm:basis-64" :label="__('Search')" :value="request('search')" :placeholder="__('Search by name, phone, email or member code')" />
+        <x-admin.select name="type" wrap="w-full sm:w-48" :label="__('admin.member_types.title')">
+            <option value="">{{ __('All') }}</option>
+            @foreach (\App\Enums\MemberType::cases() as $type)
+                <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
+            @endforeach
+        </x-admin.select>
     </x-admin.filter-bar>
 
     <x-admin.card flush>
@@ -13,6 +19,7 @@
                 <x-slot name="head">
                     <x-admin.th>{{ __('Name') }}</x-admin.th>
                     <x-admin.th>{{ __('Phone / Email') }}</x-admin.th>
+                    <x-admin.th>{{ __('admin.member_types.title') }}</x-admin.th>
                     <x-admin.th>{{ __('Roles') }}</x-admin.th>
                     <x-admin.th align="right"><span class="sr-only">{{ __('admin.actions') }}</span></x-admin.th>
                 </x-slot>
@@ -30,6 +37,7 @@
                                 @if ($user->email)<x-admin.contact-line icon="envelope">{{ $user->email }}</x-admin.contact-line>@endif
                             </div>
                         </x-admin.td>
+                        <x-admin.td :label="__('admin.member_types.title')">{{ $user->member_type->label() }}</x-admin.td>
                         <x-admin.td :label="__('Roles')">
                             <div class="flex flex-wrap justify-end gap-1 md:justify-start">
                                 @forelse ($user->roles as $role)

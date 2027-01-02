@@ -357,7 +357,16 @@ html[lang="bn"] .login-story h2 { line-height: 1.55; }
     .login-welcome-icon { margin-bottom: 20px; }
     .login-form-panel h1 { font-size: 28px; }
     .login-form { margin-top: 26px; }
-    .login-footer { flex-direction: column; align-items: center; gap: 4px; padding: 25px 20px; text-align: center; }
+    .login-footer { flex-direction: column; align-items: center; gap: 4px; padding: 25px 20px; text-align: center; font-size: 12px; }
+    .login-input { font-size: 16px; } /* smaller text makes iPhones zoom into the field */
+    .login-input::placeholder { font-size: 14px; }
+    .login-form-eyebrow { font-size: 12px; }
+    .login-form-lead, .login-label, .login-submit { font-size: 15px; }
+    .login-form-options, .login-help, .login-back, .login-error { font-size: 13px; }
+    .login-remember, .login-text-link, .login-back { min-height: 40px; align-items: center; }
+    .login-text-link { display: inline-flex; }
+    .login-remember input { width: 20px; height: 20px; }
+    .login-languages a { padding-block: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -482,28 +491,33 @@ html[lang="bn"] .home-hero h1 { line-height: 1.5; font-size: clamp(36px, 3.6vw, 
     .home-container { width: calc(100% - 36px); }
     .home-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 105px 32px; }
     .home-hero h1 { font-size: 39px; }
-    .home-hero-description { font-size: 14px; margin-top: 18px; }
-    .home-hero-copy > .home-eyebrow { font-size: 10px; }
+    .home-hero-description { font-size: 15px; margin-top: 18px; }
+    .home-eyebrow, .home-hero-values, .home-photo-label div > span, .home-news-body time { font-size: 12px; }
+    .home-donation-form :is(input, select) { min-height: 50px; font-size: 16px; }
+    .home-actions .home-button { flex: 1 1 100%; }
+    .home-mission-values p, .home-impact-grid span { font-size: 13px; }
+    .home-about-copy > p:not(.home-eyebrow), .home-section-heading > div > p:not(.home-eyebrow), .home-join-copy > p:not(.home-eyebrow) { font-size: 15px; }
     .home-hero-values { margin-top: 25px; padding-top: 20px; }
     .home-hero-visual { width: min(430px, 100%); justify-self: center; padding-right: 10px; padding-top: 10px; }
     .home-photo-frame { border-top-left-radius: 80px; }
     .home-photo-frame > img { height: 340px; object-position: center 35%; }
     .home-hero-stamp { left: 5px; font-size: 56px; }
-    .home-hero-bottom > div { justify-content: center; gap: 10px 18px; padding-block: 16px; font-size: 10px; }
+    .home-hero-bottom > div { justify-content: center; gap: 10px 18px; padding-block: 16px; font-size: 12px; }
     .home-hero-bottom span::before { margin-right: 5px; }
     .home-donate-section { padding-top: 24px; }
     .home-donation-card { padding: 24px 20px 20px; }
     .home-donation-heading h2 { font-size: 21px; }
     .home-donation-symbol { width: 40px; height: 40px; font-size: 30px; flex-shrink: 0; }
     .home-donation-form { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .home-checkout-note { align-items: start; font-size: 10px; }
+    .home-checkout-note { align-items: start; font-size: 12px; }
     .home-checkout-note svg { margin-top: 2px; }
     .home-section { padding-block: 52px; }
     .home-about-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .home-about-visual > img { height: 310px; }
-    .home-about-tag { padding: 12px 18px; font-size: 12px; bottom: 35px; }
+    .home-about-tag { padding: 12px 18px; font-size: 13px; bottom: 35px; }
     .home-section-heading { align-items: start; }
-    .home-section-heading > .home-link { margin-top: 5px; font-size: 11px; gap: 8px; }
+    .home-section-heading > .home-link { font-size: 13px; gap: 8px; }
+    .home-link { min-height: 44px; }
     .home-about-copy > h2, .home-section-heading h2 { font-size: 27px; }
     .home-card-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 28px; }
     .home-program-single > a { grid-template-columns: minmax(0, 1fr); }

@@ -66,7 +66,7 @@
                     <div class="mt-4 space-y-2">
                         <form method="POST" action="{{ route('admin.member-applications.approve', $application) }}" class="space-y-4">
                             @csrf
-                            <x-admin.contribution-start :value="\App\Models\User::defaultContributionStart(now())" />
+                            <x-admin.member-type :selected="$application->suggestedMemberType()" :start="\App\Models\User::defaultContributionStart(now())" />
                             <x-admin.button type="submit" icon="check" class="w-full">{{ __('Approve') }}</x-admin.button>
                         </form>
                         <x-admin.button variant="danger-outline" icon="close" class="w-full" x-data @click="$dispatch('open-modal', 'reject-application')">{{ __('Reject') }}</x-admin.button>

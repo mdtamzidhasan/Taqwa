@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DonationStatus;
+use App\Enums\MemberType;
 use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
 use Carbon\CarbonImmutable;
@@ -23,6 +24,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
+    protected $attributes = ['member_type' => MemberType::General->value];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -39,6 +42,7 @@ class User extends Authenticatable
         'must_change_password',
         'approved_at',
         'contribution_starts_on',
+        'member_type',
     ];
 
     /**
@@ -75,6 +79,7 @@ class User extends Authenticatable
     {
         return [
             'status' => UserStatus::class,
+            'member_type' => MemberType::class,
             'phone_verified_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
@@ -90,8 +95,13 @@ class User extends Authenticatable
         return $this->hasOne(MemberProfile::class);
     }
 
+    public function isMonthlyDonor(): bool
+    {
+        return $this->member_type === MemberType::Monthly;
+    }
+
     /**
-     * First month this member pays for: the month an administrator chose, or
+     * First month a monthly donor pays for: the month an administrator chose, or
      * else the month they joined.
      */
     public function contributionStartMonth(): CarbonImmutable

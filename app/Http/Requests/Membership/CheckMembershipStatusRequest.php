@@ -22,8 +22,8 @@ class CheckMembershipStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'application_number' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
+            'date_of_birth' => ['required', 'date_format:Y-m-d'],
         ];
     }
 }

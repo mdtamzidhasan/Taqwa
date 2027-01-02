@@ -28,7 +28,7 @@ class StoreManualPaymentRequest extends FormRequest
                 'bail', 'required', 'integer',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true)->whereNull('deleted_at'),
             ],
-            'donation_month' => ['bail', 'required', 'date_format:Y-m', Rule::in(StoreMemberDonationRequest::selectableMonths($member)->keys()->all())],
+            'donation_month' => StoreMemberDonationRequest::donationMonthRules($member),
             'amount' => ['bail', 'required', new DonationAmount],
             'payment_method' => ['required', Rule::enum(ManualPaymentMethod::class)],
             'paid_on' => ['bail', 'required', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:'.now()->subYear()->toDateString()],

@@ -4,6 +4,7 @@ namespace App\Actions\Membership;
 
 use App\Enums\MemberApplicationStatus;
 use App\Enums\MembershipReviewAction;
+use App\Enums\MemberType;
 use App\Enums\UserStatus;
 use App\Exceptions\MembershipApplicationAlreadyProcessed;
 use App\Exceptions\MembershipApplicationConflict;
@@ -26,11 +27,12 @@ class ApproveMembershipApplication
      *
      * Runs inside a transaction with a row lock on the application to prevent
      * two reviewers from approving the same application concurrently. Without
-     * $contributionStart the member pays from the month they join.
+     * $contributionStart a monthly donor pays from the month they join; without
+     * $type it is suggested by the application.
      */
-    public function handle(MemberApplication $application, User $reviewer, ?CarbonImmutable $contributionStart = null): User
+    public function handle(MemberApplication $application, User $reviewer, ?MemberType $type = null, ?CarbonImmutable $contributionStart = null): User
     {
-        $user = DB::transaction(function () use ($application, $reviewer, $contributionStart) {
+        $user = DB::transaction(function () use ($application, $reviewer, $type, $contributionStart) {
             /** @var MemberApplication $locked */
             $locked = MemberApplication::query()
                 ->whereKey($application->id)
@@ -56,6 +58,7 @@ class ApproveMembershipApplication
                 fn ($query) => $query->whereNotNull('member_code')->whereYear('created_at', now()->year),
             );
 
+            $type ??= $locked->suggestedMemberType();
             $user = User::create([
                 'member_code' => $memberCode,
                 'name' => $locked->full_name_en,
@@ -65,7 +68,8 @@ class ApproveMembershipApplication
                 'status' => UserStatus::Active,
                 'preferred_locale' => $locked->preferred_locale,
                 'approved_at' => now(),
-                'contribution_starts_on' => $contributionStart,
+                'member_type' => $type,
+                'contribution_starts_on' => $type === MemberType::Monthly ? $contributionStart : null,
             ]);
 
             $user->assignRole('Member');
@@ -101,7 +105,8 @@ class ApproveMembershipApplication
             AuditLogger::log('membership_application.approved', $locked, $reviewer->id, [], [
                 'member_code' => $memberCode,
                 'created_user_id' => $user->id,
-                'contribution_starts_on' => $user->contributionStartMonth()->format('Y-m'),
+                'member_type' => $type->value,
+                'contribution_starts_on' => $user->isMonthlyDonor() ? $user->contributionStartMonth()->format('Y-m') : null,
             ]);
 
             return $user;

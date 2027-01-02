@@ -2,7 +2,7 @@
 
 // Labels used only by the member area. Keep the same keys in lang/bn/member-area.php.
 return [
-    'nav' => ['account' => 'Account', 'more' => 'More'],
+    'nav' => ['account' => 'Account', 'more' => 'More', 'history' => 'History', 'quick' => 'Quick menu'],
     'profile' => ['password_saved' => 'Your password has been updated.'],
     'programs' => [
         'description' => 'Read about our programs and support one directly.',

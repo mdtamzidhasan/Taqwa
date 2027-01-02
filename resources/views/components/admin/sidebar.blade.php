@@ -1,6 +1,6 @@
 @props(['home', 'groups'])
 
-{{-- groups: [heading => list of [icon, label, url, active]]; empty groups are skipped. --}}
+{{-- groups: [heading => list of [icon, label, url, active, waiting count (optional)]]; empty groups are skipped. --}}
 <div class="adm-sidebar-brand flex h-16 shrink-0 items-center gap-2 border-b border-stone-200 px-4">
     <a href="{{ $home }}" class="flex min-w-0 flex-1 items-center gap-3 rounded lg:flex-initial" data-tip="{{ __('nav.app_name') }}" data-tip-rail>
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-orange-50 text-orange-700" aria-hidden="true">
@@ -21,10 +21,17 @@
         <div class="adm-nav-group {{ $loop->first ? '' : 'mt-5' }}">
             <h2 class="adm-rail-hide px-3 pb-1.5 text-xs font-semibold text-stone-500" id="nav-group-{{ $loop->index }}">{{ $heading }}</h2>
             <ul class="space-y-0.5" aria-labelledby="nav-group-{{ $loop->index }}">
-                @foreach ($items as [$icon, $label, $url, $active])
+                @foreach ($items as $item)
+                    @php
+                        [$icon, $label, $url, $active] = $item;
+                        $waiting = $item[4] ?? 0;
+                        $waitingText = $waiting > 99 ? '99+' : (string) $waiting;
+                        $waitingText = app()->getLocale() === 'bn' ? \App\Support\BanglaNumerals::convert($waitingText) : $waitingText;
+                    @endphp
                     <li>
                         <a href="{{ $url }}" class="adm-nav-link" data-tip="{{ $label }}" data-tip-rail @if ($active) aria-current="page" @endif>
                             <x-icon :name="$icon" /><span class="adm-rail-hide">{{ $label }}</span>
+                            @if ($waiting > 0)<span class="adm-nav-badge"><span aria-hidden="true">{{ $waitingText }}</span><span class="sr-only">{{ __('admin.nav.waiting', ['count' => $waitingText]) }}</span></span>@endif
                         </a>
                     </li>
                 @endforeach

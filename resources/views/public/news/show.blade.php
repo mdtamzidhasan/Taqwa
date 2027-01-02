@@ -16,14 +16,14 @@
         </script>
     @endpush
 
-    <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-16">
         @isset($isPreview)
             <div class="mb-6 rounded-lg bg-white border border-gray-200 border-l-4 border-l-orange-500 px-4 py-2 text-sm text-black">
                 {{ __('Preview mode — this is how the story will look once published.') }}
             </div>
         @endisset
 
-        <a href="{{ route('news.index') }}" class="text-sm font-medium text-orange-700 hover:text-orange-800">&larr; {{ __('nav.news') }}</a>
+        <a href="{{ route('news.index') }}" class="inline-flex items-center text-sm font-medium text-orange-700 hover:text-orange-800 max-lg:min-h-[44px]">&larr; {{ __('nav.news') }}</a>
 
         @if ($newsPost->newsCategory)
             <div class="mt-4">
@@ -68,11 +68,11 @@
         <div class="mt-8 pt-6 border-t border-gray-200">
             <h2 class="text-sm font-semibold text-black">{{ __('public.news.share_heading') }}</h2>
             <div class="mt-2 flex gap-3 text-sm">
-                <a class="text-orange-700 hover:text-orange-800" target="_blank" rel="noopener noreferrer"
+                <a class="text-orange-700 hover:text-orange-800 max-md:flex max-md:min-h-[44px] max-md:min-w-[44px] max-md:items-center max-md:justify-center max-md:rounded-full max-md:border max-md:border-gray-300 max-md:px-4 max-md:font-semibold" target="_blank" rel="noopener noreferrer"
                     href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('news.show', $newsPost)) }}">Facebook</a>
-                <a class="text-orange-700 hover:text-orange-800" target="_blank" rel="noopener noreferrer"
+                <a class="text-orange-700 hover:text-orange-800 max-md:flex max-md:min-h-[44px] max-md:min-w-[44px] max-md:items-center max-md:justify-center max-md:rounded-full max-md:border max-md:border-gray-300 max-md:px-4 max-md:font-semibold" target="_blank" rel="noopener noreferrer"
                     href="https://twitter.com/intent/tweet?url={{ urlencode(route('news.show', $newsPost)) }}&text={{ urlencode($newsPost->trans('title')) }}">X</a>
-                <a class="text-orange-700 hover:text-orange-800" target="_blank" rel="noopener noreferrer"
+                <a class="text-orange-700 hover:text-orange-800 max-md:flex max-md:min-h-[44px] max-md:min-w-[44px] max-md:items-center max-md:justify-center max-md:rounded-full max-md:border max-md:border-gray-300 max-md:px-4 max-md:font-semibold" target="_blank" rel="noopener noreferrer"
                     href="https://wa.me/?text={{ urlencode($newsPost->trans('title').' '.route('news.show', $newsPost)) }}">WhatsApp</a>
             </div>
         </div>
@@ -80,7 +80,7 @@
 
     @if ($related->isNotEmpty())
         <section class="bg-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-16">
                 <h2 class="text-xl font-semibold text-black">{{ __('public.news.related') }}</h2>
                 <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach ($related as $relatedPost)

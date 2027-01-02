@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Gender;
 use App\Enums\IdentityDocumentType;
 use App\Enums\MemberApplicationStatus;
+use App\Enums\MemberType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -75,6 +76,12 @@ class MemberApplication extends Model
     public function reviewLogs(): HasMany
     {
         return $this->hasMany(MembershipReviewLog::class);
+    }
+
+    /** Applicants who named a monthly amount most likely want to give monthly. */
+    public function suggestedMemberType(): MemberType
+    {
+        return (float) $this->preferred_contribution_amount > 0 ? MemberType::Monthly : MemberType::General;
     }
 
     /**

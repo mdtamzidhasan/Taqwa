@@ -17,8 +17,10 @@ class MembershipStatusController extends Controller
     public function check(CheckMembershipStatusRequest $request): View
     {
         $application = MemberApplication::query()
-            ->where('application_number', $request->string('application_number'))
-            ->where('phone', $request->string('phone'))
+            ->where('phone', $request->validated('phone'))
+            ->whereDate('date_of_birth', $request->validated('date_of_birth'))
+            // Someone who was rejected can apply again; show the newest application.
+            ->latest('id')
             ->first();
 
         $result = null;
@@ -37,6 +39,7 @@ class MembershipStatusController extends Controller
         return view('public.membership.status', [
             'result' => $result,
             'notFound' => $application === null,
+            'searched' => $request->validated(),
         ]);
     }
 }

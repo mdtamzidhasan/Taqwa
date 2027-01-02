@@ -3,6 +3,7 @@
 // Labels for the admin panel; shared ones are also used by the member area. Keep the same keys in lang/bn/admin.php.
 return [
     'nav' => [
+        'waiting' => ':count waiting for review',
         'overview' => 'Overview',
         'donations' => 'Donations',
         'members' => 'Members',
@@ -105,6 +106,12 @@ return [
         'decided' => 'A decision has been made on this application.',
         'note_label' => 'Note',
         'reason_label' => 'Reason for rejection',
+    ],
+
+    'member_types' => [
+        'title' => 'Member type',
+        'general' => ['label' => 'General member', 'description' => 'Donates whenever they like. No monthly payment is due.'],
+        'monthly' => ['label' => 'Monthly donor', 'description' => 'Donates every month from the start month.'],
     ],
 
     'users' => [

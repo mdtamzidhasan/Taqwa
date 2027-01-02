@@ -1,5 +1,5 @@
 <x-public-layout :title="__('nav.donate')">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center lg:py-16">
         <div class="mx-auto h-12 w-12 rounded-full bg-orange-700 flex items-center justify-center">
             <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />

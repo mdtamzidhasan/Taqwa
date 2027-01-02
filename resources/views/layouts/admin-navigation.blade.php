@@ -1,7 +1,10 @@
 @php
     $user = auth()->user();
 
-    // [icon, label, route, pattern(s) that keep it active, ability or null]
+    // Applications still waiting for a decision (pending or under review).
+    $waitingApplications = $user->can('member-application.view') ? \App\Models\MemberApplication::query()->reviewable()->count() : 0;
+
+    // [icon, label, route, pattern(s) that keep it active, ability or null, badge count (optional)]
     $groups = [
         __('admin.nav.overview') => [
             ['dashboard', __('nav.dashboard'), 'admin.dashboard', ['admin.dashboard'], null],
@@ -12,7 +15,7 @@
             ['history', __('Donation History'), 'admin.donations.index', ['admin.donations.*'], 'donation.view'],
         ],
         __('admin.nav.members') => [
-            ['applications', __('Membership Applications'), 'admin.member-applications.index', ['admin.member-applications.*'], 'member-application.view'],
+            ['applications', __('Membership Applications'), 'admin.member-applications.index', ['admin.member-applications.*'], 'member-application.view', $waitingApplications],
             ['users', __('Users'), 'admin.users.index', ['admin.users.*'], 'user.view'],
             ['key', __('Reset Member Password'), 'admin.users.reset-password.create', ['admin.users.reset-password.*'], 'user.update'],
         ],
@@ -37,7 +40,7 @@
         && ! ($route === 'admin.users.index' && request()->routeIs('admin.users.reset-password.*'));
 
     $groups = array_map(fn (array $items) => array_map(
-        fn (array $item) => [$item[0], $item[1], route($item[2]), $isActive($item[2], $item[3])],
+        fn (array $item) => [$item[0], $item[1], route($item[2]), $isActive($item[2], $item[3]), $item[5] ?? 0],
         array_filter($items, fn (array $item) => $item[4] === null || $user->can($item[4])),
     ), $groups);
 @endphp

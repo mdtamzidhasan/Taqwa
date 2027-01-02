@@ -29,20 +29,33 @@ class StoreMemberDonationRequest extends FormRequest
                 'bail', 'required', 'integer',
                 Rule::exists(DonationCategory::class, 'id')->where('is_active', true)->where('accepts_public_donations', true),
             ],
-            'donation_month' => ['required', 'date_format:Y-m', Rule::in(self::selectableMonths($this->user())->keys()->all())],
+            'donation_month' => self::donationMonthRules($this->user()),
             'amount' => ['bail', 'required', new DonationAmount],
             'donor_message' => ['nullable', 'string', 'max:1000'],
             'is_anonymous' => ['nullable', 'boolean'],
         ];
     }
 
+    /** Only monthly donors choose a month; for anyone else the field is ignored. */
+    public static function donationMonthRules(?User $member): array
+    {
+        return $member && ! $member->isMonthlyDonor()
+            ? ['exclude']
+            : ['bail', 'required', 'date_format:Y-m', Rule::in(self::selectableMonths($member)->keys()->all())];
+    }
+
     /**
      * Months a donation can be assigned to, newest first and keyed 'Y-m':
      * every month from the member's start month up to the current one. When
-     * the start month is still ahead, only that month (paying early).
+     * the start month is still ahead, only that month (paying early). Empty
+     * for members who do not give monthly.
      */
     public static function selectableMonths(?User $user = null): Collection
     {
+        if ($user && ! $user->isMonthlyDonor()) {
+            return collect();
+        }
+
         $start = $user?->contributionStartMonth() ?? User::defaultContributionStart(null);
         $months = collect();
 

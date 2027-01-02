@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Gender;
 use App\Enums\IdentityDocumentType;
+use App\Enums\MemberType;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRequest;
@@ -34,6 +35,7 @@ class UserController extends Controller
                         ->orWhere('member_code', 'like', "%{$search}%");
                 });
             })
+            ->when(MemberType::tryFrom((string) $request->string('type')), fn ($query, $type) => $query->where('member_type', $type))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -78,10 +80,19 @@ class UserController extends Controller
         DB::transaction(function () use ($request, $user, $userFields, $profileFields) {
             $user->fill($userFields);
 
-            // Left at the default, it keeps following the month of joining.
-            $contributionStart = $request->contributionStart();
-            if ($contributionStart && ! $contributionStart->equalTo($user->contributionStartMonth())) {
-                $user->contribution_starts_on = $contributionStart;
+            $wasMonthlyDonor = $user->isMonthlyDonor();
+            $user->member_type = $request->memberType() ?? $user->member_type;
+
+            if ($user->isMonthlyDonor()) {
+                // A new monthly donor starts now unless told otherwise, so months
+                // before the change are never counted as missed.
+                $contributionStart = $request->contributionStart()
+                    ?? ($wasMonthlyDonor ? null : User::defaultContributionStart(now()));
+
+                // Left at the default, it keeps following the month of joining.
+                if ($contributionStart && ! $contributionStart->equalTo($user->contributionStartMonth())) {
+                    $user->contribution_starts_on = $contributionStart;
+                }
             }
 
             if ($user->isDirty('email')) {

@@ -1,5 +1,5 @@
 <x-public-layout :title="__('nav.donate')">
-    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center lg:py-16">
         @if (in_array($donation->status->value, ['paid', 'refunded']))
             @if ($donation->status->value === 'refunded')<p class="font-bold">{{ __('This donation has been refunded.') }}</p>@endif
             <div class="mx-auto h-12 w-12 rounded-full bg-orange-700 flex items-center justify-center">
@@ -63,7 +63,7 @@
 
             <form method="POST" action="{{ $retryUrl }}" class="mt-6">
                 @csrf
-                <x-button type="submit">{{ __('public.donations.try_again') }}</x-button>
+                <x-button type="submit" class="max-sm:w-full">{{ __('public.donations.try_again') }}</x-button>
             </form>
         @elseif ($transaction?->status->value === 'failed')
             <div class="mx-auto h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
@@ -77,13 +77,13 @@
 
             <form method="POST" action="{{ $retryUrl }}" class="mt-6">
                 @csrf
-                <x-button type="submit">{{ __('public.donations.try_again') }}</x-button>
+                <x-button type="submit" class="max-sm:w-full">{{ __('public.donations.try_again') }}</x-button>
             </form>
         @else
             <h1 class="mt-4 text-2xl font-semibold text-black">{{ __('public.donations.outcome_pending_title') }}</h1>
             <p class="mt-2 text-black">{{ __('public.donations.outcome_pending_body') }}</p>
             @if($donation->status->value === 'pending')
-                <form method="POST" action="{{ $retryUrl }}" class="mt-6">@csrf<x-button type="submit">{{ __('Continue payment') }}</x-button></form>
+                <form method="POST" action="{{ $retryUrl }}" class="mt-6">@csrf<x-button type="submit" class="max-sm:w-full">{{ __('Continue payment') }}</x-button></form>
             @endif
         @endif
     </div>

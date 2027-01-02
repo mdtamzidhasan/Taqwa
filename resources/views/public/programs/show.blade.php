@@ -3,14 +3,14 @@
 @else
 <x-public-layout :title="$program->trans('title')" :description="$program->trans('excerpt')">
 
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <a href="{{ route('programs.index') }}" class="text-sm font-semibold text-orange-700">&larr; {{ __('nav.programs') }}</a>
-        <div class="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-10 lg:px-8">
+        <a href="{{ route('programs.index') }}" class="inline-flex items-center text-sm font-semibold text-orange-700 max-lg:min-h-[44px]">&larr; {{ __('nav.programs') }}</a>
+        <div class="mt-2 grid grid-cols-1 items-start lg:mt-6 gap-8 lg:grid-cols-3">
             <article class="lg:col-span-2">
 
 @if($program->programCategory)<x-badge>{{ $program->programCategory->trans('name') }}</x-badge>
 @endif
-                <h1 class="mt-3 text-3xl font-bold text-black">{{ $program->trans('title') }}</h1>
+                <h1 class="mt-3 text-[1.625rem] font-bold leading-snug text-black lg:text-3xl">{{ $program->trans('title') }}</h1>
 
 @if($program->featured_image)<img src="{{ asset('storage/'.$program->featured_image) }}" alt="{{ $program->trans('title') }}" class="mt-6 max-h-96 w-full rounded-xl object-cover">
 @endif

@@ -35,13 +35,13 @@
                 <x-admin.avatar :name="$user->name" />
                 <div class="min-w-0">
                     <div class="font-semibold">{{ __('Donating as') }} {{ $user->name }}</div>
-                    <div class="mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
+                    <div class="mt-0.5 hidden flex-wrap gap-x-4 gap-y-1 sm:flex">
                         @if ($user->phone)<x-admin.contact-line icon="phone">{{ $user->phone }}</x-admin.contact-line>@endif
                         @if ($user->email)<x-admin.contact-line icon="envelope">{{ $user->email }}</x-admin.contact-line>@endif
                     </div>
                 </div>
             </div>
-            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-orange-700 hover:text-orange-800 hover:underline"><x-icon name="edit" class="h-4 w-4" />{{ __('Not correct? Update profile') }}</a>
+            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-orange-700 max-md:min-h-[40px] hover:text-orange-800 hover:underline"><x-icon name="edit" class="h-4 w-4" />{{ __('Not correct? Update profile') }}</a>
         </div>
     </x-admin.card>
 
@@ -74,15 +74,15 @@
                             @endforeach
                         </x-admin.select>
 
-                        <x-admin.select name="donation_month" :label="__('Donation for month')" x-on:change="month = $event.target.value" required>
+                        @if ($months->isNotEmpty())<x-admin.select name="donation_month" :label="__('Donation for month')" x-on:change="month = $event.target.value" required>
                             @foreach ($months as $key => $month)
                                 <option value="{{ $key }}" @selected($selectedMonth === $key)>{{ $monthLabels[$key] }}@if (in_array($key, $paidMonths, true)) — {{ __('Already paid') }}@endif</option>
                             @endforeach
-                        </x-admin.select>
+                        </x-admin.select>@endif
                     </div>
 
                     <div>
-                        <x-admin.input name="amount" type="number" prefix="৳" min="1" step="1" x-model="amount" required
+                        <x-admin.input name="amount" type="number" inputmode="numeric" prefix="৳" min="1" step="1" x-model="amount" required
                                        :label="__('public.donations.amount')" :placeholder="__('public.donations.amount_placeholder')" :hint="__('admin.donate.amount_hint')" />
                         <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="{{ __('admin.donate.suggested') }}">
                             <template x-for="suggestedAmount in suggestedAmounts" :key="suggestedAmount">
@@ -109,7 +109,7 @@
             <x-admin.card :title="__('admin.donate.summary')" icon="document" class="lg:sticky lg:top-24">
                 <dl class="space-y-3 text-sm">
                     <div class="flex justify-between gap-4"><dt class="text-stone-600">{{ __('public.donations.fund') }}</dt><dd class="text-right font-medium" x-text="funds[categoryId]"></dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-stone-600">{{ __('admin.donate.month') }}</dt><dd class="text-right font-medium" x-text="monthLabels[month]"></dd></div>
+                    @if ($months->isNotEmpty())<div class="flex justify-between gap-4"><dt class="text-stone-600">{{ __('admin.donate.month') }}</dt><dd class="text-right font-medium" x-text="monthLabels[month]"></dd></div>@endif
                     <div class="border-t border-stone-200 pt-3">
                         <dt class="text-stone-600">{{ __('public.donations.amount') }}</dt>
                         <dd class="mt-0.5" aria-live="polite">

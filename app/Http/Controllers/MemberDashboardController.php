@@ -32,14 +32,15 @@ class MemberDashboardController extends Controller
 
         // Monthly donation reminder: shown on days 1-10 of each month until
         // the member has paid this month's contribution.
-        $showDonationReminder = $now->day <= 10
+        $showDonationReminder = $user->isMonthlyDonor()
+            && $now->day <= 10
             && $user->contributionStartMonth()->lessThanOrEqualTo($now)
             && ! in_array($now->format('Y-m'), $paidMonths, true);
 
         return view('dashboard', [
             'user' => $user,
             'showDonationReminder' => $showDonationReminder,
-            'monthlyStatus' => $this->monthlyStatus($user->contributionStartMonth(), $paidMonths, $now),
+            'monthlyStatus' => $user->isMonthlyDonor() ? $this->monthlyStatus($user->contributionStartMonth(), $paidMonths, $now) : [],
             'giving' => [
                 'lifetime' => (float) $paid()->sum('amount'),
                 'this_year' => (float) $paid()->whereYear('paid_at', $now->year)->sum('amount'),

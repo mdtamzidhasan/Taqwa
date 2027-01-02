@@ -45,6 +45,10 @@
         @apply absolute inset-y-2 left-0 w-[3px] rounded-full bg-orange-700;
     }
 
+    .adm-nav-badge {
+        @apply relative ml-auto inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-orange-700 px-1.5 text-xs font-bold tabular-nums text-white;
+    }
+
     @media (min-width: 1024px) {
         .adm-sidebar {
             position: sticky;
@@ -59,6 +63,7 @@
         /* html.adm-rail is set before first paint (see layouts/admin), so the page never jumps. */
         .adm-rail .adm-sidebar { width: 72px; }
         .adm-rail .adm-nav-link { justify-content: center; padding-inline: 0; }
+        .adm-rail .adm-nav-badge { @apply absolute right-0.5 top-0 ml-0 h-[18px] min-w-[18px] px-1 text-[11px]; }
         .adm-rail .adm-sidebar-brand { justify-content: center; padding-inline: 0; }
         .adm-rail .adm-nav-group + .adm-nav-group { @apply mt-3 border-t border-stone-200 pt-3; }
 
@@ -149,6 +154,41 @@
     .adm trix-editor:focus { @apply border-orange-700 outline-none ring-2 ring-orange-700/25; }
     .adm trix-toolbar .trix-button-group { @apply rounded border-stone-300; }
     .adm trix-toolbar .trix-button { @apply border-stone-300; }
+
+    /* ---------- Phones: bigger touch areas; 16px text stops iPhones zooming into a field ---------- */
+    @media (max-width: 767px) {
+        .adm-control { min-height: 46px; font-size: 16px; }
+        .adm trix-editor { font-size: 16px; }
+        .adm trix-toolbar .trix-button { min-height: 40px; min-width: 36px; }
+        .adm-check { @apply h-5 w-5; }
+        .adm-table tbody tr { @apply py-4; }
+        .adm-table td.is-primary { font-size: 15px; }
+        .adm-table td.is-actions > div > :is(a, button):first-child { flex: 1; }
+    }
+
+    @media (max-width: 1023px) {
+        .adm-nav-link { min-height: 46px; font-size: 15px; }
+    }
+
+    /* ---------- Member tab bar (phones and tablets) ---------- */
+    .adm-tabbar {
+        @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-stone-200 bg-white;
+        padding-bottom: env(safe-area-inset-bottom);
+        box-shadow: 0 -2px 12px rgb(15 43 33 / .06);
+    }
+
+    .adm-tab { @apply flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-center text-xs font-medium text-stone-600; }
+    .adm-tab-icon { @apply flex h-7 w-14 items-center justify-center rounded-full; }
+    .adm-tab[aria-current='page'] { @apply font-semibold text-orange-800; }
+    .adm-tab[aria-current='page'] .adm-tab-icon { @apply bg-orange-100; }
+
+    @media (max-width: 1023px) {
+        .has-tabbar #main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+        .has-tabbar .adm-form-actions { bottom: calc(62px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (min-width: 1024px) { .adm-tabbar { display: none; } }
+    @media print { .adm-tabbar { display: none; } }
 
     /* ---------- Dialogs ---------- */
     .adm-dialog {

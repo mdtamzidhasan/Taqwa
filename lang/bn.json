@@ -123,7 +123,7 @@
     "English excerpt (optional)": "ইংরেজি সারসংক্ষেপ (ঐচ্ছিক)",
     "English title": "ইংরেজি শিরোনাম",
     "Ensure your account is using a long, random password to stay secure.": "নিরাপদ থাকতে আপনার অ্যাকাউন্টে একটি দীর্ঘ ও এলোমেলো পাসওয়ার্ড ব্যবহার করুন।",
-    "Enter your application number and the phone number you applied with.": "আপনার আবেদন নম্বর এবং যে ফোন নম্বর দিয়ে আবেদন করেছেন তা লিখুন।",
+    "Enter the phone number and date of birth you applied with.": "আবেদনে যে ফোন নম্বর ও জন্মতারিখ দিয়েছিলেন তা লিখুন।",
     "Event date": "অনুষ্ঠানের তারিখ",
     "Event date (optional)": "অনুষ্ঠানের তারিখ (ঐচ্ছিক)",
     "Event date: :date": "অনুষ্ঠানের তারিখ: :date",
@@ -154,7 +154,7 @@
     "Invoice no.": "ইনভয়েস নং",
     "Issued": "ইস্যুর তারিখ",
     "Jazakumullahu khairan, :name!": "জাযাকুমুল্লাহু খাইরান, :name!",
-    "Keep this number safe — you will need it along with your phone number to check your application status.": "এই নম্বরটি সংরক্ষণ করুন — আবেদনের অবস্থা দেখতে আপনার ফোন নম্বরের সাথে এটি লাগবে।",
+    "You can check your application status anytime with your phone number and date of birth.": "আপনার ফোন নম্বর ও জন্মতারিখ দিয়ে যেকোনো সময় আবেদনের অবস্থা দেখতে পারবেন।",
     "Last donation": "সর্বশেষ অনুদান",
     "Last login": "সর্বশেষ লগইন",
     "Latest news": "সর্বশেষ সংবাদ",
@@ -188,7 +188,7 @@
     "News & Stories": "সংবাদ ও গল্প",
     "News stories waiting for approval": "অনুমোদনের অপেক্ষায় থাকা সংবাদ",
     "No": "না",
-    "No application was found matching that application number and phone number.": "এই আবেদন নম্বর ও ফোন নম্বরের সাথে মেলে এমন কোনো আবেদন পাওয়া যায়নি।",
+    "No application was found matching that phone number and date of birth.": "এই ফোন নম্বর ও জন্মতারিখের সাথে মেলে এমন কোনো আবেদন পাওয়া যায়নি।",
     "No applications found": "কোনো আবেদন পাওয়া যায়নি",
     "No audit activity yet.": "এখনো কোনো অডিট কার্যক্রম নেই।",
     "No donations in the same period last year": "গত বছরের একই সময়ে কোনো অনুদান ছিল না",
@@ -476,5 +476,10 @@
     "Audit": "অডিট",
     "Message updated.": "বার্তা হালনাগাদ হয়েছে।",
     "Settings updated.": "সেটিংস হালনাগাদ হয়েছে।",
-    "This donation has been refunded.": "এই অনুদানের অর্থ ফেরত দেওয়া হয়েছে।"
+    "This donation has been refunded.": "এই অনুদানের অর্থ ফেরত দেওয়া হয়েছে।",
+    "Secure checkout with Texon Pay, powered by EPS": "EPS-এর সহায়তায় Texon Pay দিয়ে নিরাপদ পেমেন্ট",
+    "Pay with cards, bKash, Nagad, Rocket and other EPS payment methods": "কার্ড, বিকাশ, নগদ, রকেট ও অন্যান্য EPS মাধ্যমে পেমেন্ট করুন",
+    "Privacy": "গোপনীয়তা",
+    "Terms": "শর্তাবলি",
+    "Refunds": "অর্থ ফেরত"
 }

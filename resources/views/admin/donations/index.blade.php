@@ -6,7 +6,7 @@
     <x-admin.page-header :title="__('Donation History')" :description="__('admin.donations.description')" />
 
     {{-- Totals for the current filter --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
         <x-admin.stat-card icon="history" :label="__('Donations found')" :value="$totalCount" />
         <x-admin.stat-card icon="donations" :label="__('Total paid')" :value="'৳'.number_format((float) $totalPaid)" />
     </div>

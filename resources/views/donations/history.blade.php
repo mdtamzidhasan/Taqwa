@@ -6,7 +6,7 @@
         </x-slot>
     </x-admin.page-header>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4">
         <x-admin.stat-card icon="donations" :label="__('Total donated')" :value="'৳'.number_format((float) $totalPaid)" />
         <x-admin.stat-card icon="check-circle" :label="__('Successful donations')" :value="$paidCount" />
     </div>

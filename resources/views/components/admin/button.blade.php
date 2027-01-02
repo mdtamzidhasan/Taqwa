@@ -14,8 +14,8 @@
     ];
     $iconOnly = $label !== null && $slot->isEmpty();
     $sizes = $iconOnly
-        ? ['md' => 'h-10 w-10', 'sm' => 'h-9 w-9']
-        : ['md' => 'min-h-[40px] px-4 py-2', 'sm' => 'min-h-[36px] px-3 py-1.5'];
+        ? ['md' => 'h-10 w-10 max-md:h-11 max-md:w-11', 'sm' => 'h-9 w-9 max-md:h-11 max-md:w-11']
+        : ['md' => 'min-h-[40px] px-4 py-2 max-md:min-h-[44px]', 'sm' => 'min-h-[36px] px-3 py-1.5 max-md:min-h-[40px]'];
     $classes = 'inline-flex shrink-0 items-center justify-center gap-2 rounded border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 '
         .($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
     $extra = $iconOnly ? ['aria-label' => $label, 'data-tip' => $label] : [];

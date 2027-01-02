@@ -17,7 +17,7 @@
 
     {{-- 1. Summary cards --}}
     @if ($stats)
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             @isset($stats['month'])
                 <x-admin.stat-card icon="calendar" :label="__('Donations this month')" :value="$money($stats['month']['amount'])">
                     @if ($stats['month']['change'] === null)

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\MemberType;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -32,6 +33,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'status' => UserStatus::Active,
+            'member_type' => MemberType::Monthly,
             'preferred_locale' => 'bn',
             'approved_at' => now(),
             'remember_token' => Str::random(10),
@@ -46,6 +48,12 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'approved_at' => null,
         ]);
+    }
+
+    /** A member without a monthly commitment. */
+    public function general(): static
+    {
+        return $this->state(fn (array $attributes) => ['member_type' => MemberType::General]);
     }
 
     /**

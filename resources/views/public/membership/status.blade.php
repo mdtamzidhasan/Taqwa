@@ -1,32 +1,29 @@
 <x-public-layout>
-    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 class="text-2xl font-semibold text-black">{{ __('Check Application Status') }}</h1>
-        <p class="mt-2 text-sm text-black">
-            {{ __('Enter your application number and the phone number you applied with.') }}
-        </p>
+    <x-public-heading width="max-w-xl" :title="__('Check Application Status')" :lead="__('Enter the phone number and date of birth you applied with.')" />
+    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pb-16">
 
-        <form method="POST" action="{{ route('membership.status.check') }}" class="mt-6 space-y-4">
+        <form method="POST" action="{{ route('membership.status.check') }}" class="-mt-5 space-y-5">
             @csrf
 
             <div>
-                <x-input-label for="application_number" :value="__('Application number')" />
-                <x-text-input id="application_number" name="application_number" placeholder="APP-{{ now()->year }}-000001" class="mt-1 block w-full" :value="old('application_number')" required />
-                <x-input-error :messages="$errors->get('application_number')" class="mt-2" />
-            </div>
-
-            <div>
                 <x-input-label for="phone" :value="__('Phone number')" />
-                <x-text-input id="phone" name="phone" class="mt-1 block w-full" :value="old('phone')" placeholder="01XXXXXXXXX" required />
+                <x-text-input id="phone" name="phone" class="mt-1 block w-full" :value="old('phone', $searched['phone'] ?? '')" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required />
                 <x-input-error :messages="$errors->get('phone')" class="mt-2" />
             </div>
 
-            <x-button type="submit">{{ __('Check Status') }}</x-button>
+            <div>
+                <x-input-label for="date_of_birth" :value="__('Date of birth')" />
+                <x-text-input id="date_of_birth" name="date_of_birth" type="date" max="{{ now()->toDateString() }}" autocomplete="bday" class="mt-1 block w-full" :value="old('date_of_birth', $searched['date_of_birth'] ?? '')" required />
+                <x-input-error :messages="$errors->get('date_of_birth')" class="mt-2" />
+            </div>
+
+            <x-button type="submit" class="max-sm:w-full">{{ __('Check Status') }}</x-button>
         </form>
 
         @isset($notFound)
             @if ($notFound)
                 <x-alert type="warning" class="mt-6">
-                    {{ __('No application was found matching that application number and phone number.') }}
+                    {{ __('No application was found matching that phone number and date of birth.') }}
                 </x-alert>
             @endif
         @endisset

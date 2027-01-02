@@ -48,6 +48,7 @@
                 __('Name') => $member->name,
                 __('Member code') => $member->member_code ?: '—',
                 __('Phone number') => $member->phone ?: '—',
+                __('admin.member_types.title') => $member->member_type->label(),
             ]" />
         </x-admin.card>
 
@@ -63,11 +64,13 @@
                             <option value="{{ $category->id }}" @selected((string) old('donation_category_id') === (string) $category->id)>{{ $category->trans('name') }}</option>
                         @endforeach
                     </x-admin.select>
+                    @if ($months->isNotEmpty())
                     <x-admin.select name="donation_month" :label="__('For month')" required>
                         @foreach ($months as $key => $month)
                             <option value="{{ $key }}" @selected(old('donation_month') === $key)>{{ \App\Support\LocalizedDate::format($month, pattern: 'F Y') }}@if (in_array($key, $paidMonths, true)) ({{ __('Paid') }})@endif</option>
                         @endforeach
                     </x-admin.select>
+                    @endif
                     <x-admin.input name="amount" type="number" prefix="৳" min="1" step="0.01" inputmode="decimal" :label="__('public.donations.amount')" :value="old('amount')" required />
                     <x-admin.select name="payment_method" :label="__('Payment method')" required>
                         @foreach ($methods as $method)

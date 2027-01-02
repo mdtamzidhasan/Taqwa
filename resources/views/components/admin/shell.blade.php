@@ -26,7 +26,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="adm antialiased">
+    <body class="adm antialiased {{ $member ? 'has-tabbar' : '' }}">
         <a href="#main" class="sr-only z-[80] rounded bg-white px-4 py-2 font-semibold text-orange-800 focus:not-sr-only focus:fixed focus:left-4 focus:top-3">{{ __('admin.skip_to_content') }}</a>
 
         <div x-data="adminShell" @keydown.escape.window="closeDrawer()" @resize.window="window.innerWidth >= 1024 && (drawer = false)" class="lg:flex">
@@ -58,6 +58,10 @@
                         {{ $slot }}
                     </div>
                 </main>
+
+                @if ($member)
+                    @include('layouts.member-tabs')
+                @endif
             </div>
         </div>
 

@@ -2,13 +2,9 @@
     :title="__('nav.contact')"
     :description="__('public.contact.description')"
 >
-    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 class="text-3xl font-bold text-black">{{ __('nav.contact') }}</h1>
-        <p class="mt-4 text-black">
-            {{ __('public.contact.intro') }}
-        </p>
-
-        <address class="my-6 not-italic space-y-2">
+    <x-public-heading width="max-w-xl" :title="__('nav.contact')" :lead="__('public.contact.intro')" />
+    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pb-16">
+        <address class="mb-6 not-italic space-y-2">
             @foreach($contactDetails as $detail)@if(filled($detail))<p>{{ $detail }}</p>@endif @endforeach
         </address>
 
@@ -28,7 +24,7 @@
             </x-alert>
         @endif
 
-        <form method="POST" action="{{ route('contact.store') }}" class="mt-8 space-y-6">
+        <form method="POST" action="{{ route('contact.store') }}" class="-mt-5 space-y-5">
             @csrf
 
             <div class="absolute -left-[9999px]" aria-hidden="true">
@@ -39,7 +35,7 @@
 
             <div>
                 <x-input-label for="name" :value="__('public.contact.name')" />
-                <x-text-input id="name" name="name" placeholder="{{ __('public.contact.name_placeholder') }}" class="mt-1 block w-full" :value="old('name')" required autofocus />
+                <x-text-input id="name" name="name" placeholder="{{ __('public.contact.name_placeholder') }}" class="mt-1 block w-full" :value="old('name')" required />
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
@@ -52,7 +48,7 @@
 
                 <div>
                     <x-input-label for="phone" :value="__('public.contact.phone_optional')" />
-                    <x-text-input id="phone" name="phone" placeholder="01XXXXXXXXX" class="mt-1 block w-full" :value="old('phone')" />
+                    <x-text-input id="phone" type="tel" name="phone" placeholder="01XXXXXXXXX" class="mt-1 block w-full" :value="old('phone')" />
                     <x-input-error :messages="$errors->get('phone')" class="mt-2" />
                 </div>
             </div>
@@ -69,7 +65,7 @@
             </div>
 
             <div>
-                <x-button type="submit">{{ __('public.contact.send') }}</x-button>
+                <x-button type="submit" class="max-sm:w-full">{{ __('public.contact.send') }}</x-button>
             </div>
         </form>
     </div>

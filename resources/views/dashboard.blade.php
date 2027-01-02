@@ -7,6 +7,7 @@
     <x-admin.page-header :title="__('Assalamu Alaikum, :name', ['name' => $user->name])">
         <x-slot name="media"><x-admin.avatar size="lg" :name="$user->name" class="hidden sm:inline-flex" /></x-slot>
         <x-slot name="meta">
+            @if ($user->member_code)<x-admin.badge :icon="$user->isMonthlyDonor() ? 'calendar' : 'heart'">{{ $user->member_type->label() }}</x-admin.badge>@endif
             @if ($user->member_code)<x-admin.contact-line icon="identification">{{ __('Member code') }}: {{ $user->member_code }}</x-admin.contact-line>@endif
             <x-admin.contact-line icon="calendar">{{ __('Member since') }} {{ $date($user->approved_at ?? $user->created_at, 'F Y') }}</x-admin.contact-line>
         </x-slot>
@@ -51,14 +52,14 @@
         @endphp
         <x-admin.card :title="__('Monthly contribution')" icon="calendar"
                       :description="$missedCount > 0 ? trans_choice(':count month missed|:count months missed', $missedCount, ['count' => $missedCount]) : __('You are up to date. JazakAllahu khairan!')">
-            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <ul class="-my-2 max-sm:divide-y max-sm:divide-stone-200 sm:my-0 sm:grid sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
                 @foreach ($monthlyStatus as $row)
                     @php [$tone, $icon, $label] = $states[$row['state']]; @endphp
-                    <li class="flex min-h-[116px] flex-col items-center rounded border border-stone-200 p-3 text-center">
-                        <span class="text-sm font-semibold">{{ $date($row['month'], 'M Y') }}</span>
-                        <x-admin.badge :tone="$tone" :icon="$icon" class="mt-1.5">{{ $label }}</x-admin.badge>
+                    <li class="flex min-h-[60px] items-center gap-3 py-2 sm:min-h-[116px] sm:flex-col sm:gap-0 sm:rounded sm:border sm:border-stone-200 sm:p-3 sm:text-center">
+                        <span class="min-w-0 flex-1 text-sm font-semibold sm:flex-none">{{ $date($row['month'], 'M Y') }}</span>
+                        <x-admin.badge :tone="$tone" :icon="$icon" class="sm:mt-1.5">{{ $label }}</x-admin.badge>
                         @if ($row['state'] !== 'paid')
-                            <x-admin.button size="sm" :variant="$row['state'] === 'due' ? 'primary' : 'secondary'" class="mt-2 w-full" :href="route('dashboard.donate', ['month' => $row['key']])"
+                            <x-admin.button size="sm" :variant="$row['state'] === 'due' ? 'primary' : 'secondary'" class="sm:mt-2 sm:w-full" :href="route('dashboard.donate', ['month' => $row['key']])"
                                             aria-label="{{ __('Pay for :month', ['month' => $date($row['month'], 'F Y')]) }}">{{ __('Pay') }}</x-admin.button>
                         @endif
                     </li>
@@ -67,7 +68,7 @@
         </x-admin.card>
     @endif
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 [&>*:first-child]:max-sm:col-span-2">
         <x-admin.stat-card icon="donations" :label="__('Total donated')" :value="$money($giving['lifetime'])" />
         <x-admin.stat-card icon="calendar" :label="__('Donated in :year', ['year' => $date(now(), 'Y')])" :value="$money($giving['this_year'])" />
         <x-admin.stat-card icon="check-circle" :label="__('Successful donations')" :value="$giving['count']" />
@@ -87,7 +88,7 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card :title="__('Quick actions')" icon="bolt" flush>
+        <x-admin.card :title="__('Quick actions')" icon="bolt" flush class="max-lg:hidden">
             <ul class="p-2">
                 @foreach ([
                     ['heart', __('nav.donate'), route('dashboard.donate')],

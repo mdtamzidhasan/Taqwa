@@ -120,12 +120,14 @@ class ProcessPaymentCallback
         }
 
         if (! in_array($donation->status, [DonationStatus::Paid, DonationStatus::Refunded], true)) {
+            // Program donations and members without a monthly commitment are not for a month.
+            $hasMonth = ! $donation->program_id && ($donation->user?->isMonthlyDonor() ?? true);
             $donation->forceFill([
                 'status' => ($result->rawPayload['status'] ?? null) === 'refunded' ? DonationStatus::Refunded : DonationStatus::Paid,
                 'paid_at' => now(),
                 'payment_method' => $locked->gateway->value,
-                'donation_month' => $donation->program_id ? null : ($donation->donation_month ?? now()->month),
-                'donation_year' => $donation->program_id ? null : ($donation->donation_year ?? now()->year),
+                'donation_month' => $hasMonth ? ($donation->donation_month ?? now()->month) : null,
+                'donation_year' => $hasMonth ? ($donation->donation_year ?? now()->year) : null,
             ])->save();
 
             $this->issueReceipt($donation, $locked);

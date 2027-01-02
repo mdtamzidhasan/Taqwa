@@ -3,7 +3,7 @@
 {{-- Page title, short description and action buttons. Optional slots: media, meta, actions. --}}
 <div {{ $attributes->merge(['class' => 'print:hidden']) }}>
     @if ($back)
-        <a href="{{ $back }}" class="mb-3 inline-flex items-center gap-1.5 rounded text-sm font-medium text-stone-600 hover:text-orange-800">
+        <a href="{{ $back }}" class="mb-3 inline-flex items-center max-md:mb-1 max-md:min-h-[44px] gap-1.5 rounded text-sm font-medium text-stone-600 hover:text-orange-800">
             <x-icon name="arrow-left" class="h-4 w-4" />{{ $backLabel }}
         </a>
     @endif
@@ -22,7 +22,7 @@
             </div>
         </div>
         @isset($actions)
-            <div class="flex max-w-full flex-wrap items-center gap-2 [&>*]:max-w-full">{{ $actions }}</div>
+            <div class="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full [&>*]:max-w-full [&>*]:max-sm:flex-1">{{ $actions }}</div>
         @endisset
     </div>
 </div>

@@ -38,7 +38,7 @@
     </head>
     <body class="font-sans antialiased text-black bg-white">
         <div class="min-h-screen flex flex-col">
-            <div class="print:hidden">
+            <div class="print:hidden {{ request()->routeIs('home') ? '' : 'sticky top-0 z-50 xl:static' }}">
                 @include('layouts.public-navigation')
             </div>
 
@@ -48,14 +48,14 @@
 
             {{-- Dark green footer with a faint mosque skyline behind it => white text, orange on hover --}}
             @php
-                $footerLink = 'text-white/90 hover:text-orange-400 transition';
+                $footerLink = 'inline-flex items-center max-lg:min-h-[44px] text-white/90 hover:text-orange-400 transition';
             @endphp
             <x-payment-methods />
-            <footer class="relative isolate overflow-hidden mt-16 print:hidden bg-gradient-to-b from-primary-900 to-primary-950 text-white">
+            <footer class="relative isolate overflow-hidden mt-6 lg:mt-16 print:hidden bg-gradient-to-b from-primary-900 to-primary-950 text-white">
                 <img src="{{ asset('images/footer-mosque.svg') }}" alt="" aria-hidden="true"
                      class="pointer-events-none absolute bottom-0 -z-10 w-full h-auto min-w-[900px] left-1/2 -translate-x-1/2 opacity-[0.06]">
 
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 lg:pt-16 lg:pb-12 grid grid-cols-2 gap-x-6 gap-y-8 lg:gap-y-10 lg:grid-cols-12">
                     <div class="col-span-2 lg:col-span-5">
                         <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-xl font-bold text-white">
                             <svg class="h-7 w-7 text-orange-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -63,14 +63,14 @@
                             </svg>
                             {{ __('nav.app_name') }}
                         </a>
-                        <p class="mt-5 max-w-md text-base leading-relaxed text-white">
+                        <p class="mt-3 max-w-md text-[0.9375rem] leading-relaxed lg:mt-5 lg:text-base text-white">
                             {{ __('footer.about_text') }}
                         </p>
                     </div>
 
                     <div class="lg:col-span-2">
-                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.menu') }}</h2>
-                        <ul class="mt-5 space-y-4 text-base">
+                        <h2 class="text-base font-bold text-orange-400 lg:text-xl">{{ __('footer.menu') }}</h2>
+                        <ul class="mt-1 text-[0.9375rem] lg:mt-5 lg:space-y-4 lg:text-base">
                             <li><a href="{{ route('about') }}" class="{{ $footerLink }}">{{ __('nav.about') }}</a></li>
                             <li><a href="{{ route('programs.index') }}" class="{{ $footerLink }}">{{ __('nav.programs') }}</a></li>
                             <li><a href="{{ route('news.index') }}" class="{{ $footerLink }}">{{ __('nav.news') }}</a></li>
@@ -78,16 +78,17 @@
                     </div>
 
                     <div class="lg:col-span-3">
-                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.join') }}</h2>
-                        <ul class="mt-5 space-y-4 text-base">
+                        <h2 class="text-base font-bold text-orange-400 lg:text-xl">{{ __('footer.join') }}</h2>
+                        <ul class="mt-1 text-[0.9375rem] lg:mt-5 lg:space-y-4 lg:text-base">
                             <li><a href="{{ route('donations.create') }}" class="{{ $footerLink }}">{{ __('nav.donate') }}</a></li>
+                            <li class="lg:hidden"><a href="{{ route('membership.create') }}" class="{{ $footerLink }}">{{ __('nav.become_member') }}</a></li>
                             <li><a href="{{ route('login') }}" class="{{ $footerLink }}">{{ __('nav.member_login') }}</a></li>
                         </ul>
                     </div>
 
-                    <div class="lg:col-span-2">
-                        <h2 class="text-xl font-bold text-orange-400">{{ __('footer.others') }}</h2>
-                        <ul class="mt-5 space-y-4 text-base">
+                    <div class="col-span-2">
+                        <h2 class="text-base font-bold text-orange-400 lg:text-xl">{{ __('footer.others') }}</h2>
+                        <ul class="mt-1 grid grid-cols-2 gap-x-6 text-[0.9375rem] lg:mt-5 lg:block lg:space-y-4 lg:text-base">
                             @foreach(['privacy' => 'Privacy', 'terms' => 'Terms', 'refunds' => 'Refunds'] as $slug => $label)
                             <li><a href="{{ route('information', $slug) }}" class="{{ $footerLink }}">{{ __($label) }}</a></li>
                             @endforeach

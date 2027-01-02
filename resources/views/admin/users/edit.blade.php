@@ -21,7 +21,7 @@
                     <option value="bn" @selected(old('preferred_locale', $user->preferred_locale) === 'bn')>{{ __('nav.bangla') }}</option>
                     <option value="en" @selected(old('preferred_locale', $user->preferred_locale) === 'en')>{{ __('nav.english') }}</option>
                 </x-admin.select>
-                <x-admin.contribution-start :value="$user->contributionStartMonth()" />
+                <x-admin.member-type class="md:col-span-2" :selected="$user->member_type" :start="$user->isMonthlyDonor() ? $user->contributionStartMonth() : \App\Models\User::defaultContributionStart(now())" />
                 @if ($user->is(auth()->user()))
                     <div class="md:col-span-2">
                         <x-admin.input name="current_password" type="password" :label="__('Current Password')" :hint="__('member-profile.confirm_contact_changes')" autocomplete="current-password" />

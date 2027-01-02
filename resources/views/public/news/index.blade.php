@@ -2,10 +2,9 @@
     :title="__('nav.news')"
     :description="__('public.news.description')"
 >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 class="text-3xl font-bold text-black">{{ __('nav.news') }}</h1>
-
-        <form method="GET" action="{{ route('news.index') }}" class="mt-6 flex gap-2 max-w-md" role="search">
+    <x-public-heading :title="__('nav.news')" />
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pb-16">
+        <form method="GET" action="{{ route('news.index') }}" class="flex gap-2 max-w-md" role="search">
             @if ($activeCategory !== '')
                 <input type="hidden" name="category" value="{{ $activeCategory }}">
             @endif
@@ -35,11 +34,11 @@
 
         @if ($categories->isNotEmpty())
             <div class="mt-6 flex flex-wrap gap-2">
-                <a href="{{ route('news.index', array_filter(['search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === '' ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
+                <a href="{{ route('news.index', array_filter(['search' => $search ?: null])) }}" class="inline-flex items-center px-3 py-1.5 max-md:min-h-[44px] max-md:px-4 rounded-full text-sm {{ $activeCategory === '' ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
                     {{ __('public.programs.all') }}
                 </a>
                 @foreach ($categories as $category)
-                    <a href="{{ route('news.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}" class="px-3 py-1.5 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
+                    <a href="{{ route('news.index', array_filter(['category' => $category->slug, 'search' => $search ?: null])) }}" class="inline-flex items-center px-3 py-1.5 max-md:min-h-[44px] max-md:px-4 rounded-full text-sm {{ $activeCategory === $category->slug ? 'bg-orange-700 text-white border border-orange-700' : 'bg-white text-black border border-gray-300 hover:border-orange-500 hover:text-orange-700' }}">
                         {{ $category->trans('name') }}
                     </a>
                 @endforeach

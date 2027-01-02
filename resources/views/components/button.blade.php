@@ -12,6 +12,6 @@
     $classes = $variants[$variant] ?? $variants['primary'];
 @endphp
 
-<button type="{{ $type }}" {{ $attributes->merge(['class' => "inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed $classes"]) }}>
+<button type="{{ $type }}" {{ $attributes->merge(['class' => "inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full text-sm max-md:min-h-[48px] max-md:text-base font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed $classes"]) }}>
     {{ $slot }}
 </button>
