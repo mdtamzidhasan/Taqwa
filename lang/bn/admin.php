@@ -108,6 +108,8 @@ return [
     ],
 
     'users' => [
+        'contribution_start' => 'পেমেন্ট শুরুর মাস',
+        'contribution_start_hint' => 'এই মাস থেকে মাসিক অনুদান হিসাব করা হবে।',
         'description' => 'যেসব সদস্য ও অ্যাডমিনের অ্যাকাউন্ট আছে।',
         'manage_roles' => 'রোল পরিচালনা',
         'direct_permissions' => 'সরাসরি অনুমতি',

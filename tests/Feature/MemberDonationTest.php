@@ -60,6 +60,14 @@ class MemberDonationTest extends TestCase
             ->assertDontSee('name="donor_address"', false);
     }
 
+    public function test_suggested_amounts_are_the_same_for_every_fund(): void
+    {
+        $this->category(['suggested_amounts' => [500, 1000, 2000, 5000]]);
+
+        $this->actingAs(User::factory()->create())->get(route('dashboard.donate'))->assertOk()
+            ->assertViewHas('suggestedAmounts', [200, 300, 500, 1000]);
+    }
+
     public function test_member_donation_uses_account_details(): void
     {
         $category = $this->category();

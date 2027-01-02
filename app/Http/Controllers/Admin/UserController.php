@@ -78,6 +78,12 @@ class UserController extends Controller
         DB::transaction(function () use ($request, $user, $userFields, $profileFields) {
             $user->fill($userFields);
 
+            // Left at the default, it keeps following the month of joining.
+            $contributionStart = $request->contributionStart();
+            if ($contributionStart && ! $contributionStart->equalTo($user->contributionStartMonth())) {
+                $user->contribution_starts_on = $contributionStart;
+            }
+
             if ($user->isDirty('email')) {
                 $user->email_verified_at = null;
             }

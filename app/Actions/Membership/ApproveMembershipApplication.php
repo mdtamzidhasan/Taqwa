@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\MembershipApplicationApproved;
 use App\Services\Audit\AuditLogger;
 use App\Support\SequentialCodeGenerator;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -24,11 +25,12 @@ class ApproveMembershipApplication
      * Approve a membership application, creating the member's User account.
      *
      * Runs inside a transaction with a row lock on the application to prevent
-     * two reviewers from approving the same application concurrently.
+     * two reviewers from approving the same application concurrently. Without
+     * $contributionStart the member pays from the month they join.
      */
-    public function handle(MemberApplication $application, User $reviewer): User
+    public function handle(MemberApplication $application, User $reviewer, ?CarbonImmutable $contributionStart = null): User
     {
-        $user = DB::transaction(function () use ($application, $reviewer) {
+        $user = DB::transaction(function () use ($application, $reviewer, $contributionStart) {
             /** @var MemberApplication $locked */
             $locked = MemberApplication::query()
                 ->whereKey($application->id)
@@ -63,6 +65,7 @@ class ApproveMembershipApplication
                 'status' => UserStatus::Active,
                 'preferred_locale' => $locked->preferred_locale,
                 'approved_at' => now(),
+                'contribution_starts_on' => $contributionStart,
             ]);
 
             $user->assignRole('Member');
@@ -98,6 +101,7 @@ class ApproveMembershipApplication
             AuditLogger::log('membership_application.approved', $locked, $reviewer->id, [], [
                 'member_code' => $memberCode,
                 'created_user_id' => $user->id,
+                'contribution_starts_on' => $user->contributionStartMonth()->format('Y-m'),
             ]);
 
             return $user;

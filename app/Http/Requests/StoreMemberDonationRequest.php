@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Models\DonationCategory;
 use App\Models\User;
 use App\Rules\DonationAmount;
-use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -37,20 +37,20 @@ class StoreMemberDonationRequest extends FormRequest
     }
 
     /**
-     * Months a donation can be assigned to: the current month and the five
-     * before it (for catching up on a missed month). Keyed 'Y-m'.
+     * Months a donation can be assigned to, newest first and keyed 'Y-m':
+     * every month from the member's start month up to the current one. When
+     * the start month is still ahead, only that month (paying early).
      */
     public static function selectableMonths(?User $user = null): Collection
     {
-        $start = Carbon::parse(config('launch.contributions_start_at'))->startOfMonth();
-        if ($user && ($joined = $user->approved_at ?? $user->created_at) && $joined->greaterThan($start)) {
-            $start = $joined->copy()->startOfMonth();
+        $start = $user?->contributionStartMonth() ?? User::defaultContributionStart(null);
+        $months = collect();
+
+        for ($month = max($start, CarbonImmutable::now()->startOfMonth()); $month->greaterThanOrEqualTo($start); $month = $month->subMonth()) {
+            $months[$month->format('Y-m')] = $month;
         }
 
-        return collect(range(0, 5))
-            ->map(fn ($i) => now()->startOfMonth()->subMonths($i))
-            ->filter(fn ($month) => $month->greaterThanOrEqualTo($start))
-            ->mapWithKeys(fn ($m) => [$m->format('Y-m') => $m]);
+        return $months;
     }
 
     public function withValidator(Validator $validator): void

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserStatus;
+use App\Http\Requests\Concerns\HasContributionStart;
 use App\Http\Requests\Concerns\ValidatesMemberProfile;
 use App\Models\User;
 use App\Rules\ValidBangladeshiPhone;
@@ -14,7 +15,7 @@ use Illuminate\Validation\Validator;
 
 class UpdateUserRequest extends FormRequest
 {
-    use ValidatesMemberProfile;
+    use HasContributionStart, ValidatesMemberProfile;
 
     public const PROFILE_FIELDS = [
         'full_name_bn',
@@ -70,6 +71,7 @@ class UpdateUserRequest extends FormRequest
             'status' => ['required', new Enum(UserStatus::class)],
             'preferred_locale' => ['required', Rule::in(['bn', 'en'])],
 
+            ...$this->contributionStartRules(),
             ...$this->memberProfileRules(),
         ];
     }

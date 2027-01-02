@@ -16,8 +16,8 @@ use Illuminate\View\View;
  */
 class MemberDashboardController extends Controller
 {
-    /** How many months the contribution strip shows (matches the months a member can still pay for). */
-    protected const STATUS_MONTHS = 6;
+    /** Paid months stay on the contribution card this long; unpaid ones always stay. */
+    protected const RECENT_MONTHS = 6;
 
     public function __invoke(Request $request): View
     {
@@ -33,12 +33,13 @@ class MemberDashboardController extends Controller
         // Monthly donation reminder: shown on days 1-10 of each month until
         // the member has paid this month's contribution.
         $showDonationReminder = $now->day <= 10
+            && $user->contributionStartMonth()->lessThanOrEqualTo($now)
             && ! in_array($now->format('Y-m'), $paidMonths, true);
 
         return view('dashboard', [
             'user' => $user,
             'showDonationReminder' => $showDonationReminder,
-            'monthlyStatus' => $this->monthlyStatus($user->approved_at ?? $user->created_at, $paidMonths, $now),
+            'monthlyStatus' => $this->monthlyStatus($user->contributionStartMonth(), $paidMonths, $now),
             'giving' => [
                 'lifetime' => (float) $paid()->sum('amount'),
                 'this_year' => (float) $paid()->whereYear('paid_at', $now->year)->sum('amount'),
@@ -52,32 +53,28 @@ class MemberDashboardController extends Controller
     }
 
     /**
-     * The last few months, oldest first, each marked paid / due (current
-     * month, not yet paid) / missed. Months before the member joined are left out.
+     * Months from the member's start month to the current one, oldest first,
+     * each marked paid / due (current month, not yet paid) / missed. Paid
+     * months older than RECENT_MONTHS are left out to keep the card short.
      *
      * @return list<array{key: string, month: CarbonImmutable, state: 'paid'|'due'|'missed'}>
      */
-    protected function monthlyStatus(?\DateTimeInterface $joinedAt, array $paidMonths, CarbonImmutable $now): array
+    protected function monthlyStatus(CarbonImmutable $start, array $paidMonths, CarbonImmutable $now): array
     {
         $current = $now->startOfMonth();
-        $first = $current->subMonths(self::STATUS_MONTHS - 1);
-        $launch = CarbonImmutable::parse(config('launch.contributions_start_at'))->startOfMonth();
-        if ($launch->greaterThan($first)) {
-            $first = $launch;
-        }
-
-        if ($joinedAt) {
-            $joined = CarbonImmutable::instance($joinedAt)->startOfMonth();
-            $first = $joined->greaterThan($first) ? $joined : $first;
-        }
+        $recent = $current->subMonths(self::RECENT_MONTHS - 1);
 
         $months = [];
-        for ($month = $first; $month->lessThanOrEqualTo($current); $month = $month->addMonth()) {
+        for ($month = $start; $month->lessThanOrEqualTo($current); $month = $month->addMonth()) {
             $key = $month->format('Y-m');
+            $isPaid = in_array($key, $paidMonths, true);
+            if ($isPaid && $month->lessThan($recent)) {
+                continue;
+            }
             $months[] = [
                 'key' => $key,
                 'month' => $month,
-                'state' => in_array($key, $paidMonths, true) ? 'paid' : ($month->equalTo($current) ? 'due' : 'missed'),
+                'state' => $isPaid ? 'paid' : ($month->equalTo($current) ? 'due' : 'missed'),
             ];
         }
 

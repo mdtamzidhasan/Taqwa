@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DonationStatus;
 use App\Enums\UserStatus;
 use App\Notifications\ResetPasswordNotification;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,6 +38,7 @@ class User extends Authenticatable
         'preferred_locale',
         'must_change_password',
         'approved_at',
+        'contribution_starts_on',
     ];
 
     /**
@@ -76,6 +78,7 @@ class User extends Authenticatable
             'phone_verified_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
+            'contribution_starts_on' => 'immutable_date',
             'last_login_at' => 'datetime',
             'must_change_password' => 'boolean',
             'password' => 'hashed',
@@ -85,6 +88,25 @@ class User extends Authenticatable
     public function memberProfile(): HasOne
     {
         return $this->hasOne(MemberProfile::class);
+    }
+
+    /**
+     * First month this member pays for: the month an administrator chose, or
+     * else the month they joined.
+     */
+    public function contributionStartMonth(): CarbonImmutable
+    {
+        return $this->contribution_starts_on?->startOfMonth()
+            ?? self::defaultContributionStart($this->approved_at ?? $this->created_at);
+    }
+
+    /** The month of joining, but never before contributions opened (launch config). */
+    public static function defaultContributionStart(?CarbonInterface $joinedAt): CarbonImmutable
+    {
+        $launch = CarbonImmutable::parse(config('launch.contributions_start_at'))->startOfMonth();
+        $joined = $joinedAt?->toImmutable()->startOfMonth();
+
+        return $joined?->greaterThan($launch) ? $joined : $launch;
     }
 
     /**

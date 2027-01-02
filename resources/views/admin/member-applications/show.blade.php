@@ -2,22 +2,23 @@
     @php
         $date = fn ($value) => \App\Support\LocalizedDate::format($value, pattern: 'j M Y');
 
-        $personal = [
+        // Older applications have more answers than the current short form.
+        $personal = array_filter([
             __('Full name') => $application->full_name_en,
             __('Date of birth') => $date($application->date_of_birth),
             __('Gender') => $application->gender ? __(ucfirst($application->gender->value)) : '—',
             __('Occupation') => $application->occupation,
-        ];
-        $contact = [
+        ]);
+        $contact = array_filter([
             __('Phone') => $application->phone,
             __('Email') => $application->email,
             __('Present address') => $application->present_address,
             __('Permanent address') => $application->permanent_address,
-        ];
+        ]);
         if ($application->emergency_contact_name) {
             $contact[__('Emergency contact')] = "{$application->emergency_contact_name} ({$application->emergency_contact_phone})";
         }
-        $motivation = [__('Reason for joining') => $application->reason_for_joining];
+        $motivation = array_filter([__('Reason for joining') => $application->reason_for_joining]);
         if ($application->preferred_contribution_amount) {
             $motivation[__('Preferred contribution')] = $application->preferred_contribution_amount.' BDT';
         }
@@ -43,7 +44,7 @@
         <div class="min-w-0 space-y-6 lg:col-span-2">
             <x-admin.card :title="__('admin.applications.personal')" icon="identification"><x-admin.details :items="$personal" /></x-admin.card>
             <x-admin.card :title="__('admin.applications.contact')" icon="phone"><x-admin.details :items="$contact" /></x-admin.card>
-            <x-admin.card :title="__('admin.applications.motivation')" icon="heart"><x-admin.details :items="$motivation" :columns="1" /></x-admin.card>
+            @if ($motivation)<x-admin.card :title="__('admin.applications.motivation')" icon="heart"><x-admin.details :items="$motivation" :columns="1" /></x-admin.card>@endif
 
             <x-admin.card :title="__('Review Log')" icon="history">
                 <x-admin.timeline :empty="__('No review activity yet.')">
@@ -63,8 +64,9 @@
                 @can('approve', $application)
                     <p class="mt-3 text-sm text-stone-600">{{ __('admin.applications.decision_hint') }}</p>
                     <div class="mt-4 space-y-2">
-                        <form method="POST" action="{{ route('admin.member-applications.approve', $application) }}">
+                        <form method="POST" action="{{ route('admin.member-applications.approve', $application) }}" class="space-y-4">
                             @csrf
+                            <x-admin.contribution-start :value="\App\Models\User::defaultContributionStart(now())" />
                             <x-admin.button type="submit" icon="check" class="w-full">{{ __('Approve') }}</x-admin.button>
                         </form>
                         <x-admin.button variant="danger-outline" icon="close" class="w-full" x-data @click="$dispatch('open-modal', 'reject-application')">{{ __('Reject') }}</x-admin.button>

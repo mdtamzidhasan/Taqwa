@@ -108,6 +108,8 @@ return [
     ],
 
     'users' => [
+        'contribution_start' => 'Payment start month',
+        'contribution_start_hint' => 'Monthly payments are counted from this month onward.',
         'description' => 'Members and administrators with an account.',
         'manage_roles' => 'Manage roles',
         'direct_permissions' => 'Direct permissions',

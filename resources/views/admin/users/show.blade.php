@@ -12,6 +12,7 @@
             __('Email') => $user->email ?: $dash,
             __('Preferred language') => $user->preferred_locale === 'en' ? __('nav.english') : __('nav.bangla'),
             __('Approved on') => $date($user->approved_at),
+            __('admin.users.contribution_start') => $date($user->contributionStartMonth(), 'F Y'),
             __('Registered on') => $date($user->created_at),
             __('Last login') => $date($user->last_login_at, 'j F, Y, g:i a'),
             __('Donations') => $donationCount,

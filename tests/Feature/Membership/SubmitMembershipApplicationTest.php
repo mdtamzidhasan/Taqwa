@@ -21,14 +21,9 @@ class SubmitMembershipApplicationTest extends TestCase
             'phone' => '01712345678',
             'email' => 'karim@example.com',
             'password' => 'password123',
-            'password_confirmation' => 'password123',
             'date_of_birth' => now()->subYears(25)->format('Y-m-d'),
-            'occupation' => 'Teacher',
-            'present_address' => 'House 1, Road 2, Dhaka',
-            'permanent_address' => 'Village X, District Y',
-            'reason_for_joining' => 'I want to help the community.',
-            'preferred_locale' => 'bn',
-            'agreement' => '1',
+            'gender' => 'male',
+            'preferred_contribution_amount' => '500',
             'website' => '',
             'form_rendered_at' => Crypt::encryptString((string) now()->subSeconds(5)->timestamp),
         ], $overrides);
@@ -58,7 +53,7 @@ class SubmitMembershipApplicationTest extends TestCase
 
     public function test_password_is_hashed_and_never_stored_in_plaintext(): void
     {
-        $this->post('/become-a-member', $this->validPayload(['password' => 'super-secret-1', 'password_confirmation' => 'super-secret-1']));
+        $this->post('/become-a-member', $this->validPayload(['password' => 'super-secret-1']));
 
         $application = MemberApplication::first();
 
@@ -124,5 +119,31 @@ class SubmitMembershipApplicationTest extends TestCase
         ]));
 
         $response->assertSessionHasErrors('date_of_birth');
+    }
+
+    public function test_form_asks_only_for_the_essential_details(): void
+    {
+        $page = $this->withSession(['locale' => 'en'])->get('/become-a-member')->assertOk();
+        foreach (['full_name', 'phone', 'email', 'password', 'date_of_birth', 'gender', 'preferred_contribution_amount'] as $field) {
+            $page->assertSee('name="'.$field.'"', false);
+        }
+        foreach (['password_confirmation', 'occupation', 'present_address', 'permanent_address', 'reason_for_joining', 'emergency_contact_name', 'identity_document_type', 'agreement'] as $field) {
+            $page->assertDontSee('name="'.$field.'"', false);
+        }
+
+        $this->withSession(['locale' => 'en'])->post('/become-a-member', $this->validPayload())->assertSessionHasNoErrors();
+        $application = MemberApplication::sole();
+        $this->assertSame('500.00', $application->preferred_contribution_amount);
+        $this->assertSame('en', $application->preferred_locale);
+        $this->assertNull($application->occupation);
+    }
+
+    public function test_answers_are_kept_after_an_error(): void
+    {
+        foreach (['' => 'value=""', 'female' => 'value="female"'] as $gender => $selected) {
+            $this->from('/become-a-member')->post('/become-a-member', $this->validPayload(['phone' => '123', 'gender' => $gender]))->assertSessionHasErrors('phone');
+            $html = $this->get('/become-a-member')->assertSee('value="Karim Rahman"', false)->assertDontSee('password123')->getContent();
+            $this->assertMatchesRegularExpression('/name="gender" '.$selected.'[^>]*\schecked/', $html);
+        }
     }
 }

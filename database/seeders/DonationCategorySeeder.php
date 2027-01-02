@@ -53,7 +53,7 @@ class DonationCategorySeeder extends Seeder
                 ['slug' => $category['slug']],
                 [
                     ...$category,
-                    'suggested_amounts' => [500, 1000, 2000, 5000],
+                    'suggested_amounts' => [200, 300, 500, 1000],
                     'minimum_amount' => 100,
                     'is_active' => true,
                     'is_featured' => false,

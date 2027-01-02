@@ -72,6 +72,25 @@ return [
         'message_placeholder' => 'Write your message here',
     ],
 
+    'membership' => [
+        'headline' => 'Become a member.',
+        'headline_accent' => 'Stand beside people all year.',
+        'lead' => 'Small monthly contributions from our members help families across Bangladesh. Fill in this short form to join.',
+        'how' => 'How joining works',
+        'steps' => [
+            'apply' => ['title' => 'Send your application', 'body' => 'Just a few details about you.'],
+            'review' => ['title' => 'We review it', 'body' => 'An administrator checks and approves your application.'],
+            'start' => ['title' => 'Log in and contribute', 'body' => 'Use your phone number and password. Every payment stays in your history.'],
+        ],
+        'form_title' => 'Your details',
+        'already_member' => 'Already a member?',
+        'already_applied' => 'Already applied?',
+        'optional' => 'optional',
+        'age_hint' => 'You must be at least 18 years old.',
+        'suggested' => 'Suggested amounts',
+        'check_fields' => 'Please correct the problems below and submit again. You will need to enter your password again.',
+    ],
+
     'donations' => [
         'description' => 'Donate to Taqwa Welfare Foundation and support families across Bangladesh.',
         'intro' => 'Choose a fund and enter your details below, then complete secure checkout with Texon Pay through EPS (mobile banking, cards or internet banking).',

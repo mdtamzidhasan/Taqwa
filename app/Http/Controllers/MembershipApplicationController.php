@@ -27,7 +27,7 @@ class MembershipApplicationController extends Controller
     public function store(StoreMemberApplicationRequest $request, SubmitMembershipApplication $action): RedirectResponse
     {
         /** @var MemberApplication $application */
-        $application = $action->handle($request->validated(), $request->file('identity_document_file'));
+        $application = $action->handle($request->validated());
 
         return redirect()
             ->route('membership.success', $application->application_number)

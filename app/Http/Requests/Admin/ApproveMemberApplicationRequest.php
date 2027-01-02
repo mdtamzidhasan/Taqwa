@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\HasContributionStart;
 use App\Models\MemberApplication;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ApproveMemberApplicationRequest extends FormRequest
 {
+    use HasContributionStart;
+
     public function authorize(): bool
     {
         /** @var MemberApplication $application */
@@ -17,6 +20,6 @@ class ApproveMemberApplicationRequest extends FormRequest
 
     public function rules(): array
     {
-        return [];
+        return $this->contributionStartRules();
     }
 }

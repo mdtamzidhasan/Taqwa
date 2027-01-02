@@ -24,7 +24,7 @@ class DonationController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $defaultSuggestedAmounts = [100, 500, 1000, 2000];
+        $defaultSuggestedAmounts = [200, 300, 500, 1000];
 
         return view('public.donations.create', [
             'categories' => $categories,

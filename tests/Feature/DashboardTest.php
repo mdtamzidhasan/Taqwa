@@ -186,9 +186,9 @@ class DashboardTest extends TestCase
 
     public function test_monthly_reminder_shows_in_the_first_ten_days_until_paid(): void
     {
+        $this->travelTo(now()->setDate(2026, 6, 5));
         $user = User::factory()->create();
 
-        $this->travelTo(now()->setDate(2026, 6, 5));
         $this->actingAs($user)->get(route('dashboard'))->assertViewHas('showDonationReminder', true);
 
         $this->paid(['user_id' => $user->id, 'paid_at' => now()]);
@@ -295,14 +295,14 @@ class DashboardTest extends TestCase
             ->assertDontSee(route('dashboard.donate', ['month' => '2026-05']), false);
     }
 
-    public function test_monthly_status_shows_at_most_six_months(): void
+    public function test_monthly_status_shows_every_unpaid_month_since_joining(): void
     {
         $this->travelTo(now()->setDate(2026, 6, 15));
-        $user = User::factory()->create(['approved_at' => '2024-01-01']);
+        $user = User::factory()->create(['approved_at' => '2025-09-01']);
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertViewHas('monthlyStatus', fn (array $months) => count($months) === 6 && $months[0]['key'] === '2026-01');
+            ->assertViewHas('monthlyStatus', fn (array $months) => count($months) === 10 && $months[0]['key'] === '2025-09');
     }
 
     public function test_pay_link_preselects_the_month_on_the_donate_page(): void

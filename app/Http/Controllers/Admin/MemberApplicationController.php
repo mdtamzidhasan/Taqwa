@@ -66,7 +66,7 @@ class MemberApplicationController extends Controller
     public function approve(ApproveMemberApplicationRequest $request, MemberApplication $memberApplication, ApproveMembershipApplication $action): RedirectResponse
     {
         try {
-            $action->handle($memberApplication, $request->user());
+            $action->handle($memberApplication, $request->user(), $request->contributionStart());
         } catch (MembershipApplicationAlreadyProcessed $exception) {
             return back()->withErrors(['application' => $exception->getMessage()]);
         } catch (MembershipApplicationConflict $exception) {

@@ -9,6 +9,7 @@
             default => route('dashboard.donations'),
         };
         $selectedMonth = old('donation_month', request()->query('month', now()->format('Y-m')));
+        if (! isset($months[$selectedMonth])) { $selectedMonth = $months->keys()->first(); }
         $monthLabels = collect($months)->map(fn ($month) => $month->translatedFormat('F Y'));
     @endphp
 
@@ -59,9 +60,7 @@
                 month: @js($selectedMonth),
                 funds: @js($categories->mapWithKeys(fn ($category) => [$category->id => $category->trans('name')])),
                 monthLabels: @js($monthLabels),
-                suggested: @js($suggestedAmountsByCategory),
-                defaults: @js($defaultSuggestedAmounts),
-                get currentSuggestions() { return this.suggested[this.categoryId] ?? this.defaults },
+                suggestedAmounts: @js($suggestedAmounts),
             }"
         >
             @csrf
@@ -86,7 +85,7 @@
                         <x-admin.input name="amount" type="number" prefix="৳" min="1" step="1" x-model="amount" required
                                        :label="__('public.donations.amount')" :placeholder="__('public.donations.amount_placeholder')" :hint="__('admin.donate.amount_hint')" />
                         <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="{{ __('admin.donate.suggested') }}">
-                            <template x-for="suggestedAmount in currentSuggestions" :key="suggestedAmount">
+                            <template x-for="suggestedAmount in suggestedAmounts" :key="suggestedAmount">
                                 <button
                                     type="button"
                                     @click="amount = String(suggestedAmount)"

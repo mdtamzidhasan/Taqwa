@@ -29,7 +29,8 @@ class MemberDonationController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $defaultSuggestedAmounts = [100, 500, 1000, 2000];
+        // Quick-pick amounts (BDT), the same for every fund on this page.
+        $suggestedAmounts = [200, 300, 500, 1000];
 
         return view('donations.create', [
             'layout' => $isAdmin ? 'admin-layout' : 'app-layout',
@@ -38,10 +39,7 @@ class MemberDonationController extends Controller
             'months' => StoreMemberDonationRequest::selectableMonths($user),
             'paidMonths' => $user->paidDonationMonths(),
             'categories' => $categories,
-            'suggestedAmountsByCategory' => $categories->mapWithKeys(fn ($category) => [
-                $category->id => filled($category->suggested_amounts) ? $category->suggested_amounts : $defaultSuggestedAmounts,
-            ]),
-            'defaultSuggestedAmounts' => $defaultSuggestedAmounts,
+            'suggestedAmounts' => $suggestedAmounts,
             'lastDonation' => $user->donations()->with('donationCategory')->latest()->latest('id')->first(),
         ]);
     }
